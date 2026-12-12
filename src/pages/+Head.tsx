@@ -49,6 +49,18 @@ export default function HeadDefault() {
       <meta name="twitter:creator" content="@zaujulio" />
       <meta name="google-site-verification" content="5C13FbkQmK0v7ZlaO_Q0UBHyFpFAGR_3V4Stn_7yVF0" />
       <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500;600&family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+      <script
+        // biome-ignore lint: theme initialization before paint
+        dangerouslySetInnerHTML={{
+          __html: `(function(){try{var t=localStorage.getItem('zau-theme');if(t!=='light'){document.documentElement.classList.add('dark');}}catch(e){document.documentElement.classList.add('dark');}})();`,
+        }}
+      />
 
       {/* Per-page canonical + hreflang alternates (region tags via I18N.canonical).
           Skipped on 404s and noindex (reviews) so those URLs never claim a canonical. */}

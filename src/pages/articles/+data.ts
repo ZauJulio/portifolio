@@ -1,8 +1,9 @@
 import { articleRepository } from "@hyper-down/content/article/builder";
+import { reviewRepository } from "@hyper-down/content/review/builder";
 
 import type { PageContextServer } from "vike/types";
 
-const ARTICLES_PAGE_SIZE = 9;
+const ARTICLES_PAGE_SIZE = 20;
 const SORTABLE_COLUMNS = new Set(["date", "title"] as const);
 
 export type SortKey = typeof SORTABLE_COLUMNS extends Set<infer U> ? U : never;
@@ -23,7 +24,7 @@ export async function data({ canonical: locale, urlParsed: { search } }: PageCon
   const sortBy = sort && SORTABLE_COLUMNS.has(sort) ? sort : "date";
   const sortDir = search.sortDir === "asc" ? "asc" : "desc";
 
-  const [page_, tags] = await Promise.all([
+  const [page_, tags, reviewsPage] = await Promise.all([
     articleRepository.search({
       // FTS matches across every locale; `locale` scopes the returned rows to
       // the active locale (one row per slug).
@@ -41,7 +42,12 @@ export async function data({ canonical: locale, urlParsed: { search } }: PageCon
       },
       locale,
     ),
+    reviewRepository.search({
+      locale,
+      sort: { sortBy: "date", sortDir: "desc" },
+      pagination: { page: 1, pageSize: 20 },
+    }),
   ]);
 
-  return { ...page_, tags, searchQuery, activeTag, sortBy, sortDir };
+  return { ...page_, reviews: reviewsPage.results, tags, searchQuery, activeTag, sortBy, sortDir };
 }

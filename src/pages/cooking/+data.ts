@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { recipeRepository } from "@hyper-down/content/recipe/builder";
 
 import type { PageContextServer } from "vike/types";
@@ -6,6 +9,20 @@ import type { PageContextServer } from "vike/types";
 const RECIPES_PAGE_SIZE = 9;
 
 export type Data = Awaited<ReturnType<typeof data>>;
+
+function readRecipeBody(locale: string, slug: string): string {
+  const candidates = [
+    join(process.cwd(), "content", "recipe", locale, `${slug}.mdx`),
+    join(process.cwd(), "content", "recipe", "en", `${slug}.mdx`),
+  ];
+  for (const filePath of candidates) {
+    if (existsSync(filePath)) {
+      const raw = readFileSync(filePath, "utf8");
+      return raw.replace(/^---[\s\S]*?---\s*/, "").trim();
+    }
+  }
+  return "";
+}
 
 /**
  * SSR/SSG: paginated, filtered, full-text recipe search + cuisine/meal/course
@@ -39,8 +56,14 @@ export async function data({ canonical: locale, urlParsed: { search } }: PageCon
     recipeRepository.distinctValues({ column: "courseType", sortByFrequency: true }, locale),
   ]);
 
+  const recipeBodies: Record<string, string> = {};
+  for (const item of page_.results) {
+    recipeBodies[item.slug] = readRecipeBody(item.locale ?? locale, item.slug);
+  }
+
   return {
     ...page_,
+    recipeBodies,
     searchQuery,
     filters: {
       cuisines: ["All", ...cuisines],

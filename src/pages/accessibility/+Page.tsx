@@ -1,21 +1,9 @@
-import { useTranslation } from "react-i18next";
-
-import { LegalPage } from "@/components/LegalPage";
+import { useTheme } from "@/context/ThemeContext";
 import { useLocale } from "@/i18n";
-import en from "@/i18n/locales/en.json";
-import pt from "@/i18n/locales/pt.json";
+import { AboutPage } from "@/views/AboutPage";
 
-export default function AccessibilityPage() {
-  const { t } = useTranslation();
+export default function AccessibilityIndexPage() {
   const { locale } = useLocale();
-  const a11y = (locale.startsWith("pt") ? pt : en).accessibility;
-
-  return (
-    <LegalPage
-      title={t(($) => $.accessibility.title)}
-      intro={t(($) => $.accessibility.intro)}
-      sections={a11y.sections}
-      breadcrumbLabel={t(($) => $.footer.accessibility)}
-    />
-  );
+  const { theme } = useTheme();
+  return <AboutPage locale={locale} theme={theme} />;
 }

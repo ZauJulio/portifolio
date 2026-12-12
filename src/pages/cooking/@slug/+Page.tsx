@@ -58,7 +58,7 @@ export default function RecipePage() {
   const Content = getRecipeContent(recipe.slug, recipe.locale);
 
   return (
-    <div className="min-h-screen bg-black text-white font-sans">
+    <div className="min-h-screen bg-[#EFECE6] dark:bg-[#0D0D0F] text-[#141414] dark:text-stone-100 font-sans transition-colors">
       {/* Header */}
       <PageHeader backToUrl="/cooking" />
 
@@ -86,14 +86,17 @@ export default function RecipePage() {
       </div>
 
       {/* Article Content */}
-      <article ref={recipeRef} className="max-w-4xl mx-auto px-6 py-12 bg-gray-[#262626]">
+      <article
+        ref={recipeRef}
+        className="max-w-4xl mx-auto my-6 px-6 sm:px-10 py-12 bg-white dark:bg-[#141416] border border-stone-200 dark:border-stone-800 rounded-2xl"
+      >
         {/* Meta Header */}
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-4 flex-wrap">
             {recipe.cuisine && (
               <Link
                 to={`${import.meta.env.BASE_URL}cooking?cuisine=${encodeURIComponent(recipe.cuisine)}`}
-                className="text-xs px-2 py-0.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-colors no-underline"
+                className="text-xs px-2 py-0.5 rounded-full bg-red-500/10 text-[#A30000] dark:text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-colors no-underline"
               >
                 {recipe.cuisine}
               </Link>
@@ -101,7 +104,7 @@ export default function RecipePage() {
             {recipe.mealType && (
               <Link
                 to={`${import.meta.env.BASE_URL}cooking?mealType=${encodeURIComponent(recipe.mealType)}`}
-                className="text-xs px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 hover:bg-purple-500/20 transition-colors no-underline"
+                className="text-xs px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 hover:bg-purple-500/20 transition-colors no-underline"
               >
                 {recipe.mealType}
               </Link>
@@ -109,27 +112,31 @@ export default function RecipePage() {
             {recipe.courseType && (
               <Link
                 to={`${import.meta.env.BASE_URL}cooking?courseType=${encodeURIComponent(recipe.courseType)}`}
-                className="text-xs px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 transition-colors no-underline"
+                className="text-xs px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 transition-colors no-underline"
               >
                 {recipe.courseType}
               </Link>
             )}
             {recipe.difficulty && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
                 {recipe.difficulty}
               </span>
             )}
           </div>
 
           <div className="flex items-start justify-between gap-4">
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">{recipe.title}</h1>
+            <h1 className="font-serif text-3xl md:text-4xl font-medium text-[#141414] dark:text-white mb-4">
+              {recipe.title}
+            </h1>
             <ShareButton title={`Zau Julio | ${recipe.title}`} description={recipe.description} />
           </div>
 
-          <p className="text-lg text-gray-400 leading-relaxed mb-6">{recipe.description}</p>
+          <p className="text-lg text-stone-600 dark:text-stone-400 leading-relaxed mb-6">
+            {recipe.description}
+          </p>
 
           {/* Recipe info bar */}
-          <div className="flex flex-wrap items-center gap-6 text-sm text-gray-500 pb-6 border-b border-gray-800">
+          <div className="flex flex-wrap items-center gap-6 text-sm text-stone-500 dark:text-stone-400 pb-6 border-b border-stone-200 dark:border-stone-800">
             {recipe.date && (
               <span className="inline-flex items-center gap-1.5">
                 <CalendarIcon className="size-4" />
@@ -162,7 +169,7 @@ export default function RecipePage() {
         </div>
 
         {/* MDX Body */}
-        <div className="prose prose-invert max-w-none">
+        <div className="prose dark:prose-invert max-w-none">
           <MdxRender
             content={Content}
             components={[mdxComponents]}
