@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
-import { useThree } from '@react-three/fiber';
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { useEffect } from "react";
+
+import { useThree } from "@react-three/fiber";
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 let cachedSoftwareGl: boolean | null = null;
 
@@ -11,17 +12,17 @@ let cachedSoftwareGl: boolean | null = null;
  */
 export function detectSoftwareWebGL(): boolean {
   if (cachedSoftwareGl !== null) return cachedSoftwareGl;
-  if (typeof document === 'undefined') return true;
+  if (typeof document === "undefined") return true;
   try {
-    const gl = document.createElement('canvas').getContext('webgl2');
+    const gl = document.createElement("canvas").getContext("webgl2");
     if (!gl) {
       cachedSoftwareGl = true;
       return true;
     }
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
     const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-    const gpu = String(gl.getParameter(param) || '');
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    const gpu = String(gl.getParameter(param) || "");
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
     cachedSoftwareGl = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
     return cachedSoftwareGl;
   } catch {
@@ -61,12 +62,12 @@ export function StudioRoomEnvironment({ intensity = 0.28 }: { intensity?: number
  * mimicking real Profoto / Broncolor product-photography light modifiers.
  */
 function createFeatheredSoftboxTexture(coreHex: string, peakBoost = 1): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = 256;
   canvas.height = 128;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext("2d")!;
 
-  ctx.fillStyle = '#000000';
+  ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, 256, 128);
 
   const c = new THREE.Color(coreHex);
@@ -94,18 +95,18 @@ function createFeatheredSoftboxTexture(coreHex: string, peakBoost = 1): THREE.Ca
  * subtle warm studio table bounce below) so metals reflect natural studio luminance instead of void black.
  */
 function createStudioCycloramaTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = 64;
   canvas.height = 256;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext("2d")!;
 
   const grad = ctx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0.0, '#1F2024'); // Deep slate-charcoal studio ceiling
-  grad.addColorStop(0.28, '#383A40'); // Mid upper bounce
-  grad.addColorStop(0.48, '#62656D'); // Soft luminous horizon bounce (gives brushed metals a silky sheen)
-  grad.addColorStop(0.56, '#48474A'); // Horizon transition
-  grad.addColorStop(0.75, '#25221F'); // Subtle warm table bounce
-  grad.addColorStop(1.0, '#131212'); // Floor shadow
+  grad.addColorStop(0.0, "#1F2024"); // Deep slate-charcoal studio ceiling
+  grad.addColorStop(0.28, "#383A40"); // Mid upper bounce
+  grad.addColorStop(0.48, "#62656D"); // Soft luminous horizon bounce (gives brushed metals a silky sheen)
+  grad.addColorStop(0.56, "#48474A"); // Horizon transition
+  grad.addColorStop(0.75, "#25221F"); // Subtle warm table bounce
+  grad.addColorStop(1.0, "#131212"); // Floor shadow
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 64, 256);
 
@@ -125,7 +126,7 @@ export function MoodyHiFiStudioEnvironment({ intensity = 1.15 }: { intensity?: n
 
   useEffect(() => {
     const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color('#1B1C20');
+    envScene.background = new THREE.Color("#1B1C20");
 
     const disposables: Array<{ dispose: () => void }> = [];
 
@@ -141,7 +142,7 @@ export function MoodyHiFiStudioEnvironment({ intensity = 1.15 }: { intensity?: n
       lookTarget: [number, number, number],
       size: [number, number],
       colorHex: string,
-      emissiveIntensity: number
+      emissiveIntensity: number,
     ) => {
       const tex = createFeatheredSoftboxTexture(colorHex, 1);
       const geo = new THREE.PlaneGeometry(size[0], size[1]);
@@ -163,10 +164,10 @@ export function MoodyHiFiStudioEnvironment({ intensity = 1.15 }: { intensity?: n
     const addNegativeFlag = (
       pos: [number, number, number],
       lookTarget: [number, number, number],
-      size: [number, number]
+      size: [number, number],
     ) => {
       const geo = new THREE.PlaneGeometry(size[0], size[1]);
-      const mat = new THREE.MeshBasicMaterial({ color: '#050506', side: THREE.DoubleSide });
+      const mat = new THREE.MeshBasicMaterial({ color: "#050506", side: THREE.DoubleSide });
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(pos[0], pos[1], pos[2]);
       mesh.lookAt(lookTarget[0], lookTarget[1], lookTarget[2]);
@@ -175,19 +176,19 @@ export function MoodyHiFiStudioEnvironment({ intensity = 1.15 }: { intensity?: n
     };
 
     // 1. Soft Overhead Studio Fill Canopy (balanced soft-ivory studio fill)
-    addSoftbox([-2.2, 10.5, 1.8], [0, 0, 0], [13, 6.2], '#F8F5F0', 3.0);
+    addSoftbox([-2.2, 10.5, 1.8], [0, 0, 0], [13, 6.2], "#F8F5F0", 3.0);
 
     // 2. Primary Upper-Left Soft Ivory Key Light (+30% gentle warmth sculpting walnut & brushed aluminum)
-    addSoftbox([-9.2, 6.4, 5.6], [0, 0.5, 0], [11.0, 6.8], '#F6EDE2', 5.4);
+    addSoftbox([-9.2, 6.4, 5.6], [0, 0.5, 0], [11.0, 6.8], "#F6EDE2", 5.4);
 
     // 3. Rear-Right Subtle Warm-Ivory Rim Accent (soft highlight on satin tonearm & smoked acrylic hood)
-    addSoftbox([7.8, 5.4, -8.2], [0, 0.8, 0], [9.0, 3.2], '#EFE3D5', 2.75);
+    addSoftbox([7.8, 5.4, -8.2], [0, 0.8, 0], [9.0, 3.2], "#EFE3D5", 2.75);
 
     // 4. Right-Front Subtle Cool-Steel Shadow Fill (gives soft brushed metals natural tonal separation)
-    addSoftbox([10.5, 3.4, 5.8], [0, 0.5, 0], [7.5, 4.6], '#CAD3DE', 1.4);
+    addSoftbox([10.5, 3.4, 5.8], [0, 0.5, 0], [7.5, 4.6], "#CAD3DE", 1.4);
 
     // 5. Front Low Horizon Specular Strip (gives brushed aluminum faceplate & feet a soft silky sheen)
-    addSoftbox([-0.8, 1.6, 11.2], [0, 0.5, 0], [12.5, 2.2], '#F4F0EA', 1.9);
+    addSoftbox([-0.8, 1.6, 11.2], [0, 0.5, 0], [12.5, 2.2], "#F4F0EA", 1.9);
 
     // 6. Black Studio Negative-Fill Flags (deep contrast on right shadow side & crisp metallic edges)
     addNegativeFlag([-8.5, 2.4, -7.2], [0, 0.5, 0], [7.5, 6.5]);
@@ -216,15 +217,15 @@ export function MoodyHiFiStudioEnvironment({ intensity = 1.15 }: { intensity?: n
  * Procedural soft radial contact shadow texture for grounding 3D models onto pedestals/plinths.
  */
 export function createContactShadowTexture(opacityPeak = 0.78): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = 256;
   canvas.height = 256;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext("2d")!;
   const grad = ctx.createRadialGradient(128, 128, 12, 128, 128, 122);
   grad.addColorStop(0, `rgba(0,0,0,${opacityPeak})`);
   grad.addColorStop(0.45, `rgba(0,0,0,${(opacityPeak * 0.52).toFixed(2)})`);
-  grad.addColorStop(0.8, 'rgba(0,0,0,0.08)');
-  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  grad.addColorStop(0.8, "rgba(0,0,0,0.08)");
+  grad.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 256, 256);
   const tex = new THREE.CanvasTexture(canvas);
@@ -239,10 +240,10 @@ export function createContactShadowTexture(opacityPeak = 0.78): THREE.CanvasText
 export function createPlinthDropShadowTexture(): THREE.CanvasTexture {
   const w = 512;
   const h = 384;
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext("2d")!;
 
   const drawRoundedRect = (x: number, y: number, rw: number, rh: number, r: number) => {
     ctx.beginPath();
@@ -260,33 +261,33 @@ export function createPlinthDropShadowTexture(): THREE.CanvasTexture {
 
   // Pass 1: Broad soft directional studio shadow offset away from front-left key light
   ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+  ctx.shadowColor = "rgba(0, 0, 0, 0.42)";
   ctx.shadowBlur = 46;
   ctx.shadowOffsetX = 24;
   ctx.shadowOffsetY = 14;
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+  ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
   drawRoundedRect(92, 74, 312, 224, 24);
   ctx.fill();
   ctx.restore();
 
   // Pass 2: Medium ambient shadow hugging the wooden cabinet overhang
   ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.58)';
+  ctx.shadowColor = "rgba(0, 0, 0, 0.58)";
   ctx.shadowBlur = 22;
   ctx.shadowOffsetX = 8;
   ctx.shadowOffsetY = 6;
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.56)';
+  ctx.fillStyle = "rgba(0, 0, 0, 0.56)";
   drawRoundedRect(96, 78, 308, 220, 18);
   ctx.fill();
   ctx.restore();
 
   // Pass 3: Tight dark contact occlusion directly beneath the chassis skirt
   ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+  ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
   ctx.shadowBlur = 8;
   ctx.shadowOffsetX = 0;
   ctx.shadowOffsetY = 0;
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+  ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
   drawRoundedRect(104, 84, 294, 208, 12);
   ctx.fill();
   ctx.restore();
@@ -300,12 +301,12 @@ export function createPlinthDropShadowTexture(): THREE.CanvasTexture {
  * Procedural ivory paper leaves striation texture for hardcover book page blocks.
  */
 export function createPaperLeavesTexture(verticalLines: boolean): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = 256;
   canvas.height = 256;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext("2d")!;
 
-  ctx.fillStyle = '#EAE3D5';
+  ctx.fillStyle = "#EAE3D5";
   ctx.fillRect(0, 0, 256, 256);
 
   for (let i = 0; i < 256; i += 2) {
@@ -321,10 +322,10 @@ export function createPaperLeavesTexture(verticalLines: boolean): THREE.CanvasTe
   const grad = verticalLines
     ? ctx.createLinearGradient(0, 0, 256, 0)
     : ctx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, 'rgba(30,24,18,0.28)');
-  grad.addColorStop(0.08, 'rgba(30,24,18,0.03)');
-  grad.addColorStop(0.92, 'rgba(30,24,18,0.03)');
-  grad.addColorStop(1, 'rgba(30,24,18,0.32)');
+  grad.addColorStop(0, "rgba(30,24,18,0.28)");
+  grad.addColorStop(0.08, "rgba(30,24,18,0.03)");
+  grad.addColorStop(0.92, "rgba(30,24,18,0.03)");
+  grad.addColorStop(1, "rgba(30,24,18,0.32)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 256, 256);
 
@@ -339,12 +340,12 @@ export function createPaperLeavesTexture(verticalLines: boolean): THREE.CanvasTe
  * Procedural woven crimson & ivory silk headband texture for hardcover spine cavities.
  */
 export function createHeadbandTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = 64;
   canvas.height = 16;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext("2d")!;
   for (let x = 0; x < 64; x += 4) {
-    ctx.fillStyle = x % 8 === 0 ? '#A30000' : '#E7DFD2';
+    ctx.fillStyle = x % 8 === 0 ? "#A30000" : "#E7DFD2";
     ctx.fillRect(x, 0, 4, 16);
   }
   const tex = new THREE.CanvasTexture(canvas);
@@ -365,12 +366,12 @@ export function createVinylGrooveTextures(): {
   const size = 512;
   const half = size / 2;
 
-  const albedoCanvas = document.createElement('canvas');
+  const albedoCanvas = document.createElement("canvas");
   albedoCanvas.width = size;
   albedoCanvas.height = size;
-  const actx = albedoCanvas.getContext('2d')!;
+  const actx = albedoCanvas.getContext("2d")!;
 
-  actx.fillStyle = '#0B0B0D';
+  actx.fillStyle = "#0B0B0D";
   actx.fillRect(0, 0, size, size);
 
   // Subtle radial specular sheen wedges mimicking real vinyl anisotropic reflections
@@ -379,20 +380,20 @@ export function createVinylGrooveTextures(): {
       half + Math.cos(angle) * half,
       half + Math.sin(angle) * half,
       half - Math.cos(angle) * half,
-      half - Math.sin(angle) * half
+      half - Math.sin(angle) * half,
     );
-    sheenGrad.addColorStop(0, 'rgba(255,255,255,0.03)');
-    sheenGrad.addColorStop(0.5, 'rgba(255,255,255,0)');
-    sheenGrad.addColorStop(1, 'rgba(255,255,255,0.03)');
+    sheenGrad.addColorStop(0, "rgba(255,255,255,0.03)");
+    sheenGrad.addColorStop(0.5, "rgba(255,255,255,0)");
+    sheenGrad.addColorStop(1, "rgba(255,255,255,0.03)");
     actx.fillStyle = sheenGrad;
     actx.fillRect(0, 0, size, size);
   }
 
-  const bumpCanvas = document.createElement('canvas');
+  const bumpCanvas = document.createElement("canvas");
   bumpCanvas.width = size;
   bumpCanvas.height = size;
-  const bctx = bumpCanvas.getContext('2d')!;
-  bctx.fillStyle = '#808080';
+  const bctx = bumpCanvas.getContext("2d")!;
+  bctx.fillStyle = "#808080";
   bctx.fillRect(0, 0, size, size);
 
   // Draw fine concentric micro-grooves + wider quiet lead-in/track-gap bands
@@ -403,18 +404,18 @@ export function createVinylGrooveTextures(): {
     actx.beginPath();
     actx.arc(half, half, r, 0, Math.PI * 2);
     actx.strokeStyle = isTrackGap
-      ? 'rgba(255,255,255,0.09)'
+      ? "rgba(255,255,255,0.09)"
       : isRunOut
-      ? 'rgba(255,255,255,0.025)'
-      : r % 4 === 0
-      ? 'rgba(255,255,255,0.065)'
-      : 'rgba(0,0,0,0.42)';
+        ? "rgba(255,255,255,0.025)"
+        : r % 4 === 0
+          ? "rgba(255,255,255,0.065)"
+          : "rgba(0,0,0,0.42)";
     actx.lineWidth = isTrackGap ? 2.2 : 1;
     actx.stroke();
 
     bctx.beginPath();
     bctx.arc(half, half, r, 0, Math.PI * 2);
-    bctx.strokeStyle = isTrackGap ? '#525252' : r % 4 === 0 ? '#C8C8C8' : '#3C3C3C';
+    bctx.strokeStyle = isTrackGap ? "#525252" : r % 4 === 0 ? "#C8C8C8" : "#3C3C3C";
     bctx.lineWidth = 1;
     bctx.stroke();
   }
@@ -433,15 +434,15 @@ export function createVinylGrooveTextures(): {
  * Procedural fine linear brushed anodized aluminum bump map for turntable plinth and platter.
  */
 export function createBrushedMetalBumpTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = 256;
   canvas.height = 256;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#808080';
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#808080";
   ctx.fillRect(0, 0, 256, 256);
 
   for (let y = 0; y < 256; y++) {
-    const v = 112 + Math.round((Math.sin(y * 1.9) * 12 + Math.cos(y * 7.3) * 10));
+    const v = 112 + Math.round(Math.sin(y * 1.9) * 12 + Math.cos(y * 7.3) * 10);
     ctx.fillStyle = `rgb(${v},${v},${v})`;
     ctx.fillRect(0, y, 256, 1);
   }

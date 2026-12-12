@@ -20,7 +20,7 @@ export interface PointerFieldInput {
 export function evaluateSmoothPointerDeflection(
   x: number,
   y: number,
-  pointer: PointerFieldInput
+  pointer: PointerFieldInput,
 ): number {
   if (pointer.strength <= 0.002) return 0;
   const radius = pointer.radius ?? 240;

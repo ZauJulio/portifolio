@@ -1,14 +1,15 @@
-import React, { useEffect, useRef } from 'react';
-import { annotate } from 'rough-notation';
+import React, { useEffect, useRef } from "react";
+
+import { annotate } from "rough-notation";
 
 export type HandwrittenInkType =
-  | 'underline'
-  | 'box'
-  | 'circle'
-  | 'highlight'
-  | 'strike-through'
-  | 'crossed-off'
-  | 'bracket';
+  | "underline"
+  | "box"
+  | "circle"
+  | "highlight"
+  | "strike-through"
+  | "crossed-off"
+  | "bracket";
 
 interface HandwrittenInkProps {
   children: React.ReactNode;
@@ -31,8 +32,8 @@ interface HandwrittenInkProps {
  */
 export function HandwrittenInk({
   children,
-  type = 'underline',
-  color = '#C60000',
+  type = "underline",
+  color = "#C60000",
   strokeWidth = 2,
   padding = 2,
   iterations = 2,
@@ -41,7 +42,7 @@ export function HandwrittenInk({
   multiline = true,
   repositionKey,
   repositionDelayMs = 0,
-  className = '',
+  className = "",
 }: HandwrittenInkProps) {
   const spanRef = useRef<HTMLSpanElement>(null);
 
@@ -50,8 +51,8 @@ export function HandwrittenInk({
     if (!el || !show) return;
 
     const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
     let annotation: ReturnType<typeof annotate> | null = null;
     const mountAnnotation = () => {
@@ -116,15 +117,15 @@ export function HandwrittenReveal({
   children,
   delay = 0,
   duration = 0.58,
-  className = '',
+  className = "",
 }: HandwrittenRevealProps) {
   return (
     <span
       className={`inline-block animate-handwriting-reveal ${className}`}
       style={
         {
-          '--write-delay': `${delay}s`,
-          '--write-duration': `${duration}s`,
+          "--write-delay": `${delay}s`,
+          "--write-duration": `${duration}s`,
         } as React.CSSProperties
       }
     >

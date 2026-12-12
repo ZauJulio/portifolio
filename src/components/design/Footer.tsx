@@ -1,8 +1,10 @@
-import { ZauLogo } from './Logo';
-import type { RouteId, ThemeMode } from './Header';
-import type { Locale } from '@/lib/cmsAdapter';
-import { useT } from '@/i18n/v2Translations';
-import { PreferencesControls } from './PreferencesControls';
+import { useT } from "@/i18n/v2Translations";
+import type { Locale } from "@/lib/cmsAdapter";
+
+import { ZauLogo } from "./Logo";
+import { PreferencesControls } from "./PreferencesControls";
+
+import type { RouteId, ThemeMode } from "./Header";
 
 interface FooterProps {
   currentRoute: RouteId;
@@ -22,48 +24,51 @@ export function Footer({
   onToggleTheme,
 }: FooterProps) {
   const t = useT(locale);
-  const isCinemaOrGames = currentRoute === 'movies' || currentRoute === 'games';
-  const useLightLogo = theme === 'dark' || isCinemaOrGames;
+  const isCinemaOrGames = currentRoute === "movies" || currentRoute === "games";
+  const useLightLogo = theme === "dark" || isCinemaOrGames;
 
   const links: { route: RouteId; label: string }[] = [
-    { route: 'articles', label: t.nav.articles },
-    { route: 'photography', label: t.nav.photography },
-    { route: 'cooking', label: t.nav.cooking },
-    { route: 'music', label: t.nav.music },
-    { route: 'books', label: t.nav.books },
-    { route: 'games', label: t.nav.games },
-    { route: 'movies', label: t.nav.movies },
-    { route: 'reviews', label: t.nav.reviews },
-    { route: 'links', label: t.nav.links },
-    { route: 'about', label: t.nav.about },
+    { route: "articles", label: t.nav.articles },
+    { route: "photography", label: t.nav.photography },
+    { route: "cooking", label: t.nav.cooking },
+    { route: "music", label: t.nav.music },
+    { route: "books", label: t.nav.books },
+    { route: "games", label: t.nav.games },
+    { route: "movies", label: t.nav.movies },
+    { route: "reviews", label: t.nav.reviews },
+    { route: "links", label: t.nav.links },
+    { route: "about", label: t.nav.about },
   ];
 
   return (
     <footer
       className={`border-t transition-colors duration-200 ${
         isCinemaOrGames
-          ? 'bg-[#09090B] border-stone-800/90 text-stone-400'
-          : 'bg-[#F4F2ED] dark:bg-[#0A0A0B] border-stone-200 dark:border-stone-800/90 text-stone-600 dark:text-stone-400'
+          ? "bg-[#09090B] border-stone-800/90 text-stone-400"
+          : "bg-[#F4F2ED] dark:bg-[#0A0A0B] border-stone-200 dark:border-stone-800/90 text-stone-600 dark:text-stone-400"
       }`}
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-8 border-b border-current/10">
           <button
             type="button"
-            onClick={() => onNavigate('home')}
+            onClick={() => onNavigate("home")}
             className="flex items-center gap-3 cursor-pointer w-fit"
           >
-            <ZauLogo variant={useLightLogo ? 'light' : 'dark'} className="w-7 h-7" />
+            <ZauLogo variant={useLightLogo ? "light" : "dark"} className="w-7 h-7" />
             <span
               className={`font-serif text-base font-semibold ${
-                isCinemaOrGames ? 'text-stone-100' : 'text-[#141414] dark:text-stone-100'
+                isCinemaOrGames ? "text-stone-100" : "text-[#141414] dark:text-stone-100"
               }`}
             >
               Zaú Júlio
             </span>
           </button>
 
-          <nav aria-label={t.nav.siteMap} className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+          <nav
+            aria-label={t.nav.siteMap}
+            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm"
+          >
             {links.map((item) => (
               <button
                 key={item.route}
@@ -72,11 +77,11 @@ export function Footer({
                 className={`transition-colors cursor-pointer ${
                   currentRoute === item.route
                     ? isCinemaOrGames
-                      ? 'text-white font-medium'
-                      : 'text-[#A30000] dark:text-[#F87171] font-medium'
+                      ? "text-white font-medium"
+                      : "text-[#A30000] dark:text-[#F87171] font-medium"
                     : isCinemaOrGames
-                      ? 'hover:text-white'
-                      : 'hover:text-[#141414] dark:hover:text-white'
+                      ? "hover:text-white"
+                      : "hover:text-[#141414] dark:hover:text-white"
                 }`}
               >
                 {item.label}

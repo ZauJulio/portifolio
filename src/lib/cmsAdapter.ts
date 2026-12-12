@@ -18,13 +18,10 @@ import ptBRProfileJson from "@content/profile/pt-BR/profile.json";
 import enProjectsJson from "@content/projects/en/projects.json";
 import skillsJson from "@content/skills/skills.json";
 
-import blogEditorialHeroImg from "@/assets/images/blog_editorial_hero_1796823175043.jpg";
-import marshallAudiophileHeroImg from "@/assets/images/marshall_audiophile_hero_1796869878359.jpg";
 import { PLAYLIST_TRACKS, type MusicPlaylistTrack } from "@/data/playlistTracks";
+import type { Locale } from "@/i18n";
 import enLocaleJson from "@/i18n/locales/en.json";
 import ptLocaleJson from "@/i18n/locales/pt.json";
-
-import type { Locale } from "@/i18n";
 
 export type { Locale, MusicPlaylistTrack };
 
@@ -87,12 +84,7 @@ export interface ProjectItem {
   topics: string[];
 }
 
-export type EditorialDeskId =
-  | "arquitetura"
-  | "bastidores"
-  | "ciencia"
-  | "produto"
-  | "guias";
+export type EditorialDeskId = "arquitetura" | "bastidores" | "ciencia" | "produto" | "guias";
 
 export interface ArticleItem {
   slug: string;
@@ -235,15 +227,12 @@ export interface PhotoAlbum {
   date: string;
   location: string;
   cover: string;
-  photos: Omit<
-    PhotoItem,
-    "albumId" | "albumName" | "albumLocation" | "thumbSrc" | "aspectRatio"
-  >[];
+  photos: Omit<PhotoItem, "albumId" | "albumName" | "albumLocation" | "thumbSrc" | "aspectRatio">[];
 }
 
 export const GENERATED_ASSETS = {
-  blogEditorialHero: blogEditorialHeroImg,
-  vinylStoreAmbiance: marshallAudiophileHeroImg,
+  blogEditorialHero: "/covers/article-fallback.svg",
+  vinylStoreAmbiance: "/covers/music-fallback.svg",
   dishBechamel: "/recipes/bechamel-sauce.webp",
   dishPancakes: "/recipes/chicken-catupiry-pancakes.webp",
   dishFlanCake: "/recipes/chocolate-flan-cake.webp",
@@ -358,10 +347,7 @@ export function resolveRecipeCover(slug: string, rawCover?: string | null): stri
   return RECIPE_COVERS[slug] ?? GENERATED_ASSETS.dishPizza;
 }
 
-export function classifyArticleDesks(
-  slug: string,
-  tags?: string[] | null,
-): EditorialDeskId[] {
+export function classifyArticleDesks(slug: string, tags?: string[] | null): EditorialDeskId[] {
   if (ARTICLE_DESKS[slug]) return ARTICLE_DESKS[slug];
   const lower = (tags ?? []).map((t) => t.toLowerCase());
   const desks: EditorialDeskId[] = [];
@@ -395,7 +381,8 @@ export function mapHyperdownArticle(raw: {
     description: raw.description ?? "",
     date: raw.date ?? "",
     tags,
-    categories: Array.isArray(raw.categories) && raw.categories.length > 0 ? raw.categories : ["Editorial"],
+    categories:
+      Array.isArray(raw.categories) && raw.categories.length > 0 ? raw.categories : ["Editorial"],
     desks: classifyArticleDesks(raw.slug, tags),
     author: raw.author ?? "Zau Julio",
     readingTime: raw.readingTime ?? "5 min",

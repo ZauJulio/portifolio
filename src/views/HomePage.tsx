@@ -1,6 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, ArrowUpRight, Eye, FileText, Github, Linkedin, Mail } from 'lucide-react';
+import { useEffect, useRef, useState } from "react";
+
+import { ArrowRight, ArrowUpRight, Eye, FileText, Github, Linkedin, Mail } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+
+import { GardenIllustration } from "@/components/design/GardenIllustrations";
+import type { RouteId, ThemeMode } from "@/components/design/Header";
+import { SmartImage } from "@/components/design/SmartImage";
+import { TypewriterHeading } from "@/components/design/TypewriterHeading";
+import { useT } from "@/i18n/v2Translations";
 import {
   formatDateShort,
   getEducation,
@@ -11,14 +18,13 @@ import {
   getThesis,
   type ArticleItem,
   type Locale,
-} from '@/lib/cmsAdapter';
-import { SmartImage } from '@/components/design/SmartImage';
-import { GardenIllustration } from '@/components/design/GardenIllustrations';
-import { TypewriterHeading } from '@/components/design/TypewriterHeading';
-import type { RouteId, ThemeMode } from '@/components/design/Header';
-import { useT } from '@/i18n/v2Translations';
-import { getExperienceYears } from '@/utils/portfolioLogic';
-import { formatCompactReadingTime, formatVisitCount, usePathCount } from '@/utils/editorialAnalytics';
+} from "@/lib/cmsAdapter";
+import {
+  formatCompactReadingTime,
+  formatVisitCount,
+  usePathCount,
+} from "@/utils/editorialAnalytics";
+import { getExperienceYears } from "@/utils/portfolioLogic";
 
 interface HomePageProps {
   locale: Locale;
@@ -39,8 +45,8 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
   });
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (typeof window === "undefined") return;
+    const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced || targetYears <= 1) {
       setDisplayedYears(targetYears);
       return;
@@ -71,10 +77,10 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
   const projects = getProjects();
   const thesis = getThesis(locale);
   const latestArticleViews = usePathCount(
-    articles[0] ? `/articles/${articles[0].slug}` : '/',
-    false
+    articles[0] ? `/articles/${articles[0].slug}` : "/",
+    false,
   );
-  usePathCount('/', true, 'page');
+  usePathCount("/", true, "page");
 
   const [activeClusterId, setActiveClusterId] = useState(skills[1]?.id || skills[0].id);
   const activeCluster = skills.find((c) => c.id === activeClusterId) || skills[0];
@@ -86,44 +92,44 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
     concept: string;
   }[] = [
     {
-      num: '01',
-      route: 'articles',
+      num: "01",
+      route: "articles",
       title: t.home.spaces.articlesTitle,
       concept: t.home.spaces.articlesDesc,
     },
     {
-      num: '02',
-      route: 'photography',
+      num: "02",
+      route: "photography",
       title: t.home.spaces.photographyTitle,
       concept: t.home.spaces.photographyDesc,
     },
     {
-      num: '03',
-      route: 'cooking',
+      num: "03",
+      route: "cooking",
       title: t.home.spaces.cookingTitle,
       concept: t.home.spaces.cookingDesc,
     },
     {
-      num: '04',
-      route: 'music',
+      num: "04",
+      route: "music",
       title: t.home.spaces.musicTitle,
       concept: t.home.spaces.musicDesc,
     },
     {
-      num: '05',
-      route: 'books',
+      num: "05",
+      route: "books",
       title: t.home.spaces.booksTitle,
       concept: t.home.spaces.booksDesc,
     },
     {
-      num: '06',
-      route: 'games',
+      num: "06",
+      route: "games",
       title: t.home.spaces.gamesTitle,
       concept: t.home.spaces.gamesDesc,
     },
     {
-      num: '07',
-      route: 'movies',
+      num: "07",
+      route: "movies",
       title: t.home.spaces.moviesTitle,
       concept: t.home.spaces.moviesDesc,
     },
@@ -159,7 +165,7 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
             style={{
               opacity: spotlight.active ? 1 : 0,
               background:
-                theme === 'dark'
+                theme === "dark"
                   ? `radial-gradient(520px circle at ${spotlight.x}% ${spotlight.y}%, rgba(198, 0, 0, 0.13), transparent 68%)`
                   : `radial-gradient(520px circle at ${spotlight.x}% ${spotlight.y}%, rgba(198, 0, 0, 0.06), transparent 68%)`,
             }}
@@ -170,162 +176,162 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-14">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-          <div className="lg:col-span-7 flex flex-col justify-between py-2">
-            <div>
-              <p className="text-xs font-mono tracking-wider text-[#A30000] dark:text-[#E04F4F] mb-4">
-                {t.home.kicker}
-              </p>
-              <TypewriterHeading
-                text={t.home.headline}
-                className="font-serif text-[1.9rem] sm:text-[2.45rem] lg:text-[2.75rem] font-medium tracking-tight leading-[1.14] text-[#141414] dark:text-stone-50 max-w-2xl"
-              />
-              <p className="mt-6 text-base sm:text-[17px] leading-[1.7] text-stone-600 dark:text-stone-400 max-w-xl">
-                {t.home.leadBefore}
-                <span
-                  data-testid="dynamic-experience-years"
-                  className="font-mono font-semibold text-[#141414] dark:text-stone-100 tabular-nums"
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+            <div className="lg:col-span-7 flex flex-col justify-between py-2">
+              <div>
+                <p className="text-xs font-mono tracking-wider text-[#A30000] dark:text-[#E04F4F] mb-4">
+                  {t.home.kicker}
+                </p>
+                <TypewriterHeading
+                  text={t.home.headline}
+                  className="font-serif text-[1.9rem] sm:text-[2.45rem] lg:text-[2.75rem] font-medium tracking-tight leading-[1.14] text-[#141414] dark:text-stone-50 max-w-2xl"
+                />
+                <p className="mt-6 text-base sm:text-[17px] leading-[1.7] text-stone-600 dark:text-stone-400 max-w-xl">
+                  {t.home.leadBefore}
+                  <span
+                    data-testid="dynamic-experience-years"
+                    className="font-mono font-semibold text-[#141414] dark:text-stone-100 tabular-nums"
+                  >
+                    {displayedYears}
+                  </span>
+                  {t.home.leadAfter}
+                </p>
+              </div>
+
+              <div className="mt-9 flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => onNavigate("articles")}
+                  className="inline-flex items-center gap-2.5 px-6 py-3 rounded-lg bg-[#141414] dark:bg-stone-100 text-white dark:text-[#141414] text-sm font-medium hover:bg-[#A30000] dark:hover:bg-[#C60000] dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  {displayedYears}
-                </span>
-                {t.home.leadAfter}
-              </p>
+                  <span>{t.home.ctaArticles}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+
+                <a
+                  href="/resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-stone-300 dark:border-stone-700 text-sm font-medium text-[#141414] dark:text-stone-200 hover:border-[#141414] dark:hover:border-stone-400 transition-colors whitespace-nowrap"
+                >
+                  <FileText className="w-4 h-4 text-stone-600 dark:text-stone-400" />
+                  <span>{t.home.ctaResume}</span>
+                </a>
+
+                <div className="flex items-center gap-1 ml-1">
+                  <a
+                    href={profile.social.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub"
+                    className="p-2.5 rounded-lg text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white hover:bg-stone-200/70 dark:hover:bg-stone-800 transition-colors"
+                  >
+                    <Github className="w-4 h-4" />
+                  </a>
+                  <a
+                    href={profile.social.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn"
+                    className="p-2.5 rounded-lg text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white hover:bg-stone-200/70 dark:hover:bg-stone-800 transition-colors"
+                  >
+                    <Linkedin className="w-4 h-4" />
+                  </a>
+                  <a
+                    href={`mailto:${profile.email}`}
+                    aria-label="Email"
+                    className="p-2.5 rounded-lg text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white hover:bg-stone-200/70 dark:hover:bg-stone-800 transition-colors"
+                  >
+                    <Mail className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
             </div>
 
-            <div className="mt-9 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={() => onNavigate('articles')}
-                className="inline-flex items-center gap-2.5 px-6 py-3 rounded-lg bg-[#141414] dark:bg-stone-100 text-white dark:text-[#141414] text-sm font-medium hover:bg-[#A30000] dark:hover:bg-[#C60000] dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+            {/* Right column: Minimalist Latest Publication Card */}
+            <div className="lg:col-span-5">
+              <div
+                data-testid="hero-studio-dispatch"
+                className="h-full rounded-xl overflow-hidden border border-stone-200/80 dark:border-white/[0.08] bg-white/70 dark:bg-[#131315]/75 backdrop-blur-md flex flex-col justify-between"
               >
-                <span>{t.home.ctaArticles}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+                {articles[0] && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("articles", articles[0].slug)}
+                    className="group/dispatch text-left flex-1 flex flex-col cursor-pointer focus-visible:outline-none"
+                  >
+                    {/* Clean Uncluttered Cover Preview */}
+                    <div className="relative h-40 sm:h-44 w-full overflow-hidden bg-[#111113] border-b border-stone-200/70 dark:border-white/[0.06]">
+                      <SmartImage
+                        src={articles[0].cover}
+                        alt={articles[0].title}
+                        fallbackTitle={articles[0].title}
+                        fallbackSubtitle={articles[0].readingTime}
+                        darkFallback
+                        loading="eager"
+                        className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/dispatch:scale-[1.03]"
+                      />
+                    </div>
 
-              <a
-                href="/resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-stone-300 dark:border-stone-700 text-sm font-medium text-[#141414] dark:text-stone-200 hover:border-[#141414] dark:hover:border-stone-400 transition-colors whitespace-nowrap"
-              >
-                <FileText className="w-4 h-4 text-stone-600 dark:text-stone-400" />
-                <span>{t.home.ctaResume}</span>
-              </a>
+                    {/* Minimalist Editorial Copy */}
+                    <div className="p-6 flex-1 flex flex-col justify-between">
+                      <div>
+                        <p className="text-[11px] font-mono text-stone-500 dark:text-stone-400 tabular-nums">
+                          {t.home.latestArticle} · {formatDateShort(articles[0].date, locale)}
+                        </p>
+                        <h2 className="mt-2.5 font-serif text-lg sm:text-[1.22rem] font-medium leading-snug text-[#141414] dark:text-stone-100 group-hover/dispatch:text-[#A30000] dark:group-hover/dispatch:text-[#F87171] transition-colors">
+                          {articles[0].title}
+                        </h2>
+                        <p className="mt-2 text-[13px] leading-relaxed text-stone-500 dark:text-stone-400 line-clamp-2">
+                          {articles[0].description}
+                        </p>
+                      </div>
 
-              <div className="flex items-center gap-1 ml-1">
-                <a
-                  href={profile.social.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub"
-                  className="p-2.5 rounded-lg text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white hover:bg-stone-200/70 dark:hover:bg-stone-800 transition-colors"
-                >
-                  <Github className="w-4 h-4" />
-                </a>
-                <a
-                  href={profile.social.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn"
-                  className="p-2.5 rounded-lg text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white hover:bg-stone-200/70 dark:hover:bg-stone-800 transition-colors"
-                >
-                  <Linkedin className="w-4 h-4" />
-                </a>
-                <a
-                  href={`mailto:${profile.email}`}
-                  aria-label="Email"
-                  className="p-2.5 rounded-lg text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white hover:bg-stone-200/70 dark:hover:bg-stone-800 transition-colors"
-                >
-                  <Mail className="w-4 h-4" />
-                </a>
+                      <div className="mt-5 pt-4 border-t border-stone-200/70 dark:border-white/[0.06] flex items-center justify-between gap-3 text-xs">
+                        <div
+                          data-testid="home-article-meta"
+                          className="flex items-center gap-2 font-mono text-stone-400 dark:text-stone-500 tabular-nums"
+                        >
+                          <span>{formatCompactReadingTime(articles[0].readingTime)}</span>
+                          <span aria-hidden="true">·</span>
+                          <span
+                            data-testid="home-article-views"
+                            className="inline-flex items-center gap-1"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>{formatVisitCount(latestArticleViews, locale)}</span>
+                          </span>
+                        </div>
+                        <span className="inline-flex items-center gap-1 font-medium text-[#A30000] dark:text-[#F87171] shrink-0">
+                          <span>{t.home.readNow}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/dispatch:translate-x-0.5 group-hover/dispatch:-translate-y-0.5" />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                )}
               </div>
             </div>
           </div>
 
-          {/* Right column: Minimalist Latest Publication Card */}
-          <div className="lg:col-span-5">
-            <div
-              data-testid="hero-studio-dispatch"
-              className="h-full rounded-xl overflow-hidden border border-stone-200/80 dark:border-white/[0.08] bg-white/70 dark:bg-[#131315]/75 backdrop-blur-md flex flex-col justify-between"
-            >
-              {articles[0] && (
-                <button
-                  type="button"
-                  onClick={() => onNavigate('articles', articles[0].slug)}
-                  className="group/dispatch text-left flex-1 flex flex-col cursor-pointer focus-visible:outline-none"
-                >
-                  {/* Clean Uncluttered Cover Preview */}
-                  <div className="relative h-40 sm:h-44 w-full overflow-hidden bg-[#111113] border-b border-stone-200/70 dark:border-white/[0.06]">
-                    <SmartImage
-                      src={articles[0].cover}
-                      alt={articles[0].title}
-                      fallbackTitle={articles[0].title}
-                      fallbackSubtitle={articles[0].readingTime}
-                      darkFallback
-                      loading="eager"
-                      className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/dispatch:scale-[1.03]"
-                    />
-                  </div>
-
-                  {/* Minimalist Editorial Copy */}
-                  <div className="p-6 flex-1 flex flex-col justify-between">
-                    <div>
-                      <p className="text-[11px] font-mono text-stone-500 dark:text-stone-400 tabular-nums">
-                        {t.home.latestArticle} · {formatDateShort(articles[0].date, locale)}
-                      </p>
-                      <h2 className="mt-2.5 font-serif text-lg sm:text-[1.22rem] font-medium leading-snug text-[#141414] dark:text-stone-100 group-hover/dispatch:text-[#A30000] dark:group-hover/dispatch:text-[#F87171] transition-colors">
-                        {articles[0].title}
-                      </h2>
-                      <p className="mt-2 text-[13px] leading-relaxed text-stone-500 dark:text-stone-400 line-clamp-2">
-                        {articles[0].description}
-                      </p>
-                    </div>
-
-                    <div className="mt-5 pt-4 border-t border-stone-200/70 dark:border-white/[0.06] flex items-center justify-between gap-3 text-xs">
-                      <div
-                        data-testid="home-article-meta"
-                        className="flex items-center gap-2 font-mono text-stone-400 dark:text-stone-500 tabular-nums"
-                      >
-                        <span>{formatCompactReadingTime(articles[0].readingTime)}</span>
-                        <span aria-hidden="true">·</span>
-                        <span
-                          data-testid="home-article-views"
-                          className="inline-flex items-center gap-1"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>{formatVisitCount(latestArticleViews, locale)}</span>
-                        </span>
-                      </div>
-                      <span className="inline-flex items-center gap-1 font-medium text-[#A30000] dark:text-[#F87171] shrink-0">
-                        <span>{t.home.readNow}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/dispatch:translate-x-0.5 group-hover/dispatch:-translate-y-0.5" />
-                      </span>
-                    </div>
-                  </div>
-                </button>
-              )}
-            </div>
+          {/* Quantitative Metrics Strip */}
+          <div className="mt-12 pt-8 border-t border-stone-200 dark:border-stone-800 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+            {[
+              { value: `${displayedYears}+`, label: t.home.stats.years },
+              { value: String(projects.length), label: t.home.stats.projects },
+              { value: "36", label: t.home.stats.photos },
+              { value: "07", label: t.home.stats.spaces },
+            ].map((stat) => (
+              <div key={stat.label}>
+                <p className="font-serif text-3xl sm:text-4xl font-medium tabular-nums text-[#141414] dark:text-stone-100">
+                  {stat.value}
+                </p>
+                <p className="mt-1 text-xs sm:text-sm text-stone-500 dark:text-stone-400">
+                  {stat.label}
+                </p>
+              </div>
+            ))}
           </div>
-        </div>
-
-        {/* Quantitative Metrics Strip */}
-        <div className="mt-12 pt-8 border-t border-stone-200 dark:border-stone-800 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-          {[
-            { value: `${displayedYears}+`, label: t.home.stats.years },
-            { value: String(projects.length), label: t.home.stats.projects },
-            { value: '36', label: t.home.stats.photos },
-            { value: '07', label: t.home.stats.spaces },
-          ].map((stat) => (
-            <div key={stat.label}>
-              <p className="font-serif text-3xl sm:text-4xl font-medium tabular-nums text-[#141414] dark:text-stone-100">
-                {stat.value}
-              </p>
-              <p className="mt-1 text-xs sm:text-sm text-stone-500 dark:text-stone-400">
-                {stat.label}
-              </p>
-            </div>
-          ))}
-        </div>
         </div>
       </section>
 
@@ -343,7 +349,7 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
             </div>
             <button
               type="button"
-              onClick={() => onNavigate('reviews')}
+              onClick={() => onNavigate("reviews")}
               className="text-sm font-medium text-stone-600 dark:text-stone-400 hover:text-[#A30000] dark:hover:text-[#F87171] transition-colors whitespace-nowrap cursor-pointer"
             >
               {t.home.allReviews}
@@ -354,12 +360,12 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
             {gardenSpaces.map((space, idx) => {
               const spanClass =
                 idx === 0
-                  ? 'lg:col-span-6'
+                  ? "lg:col-span-6"
                   : idx === 1
-                    ? 'lg:col-span-6'
+                    ? "lg:col-span-6"
                     : idx < 5
-                      ? 'lg:col-span-4'
-                      : 'lg:col-span-6';
+                      ? "lg:col-span-4"
+                      : "lg:col-span-6";
               return (
                 <button
                   key={space.route}
@@ -427,7 +433,7 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
               <div>
                 <div className="flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 mb-4">
                   <span className="font-mono tabular-nums">
-                    {String(index + 1).padStart(2, '0')}. {project.language}
+                    {String(index + 1).padStart(2, "0")}. {project.language}
                   </span>
                   <ArrowUpRight className="w-4 h-4 text-stone-400 group-hover:text-[#A30000] dark:group-hover:text-[#F87171] transition-colors" />
                 </div>
@@ -439,7 +445,7 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-stone-100 dark:border-stone-800 text-xs text-stone-500 dark:text-stone-400">
-                {project.topics.join(' · ')}
+                {project.topics.join(" · ")}
               </div>
             </a>
           ))}
@@ -463,7 +469,7 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
                 <article key={exp.id} className="py-6 first:pt-0">
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                     <h3 className="text-base font-semibold text-[#141414] dark:text-stone-100">
-                      {exp.role}{' '}
+                      {exp.role}{" "}
                       <span className="font-normal text-stone-500 dark:text-stone-400">
                         · {exp.company}
                       </span>
@@ -477,7 +483,7 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
                     {exp.description}
                   </p>
                   <p className="mt-3 text-xs text-stone-500 dark:text-stone-400">
-                    {exp.skills.join(' · ')}
+                    {exp.skills.join(" · ")}
                   </p>
                 </article>
               ))}
@@ -521,7 +527,7 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
                 <SmartImage
                   src={thesis.image}
                   alt={thesis.name}
-                  darkFallback={theme === 'dark'}
+                  darkFallback={theme === "dark"}
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -578,14 +584,14 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
                     onClick={() => setActiveClusterId(cluster.id)}
                     className={`relative px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                       active
-                        ? 'text-[#141414]'
-                        : 'text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white'
+                        ? "text-[#141414]"
+                        : "text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white"
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="stack-active-tab-pill"
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
                         className="absolute inset-0 rounded-md bg-[#FFFFFF] dark:bg-stone-100 shadow-xs"
                       />
                     )}
@@ -661,13 +667,13 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
                       {lang.nativeName}
                     </p>
                     <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                      {locale === 'pt'
-                        ? ({
-                            Native: 'Nativo',
-                            Intermediate: 'Intermediário',
-                            Basic: 'Básico',
-                            Beginner: 'Iniciante',
-                          }[lang.proficiency] || lang.proficiency)
+                      {locale === "pt"
+                        ? {
+                            Native: "Nativo",
+                            Intermediate: "Intermediário",
+                            Basic: "Básico",
+                            Beginner: "Iniciante",
+                          }[lang.proficiency] || lang.proficiency
                         : lang.proficiency}
                     </p>
                   </div>

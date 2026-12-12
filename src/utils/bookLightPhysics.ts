@@ -54,7 +54,10 @@ export function evaluateBookSurfaceLighting(params: {
     y: params.lightPos.y - params.surfacePos.y,
     z: params.lightPos.z - params.surfacePos.z,
   };
-  const distSq = Math.max(0.35, toLight.x * toLight.x + toLight.y * toLight.y + toLight.z * toLight.z);
+  const distSq = Math.max(
+    0.35,
+    toLight.x * toLight.x + toLight.y * toLight.y + toLight.z * toLight.z,
+  );
   const attenuation = Math.min(1.4, 2.2 / (1 + 0.28 * distSq));
 
   const L = normalize3(toLight);
@@ -93,7 +96,7 @@ export function evaluateBookSurfaceLighting(params: {
  * from a moving studio light source in normalized shelf coordinates [-1..1].
  */
 export function buildCylindricalSpineLightGradient(params: {
-  orientation: 'vertical' | 'horizontal';
+  orientation: "vertical" | "horizontal";
   lightX: number; // -1 (left) .. 1 (right)
   lightY: number; // -1 (top) .. 1 (bottom)
   itemX: number; // -1 .. 1 normalized position on shelf
@@ -122,7 +125,7 @@ export function buildCylindricalSpineLightGradient(params: {
     const pct = Math.round((idx / (anglesDeg.length - 1)) * 100);
     const rad = (deg * Math.PI) / 180;
     const normal: Vec3 =
-      orientation === 'vertical'
+      orientation === "vertical"
         ? { x: Math.sin(rad), y: 0.08, z: Math.cos(rad) }
         : { x: 0.22, y: -Math.sin(rad), z: Math.cos(rad) };
 
@@ -144,12 +147,12 @@ export function buildCylindricalSpineLightGradient(params: {
   });
 
   const resolvedAngle =
-    typeof gradientAngleDeg === 'number'
+    typeof gradientAngleDeg === "number"
       ? `${gradientAngleDeg}deg`
-      : orientation === 'vertical'
-        ? '90deg'
-        : '180deg';
-  return `linear-gradient(${resolvedAngle}, ${stops.join(', ')})`;
+      : orientation === "vertical"
+        ? "90deg"
+        : "180deg";
+  return `linear-gradient(${resolvedAngle}, ${stops.join(", ")})`;
 }
 
 export interface CastShadowMetrics {
@@ -172,7 +175,9 @@ export function computeDirectionalCastShadow(params: {
   const dx = params.itemX - params.lightX;
   const heightFactor = 1 + params.elevation * 1.45;
   const offsetX = Math.round(dx * 16 * heightFactor);
-  const offsetY = Math.round((7 + params.elevation * 14) * (1 + Math.max(0, -params.lightY) * 0.35));
+  const offsetY = Math.round(
+    (7 + params.elevation * 14) * (1 + Math.max(0, -params.lightY) * 0.35),
+  );
   const blur = Math.round(12 + params.elevation * 16 + Math.abs(dx) * 6);
   const opacity = Number(Math.max(0.24, Math.min(0.72, 0.56 - params.elevation * 0.14)).toFixed(2));
   return { offsetX, offsetY, blur, opacity };

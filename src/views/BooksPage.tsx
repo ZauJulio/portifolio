@@ -1,21 +1,23 @@
-import { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, BookOpen, Star, X } from 'lucide-react';
-import { MdxRender } from '@indago/hyper-down';
+import { useMemo, useState } from "react";
+
+import { MdxRender } from "@indago/hyper-down";
+import { ArrowUpRight, BookOpen, Star, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+
+import { Book3DExhibitionStage } from "@/components/design/Book3DExhibitionStage";
+import { BookShelfDisplay } from "@/components/design/BookShelfDisplay";
+import { mdxComponents } from "@/components/mdx/mdx-components";
+import { useT } from "@/i18n/v2Translations";
 import {
   formatPlatformLabel,
   getBooks,
   type BookItem,
   type Locale,
   type ReviewItem,
-} from '@/lib/cmsAdapter';
-import { mdxComponents } from '@/components/mdx/mdx-components';
-import { getReviewContent } from '@/pages/reviews/data';
-import { BookShelfDisplay } from '@/components/design/BookShelfDisplay';
-import { Book3DExhibitionStage } from '@/components/design/Book3DExhibitionStage';
-import { getBookLeatherStyle } from '@/utils/leatherTexture';
-import { DEFAULT_STUDIO_LIGHT } from '@/utils/bookshelfMaterials';
-import { useT } from '@/i18n/v2Translations';
+} from "@/lib/cmsAdapter";
+import { getReviewContent } from "@/pages/reviews/data";
+import { DEFAULT_STUDIO_LIGHT } from "@/utils/bookshelfMaterials";
+import { getBookLeatherStyle } from "@/utils/leatherTexture";
 
 interface BooksPageProps {
   locale: Locale;
@@ -25,40 +27,37 @@ interface BooksPageProps {
 
 export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProps) {
   const t = useT(locale);
-  const canonical = locale === 'pt' ? 'pt-BR' : 'en';
+  const canonical = locale === "pt" ? "pt-BR" : "en";
   const books = useMemo(() => getBooks(locale), [locale]);
-  const [statusFilter, setStatusFilter] = useState<'all' | 'finished' | 'want-to-read'>('all');
-  const [selectedId, setSelectedId] = useState<string>(initialBookId || '1984');
+  const [statusFilter, setStatusFilter] = useState<"all" | "finished" | "want-to-read">("all");
+  const [selectedId, setSelectedId] = useState<string>(initialBookId || "1984");
   const [reviewOpen, setReviewOpen] = useState(false);
 
   const filteredBooks = useMemo(() => {
-    if (statusFilter === 'all') return books;
+    if (statusFilter === "all") return books;
     return books.filter((b) => b.status === statusFilter);
   }, [books, statusFilter]);
 
   const selectedBook: BookItem =
     books.find((b) => b.id === selectedId) || filteredBooks[0] || books[0];
 
-  const selectedLeather = useMemo(
-    () => getBookLeatherStyle(selectedBook.id),
-    [selectedBook.id]
-  );
+  const selectedLeather = useMemo(() => getBookLeatherStyle(selectedBook.id), [selectedBook.id]);
 
   const linkedReview = useMemo(
-    () => reviews.find((r) => r.type === 'book' && r.subjectId === selectedBook.id),
-    [reviews, selectedBook.id]
+    () => reviews.find((r) => r.type === "book" && r.subjectId === selectedBook.id),
+    [reviews, selectedBook.id],
   );
 
   const statusLabel = (status: string) => {
-    if (status === 'finished') return t.books.statusFinished;
-    if (status === 'reading') return t.books.statusReading;
+    if (status === "finished") return t.books.statusFinished;
+    if (status === "reading") return t.books.statusReading;
     return t.books.statusShelf;
   };
 
   const handleSelectBook = (id: string) => {
     setSelectedId(id);
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -79,9 +78,9 @@ export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProp
           <div className="flex items-center gap-1 p-1 bg-stone-200/75 dark:bg-stone-900 border border-transparent dark:border-stone-800 rounded-lg w-fit">
             {(
               [
-                { id: 'all', label: `${t.books.filterAll} (${books.length})` },
-                { id: 'finished', label: t.books.filterFinished },
-                { id: 'want-to-read', label: t.books.filterShelf },
+                { id: "all", label: `${t.books.filterAll} (${books.length})` },
+                { id: "finished", label: t.books.filterFinished },
+                { id: "want-to-read", label: t.books.filterShelf },
               ] as const
             ).map((tab) => (
               <button
@@ -90,15 +89,15 @@ export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProp
                 onClick={() => {
                   setStatusFilter(tab.id);
                   const nextPool =
-                    tab.id === 'all' ? books : books.filter((b) => b.status === tab.id);
+                    tab.id === "all" ? books : books.filter((b) => b.status === tab.id);
                   if (nextPool.length > 0 && !nextPool.some((b) => b.id === selectedId)) {
                     setSelectedId(nextPool[0].id);
                   }
                 }}
                 className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   statusFilter === tab.id
-                    ? 'bg-[#FFFFFF] dark:bg-stone-100 text-[#141414] shadow-xs'
-                    : 'text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white'
+                    ? "bg-[#FFFFFF] dark:bg-stone-100 text-[#141414] shadow-xs"
+                    : "text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white"
                 }`}
               >
                 {tab.label}

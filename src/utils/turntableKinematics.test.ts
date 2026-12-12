@@ -1,5 +1,5 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
+import test from "node:test";
+
 import {
   ACTIVE_TONEARM_PITCH,
   ACTIVE_TONEARM_YAW,
@@ -15,9 +15,11 @@ import {
   isPointerClick,
   stepHorizontalRotation,
   stepTurntableKinematics,
-} from './turntableKinematics';
+} from "./turntableKinematics";
 
-test('spinning state smoothly accelerates platter and cues tonearm onto vinyl grooves', () => {
+import assert from "node:assert/strict";
+
+test("spinning state smoothly accelerates platter and cues tonearm onto vinyl grooves", () => {
   let state = createInitialTurntableState(false);
   assert.equal(state.platterSpeed, 0);
   assert.equal(state.tonearmYaw, REST_TONEARM_YAW);
@@ -33,20 +35,20 @@ test('spinning state smoothly accelerates platter and cues tonearm onto vinyl gr
   assert.equal(active, true);
   assert.ok(
     Math.abs(state.platterSpeed - TARGET_SPIN_RAD_PER_SEC) < 0.02,
-    `expected platter speed near ${TARGET_SPIN_RAD_PER_SEC}, got ${state.platterSpeed}`
+    `expected platter speed near ${TARGET_SPIN_RAD_PER_SEC}, got ${state.platterSpeed}`,
   );
   assert.ok(
     Math.abs(state.tonearmYaw - ACTIVE_TONEARM_YAW) < 0.01,
-    `expected tonearm yaw near ${ACTIVE_TONEARM_YAW}, got ${state.tonearmYaw}`
+    `expected tonearm yaw near ${ACTIVE_TONEARM_YAW}, got ${state.tonearmYaw}`,
   );
   assert.ok(
     Math.abs(state.tonearmPitch - ACTIVE_TONEARM_PITCH) < 0.01,
-    `expected tonearm lowered onto record, got ${state.tonearmPitch}`
+    `expected tonearm lowered onto record, got ${state.tonearmPitch}`,
   );
   assert.ok(Math.abs(state.switchAngle - SWITCH_ON_ANGLE) < 0.01);
 });
 
-test('pausing turntable decelerates platter, lifts tonearm back to rest, and settles to idle', () => {
+test("pausing turntable decelerates platter, lifts tonearm back to rest, and settles to idle", () => {
   let state = createInitialTurntableState(true);
   let active = true;
 
@@ -56,14 +58,14 @@ test('pausing turntable decelerates platter, lifts tonearm back to rest, and set
     active = res.active;
   }
 
-  assert.equal(active, false, 'paused turntable should settle to idle (0 GPU frames)');
+  assert.equal(active, false, "paused turntable should settle to idle (0 GPU frames)");
   assert.equal(state.platterSpeed, 0);
   assert.equal(state.tonearmYaw, REST_TONEARM_YAW);
   assert.equal(state.tonearmPitch, REST_TONEARM_PITCH);
   assert.equal(state.switchAngle, SWITCH_OFF_ANGLE);
 });
 
-test('inspection yaw clamping and click vs drag discrimination work reliably', () => {
+test("inspection yaw clamping and click vs drag discrimination work reliably", () => {
   assert.equal(clampInspectionYaw(2.0), MAX_INSPECTION_YAW);
   assert.equal(clampInspectionYaw(-2.0), -MAX_INSPECTION_YAW);
   assert.equal(clampInspectionYaw(0.25), 0.25);
@@ -72,7 +74,7 @@ test('inspection yaw clamping and click vs drag discrimination work reliably', (
   assert.equal(isPointerClick(100, 100, 118, 102), false);
 });
 
-test('horizontal rotation smoothly tracks full 360-degree targets and settles cleanly', () => {
+test("horizontal rotation smoothly tracks full 360-degree targets and settles cleanly", () => {
   let yaw = INITIAL_HERO_YAW;
   const target = INITIAL_HERO_YAW + Math.PI * 1.4;
   let active = true;
@@ -83,6 +85,6 @@ test('horizontal rotation smoothly tracks full 360-degree targets and settles cl
     active = res.active;
   }
 
-  assert.equal(active, false, 'horizontal yaw damping should settle cleanly');
+  assert.equal(active, false, "horizontal yaw damping should settle cleanly");
   assert.ok(Math.abs(yaw - target) < 0.001);
 });

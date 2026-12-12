@@ -1,20 +1,22 @@
-import { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, BookOpen, Play, Search, Star, X } from 'lucide-react';
-import { MdxRender } from '@indago/hyper-down';
+import { useEffect, useMemo, useState } from "react";
+
+import { MdxRender } from "@indago/hyper-down";
+import { ArrowUpRight, BookOpen, Play, Search, Star, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+
+import { SmartImage } from "@/components/design/SmartImage";
+import { mdxComponents } from "@/components/mdx/mdx-components";
+import { useT } from "@/i18n/v2Translations";
 import {
   formatPlatformLabel,
   getMovies,
   type Locale,
   type MovieItem,
   type ReviewItem,
-} from '@/lib/cmsAdapter';
-import { mdxComponents } from '@/components/mdx/mdx-components';
-import { getReviewContent } from '@/pages/reviews/data';
-import { SmartImage } from '@/components/design/SmartImage';
-import { preloadImages } from '@/utils/imagePreloader';
-import { trackPathVisit } from '@/utils/editorialAnalytics';
-import { useT } from '@/i18n/v2Translations';
+} from "@/lib/cmsAdapter";
+import { getReviewContent } from "@/pages/reviews/data";
+import { trackPathVisit } from "@/utils/editorialAnalytics";
+import { preloadImages } from "@/utils/imagePreloader";
 
 interface MoviesPageProps {
   locale: Locale;
@@ -24,11 +26,11 @@ interface MoviesPageProps {
 
 export function MoviesPage({ locale, reviews = [], initialMovieId }: MoviesPageProps) {
   const t = useT(locale);
-  const canonical = locale === 'pt' ? 'pt-BR' : 'en';
+  const canonical = locale === "pt" ? "pt-BR" : "en";
   const movies = useMemo(() => getMovies(locale), [locale]);
-  const [kindFilter, setKindFilter] = useState<'all' | 'movie' | 'series' | 'anime'>('all');
-  const [query, setQuery] = useState('');
-  const [featuredId, setFeaturedId] = useState<string>(initialMovieId || 'interstellar');
+  const [kindFilter, setKindFilter] = useState<"all" | "movie" | "series" | "anime">("all");
+  const [query, setQuery] = useState("");
+  const [featuredId, setFeaturedId] = useState<string>(initialMovieId || "interstellar");
   const [reviewOpen, setReviewOpen] = useState(false);
 
   const featured: MovieItem = movies.find((m) => m.id === featuredId) || movies[0];
@@ -37,19 +39,19 @@ export function MoviesPage({ locale, reviews = [], initialMovieId }: MoviesPageP
   useEffect(() => {
     preloadImages(
       movies.map((m) => m.cover),
-      movies.length
+      movies.length,
     );
   }, [movies]);
 
   const linkedReview = useMemo(
-    () => reviews.find((r) => r.type === 'movie' && r.subjectId === featured.id),
-    [reviews, featured.id]
+    () => reviews.find((r) => r.type === "movie" && r.subjectId === featured.id),
+    [reviews, featured.id],
   );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return movies.filter((item) => {
-      if (kindFilter !== 'all' && item.kind !== kindFilter) return false;
+      if (kindFilter !== "all" && item.kind !== kindFilter) return false;
       if (!q) return true;
       return (
         item.title.toLowerCase().includes(q) ||
@@ -60,10 +62,10 @@ export function MoviesPage({ locale, reviews = [], initialMovieId }: MoviesPageP
   }, [movies, kindFilter, query]);
 
   const rails = useMemo(() => {
-    const defs: { kind: MovieItem['kind']; title: string }[] = [
-      { kind: 'movie', title: t.movies.railFilms },
-      { kind: 'series', title: t.movies.railSeries },
-      { kind: 'anime', title: t.movies.railAnime },
+    const defs: { kind: MovieItem["kind"]; title: string }[] = [
+      { kind: "movie", title: t.movies.railFilms },
+      { kind: "series", title: t.movies.railSeries },
+      { kind: "anime", title: t.movies.railAnime },
     ];
     return defs
       .map((d) => ({
@@ -73,12 +75,12 @@ export function MoviesPage({ locale, reviews = [], initialMovieId }: MoviesPageP
       .filter((r) => r.items.length > 0);
   }, [filtered, t.movies.railAnime, t.movies.railFilms, t.movies.railSeries]);
 
-  const trailerLink = featured.links?.find((l) => l.platform === 'youtube');
-  const watchLinks = featured.links?.filter((l) => l.platform !== 'youtube') || [];
+  const trailerLink = featured.links?.find((l) => l.platform === "youtube");
+  const watchLinks = featured.links?.filter((l) => l.platform !== "youtube") || [];
 
-  const kindLabel = (kind: MovieItem['kind']) => {
-    if (kind === 'movie') return t.movies.film;
-    if (kind === 'series') return t.movies.series;
+  const kindLabel = (kind: MovieItem["kind"]) => {
+    if (kind === "movie") return t.movies.film;
+    if (kind === "series") return t.movies.series;
     return t.movies.anime;
   };
 
@@ -119,7 +121,7 @@ export function MoviesPage({ locale, reviews = [], initialMovieId }: MoviesPageP
                   </span>
                 </>
               )}
-              {featured.status === 'watching' && (
+              {featured.status === "watching" && (
                 <>
                   <span aria-hidden="true">·</span>
                   <span className="text-stone-200">{t.movies.watchingNow}</span>
@@ -155,7 +157,7 @@ export function MoviesPage({ locale, reviews = [], initialMovieId }: MoviesPageP
                   onClick={() => {
                     setReviewOpen(true);
                     trackPathVisit(`/reviews/${linkedReview.slug}`, {
-                      category: 'review',
+                      category: "review",
                       title: linkedReview.title,
                     });
                   }}
@@ -211,10 +213,10 @@ export function MoviesPage({ locale, reviews = [], initialMovieId }: MoviesPageP
           <div className="flex items-center gap-1.5 p-1 bg-stone-900 border border-stone-800 rounded-xl w-fit">
             {(
               [
-                { id: 'all', label: `${t.movies.filterAll} (${movies.length})` },
-                { id: 'movie', label: t.movies.filterFilms },
-                { id: 'series', label: t.movies.filterSeries },
-                { id: 'anime', label: t.movies.filterAnime },
+                { id: "all", label: `${t.movies.filterAll} (${movies.length})` },
+                { id: "movie", label: t.movies.filterFilms },
+                { id: "series", label: t.movies.filterSeries },
+                { id: "anime", label: t.movies.filterAnime },
               ] as const
             ).map((tab) => (
               <button
@@ -223,8 +225,8 @@ export function MoviesPage({ locale, reviews = [], initialMovieId }: MoviesPageP
                 onClick={() => setKindFilter(tab.id)}
                 className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                   kindFilter === tab.id
-                    ? 'bg-white text-[#141414]'
-                    : 'text-stone-400 hover:text-white'
+                    ? "bg-white text-[#141414]"
+                    : "text-stone-400 hover:text-white"
                 }`}
               >
                 {tab.label}
@@ -248,7 +250,7 @@ export function MoviesPage({ locale, reviews = [], initialMovieId }: MoviesPageP
             {query && (
               <button
                 type="button"
-                onClick={() => setQuery('')}
+                onClick={() => setQuery("")}
                 aria-label={t.movies.clearSearch}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-white cursor-pointer"
               >
@@ -267,8 +269,8 @@ export function MoviesPage({ locale, reviews = [], initialMovieId }: MoviesPageP
             <button
               type="button"
               onClick={() => {
-                setKindFilter('all');
-                setQuery('');
+                setKindFilter("all");
+                setQuery("");
               }}
               className="mt-4 px-4 py-2 text-xs font-medium bg-white text-[#141414] rounded-lg cursor-pointer"
             >
@@ -281,11 +283,11 @@ export function MoviesPage({ locale, reviews = [], initialMovieId }: MoviesPageP
               <div className="flex items-baseline justify-between mb-4">
                 <h2 className="font-serif text-2xl font-medium text-white">{rail.title}</h2>
                 <span className="text-xs font-mono text-stone-500 tabular-nums">
-                  {rail.items.length}{' '}
+                  {rail.items.length}{" "}
                   {rail.items.length === 1
-                    ? locale === 'pt'
-                      ? 'título'
-                      : 'title'
+                    ? locale === "pt"
+                      ? "título"
+                      : "title"
                     : t.movies.titlesUnit}
                 </span>
               </div>
@@ -299,7 +301,7 @@ export function MoviesPage({ locale, reviews = [], initialMovieId }: MoviesPageP
                       type="button"
                       onClick={() => {
                         setFeaturedId(item.id);
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        window.scrollTo({ top: 0, behavior: "smooth" });
                       }}
                       aria-pressed={selected}
                       className="group text-left flex flex-col cursor-pointer"
@@ -307,8 +309,8 @@ export function MoviesPage({ locale, reviews = [], initialMovieId }: MoviesPageP
                       <div
                         className={`relative aspect-[2/3] rounded-xl overflow-hidden bg-stone-900 border transition-all duration-200 ${
                           selected
-                            ? 'border-[#C60000] ring-2 ring-[#C60000]/50 scale-[1.01]'
-                            : 'border-stone-800 group-hover:border-stone-500 group-hover:-translate-y-1'
+                            ? "border-[#C60000] ring-2 ring-[#C60000]/50 scale-[1.01]"
+                            : "border-stone-800 group-hover:border-stone-500 group-hover:-translate-y-1"
                         }`}
                       >
                         <SmartImage
@@ -327,7 +329,7 @@ export function MoviesPage({ locale, reviews = [], initialMovieId }: MoviesPageP
                       </div>
                       <h3
                         className={`mt-2.5 text-sm font-medium leading-snug line-clamp-1 transition-colors ${
-                          selected ? 'text-white' : 'text-stone-300 group-hover:text-white'
+                          selected ? "text-white" : "text-stone-300 group-hover:text-white"
                         }`}
                       >
                         {item.title}

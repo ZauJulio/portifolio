@@ -1,22 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
-import type { MusicFavorite } from '@/lib/cmsAdapter';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
+
+import type { MusicFavorite } from "@/lib/cmsAdapter";
 import {
   MoodyHiFiStudioEnvironment,
   createContactShadowTexture,
   createPlinthDropShadowTexture,
   detectSoftwareWebGL,
-} from '@/utils/r3fStageHelpers';
-import {
-  createControlPlateTextures,
-  createHiFiVinylTextures,
-  createKnurledMetalBumpTexture,
-  createWalnutWoodTextures,
-  drawVintageRecordLabel,
-} from '@/utils/turntableTextures';
+} from "@/utils/r3fStageHelpers";
 import {
   HORIZONTAL_DRAG_SENSITIVITY,
   INITIAL_HERO_YAW,
@@ -24,7 +19,14 @@ import {
   isPointerClick,
   stepHorizontalRotation,
   stepTurntableKinematics,
-} from '@/utils/turntableKinematics';
+} from "@/utils/turntableKinematics";
+import {
+  createControlPlateTextures,
+  createHiFiVinylTextures,
+  createKnurledMetalBumpTexture,
+  createWalnutWoodTextures,
+  drawVintageRecordLabel,
+} from "@/utils/turntableTextures";
 
 // Initialize RectAreaLight LTC lookup tables once at module load
 RectAreaLightUniformsLib.init();
@@ -59,11 +61,11 @@ function StudioRectAreaSoftboxes({ enabled }: { enabled: boolean }) {
   useEffect(() => {
     if (!enabled) return;
 
-    const overhead = new THREE.RectAreaLight('#f7f4ef', 4.4, 6.8, 3.0);
+    const overhead = new THREE.RectAreaLight("#f7f4ef", 4.4, 6.8, 3.0);
     overhead.position.set(-1.1, 4.2, 0.9);
     overhead.lookAt(-0.2, 0.7, 0.0);
 
-    const frontLeft = new THREE.RectAreaLight('#f3eadf', 3.2, 5.0, 2.8);
+    const frontLeft = new THREE.RectAreaLight("#f3eadf", 3.2, 5.0, 2.8);
     frontLeft.position.set(-4.4, 2.4, 3.6);
     frontLeft.lookAt(0.0, 0.55, 0.2);
 
@@ -132,7 +134,7 @@ function VintageWalnutTurntableScene({
 
     const webgl = gl.getContext() as WebGL2RenderingContext | null;
     const sync =
-      webgl && typeof webgl.fenceSync === 'function'
+      webgl && typeof webgl.fenceSync === "function"
         ? webgl.fenceSync(webgl.SYNC_GPU_COMMANDS_COMPLETE, 0)
         : null;
     if (sync && webgl) {
@@ -206,7 +208,7 @@ function VintageWalnutTurntableScene({
 
   // Dynamic center record label texture displaying vintage crimson ring + live track artwork
   const labelAssets = useMemo(() => {
-    const canvas = document.createElement('canvas');
+    const canvas = document.createElement("canvas");
     canvas.width = 512;
     canvas.height = 512;
     drawVintageRecordLabel(canvas, track.title, track.artist, null);
@@ -233,7 +235,7 @@ function VintageWalnutTurntableScene({
     if (!track.cover) return;
 
     const img = new Image();
-    img.crossOrigin = 'anonymous';
+    img.crossOrigin = "anonymous";
     img.onload = () => {
       if (cancelled) return;
       drawVintageRecordLabel(labelAssets.canvas, track.title, track.artist, img);
@@ -314,14 +316,14 @@ function VintageWalnutTurntableScene({
     const { state, active: kinematicsActive } = stepTurntableKinematics(
       kinematicsRef.current,
       isSpinningRef.current,
-      dt
+      dt,
     );
     kinematicsRef.current = state;
 
     const { yaw: nextYaw, active: yawActive } = stepHorizontalRotation(
       currentYawRef.current,
       targetYawRef.current,
-      dt
+      dt,
     );
     currentYawRef.current = nextYaw;
 
@@ -330,9 +332,7 @@ function VintageWalnutTurntableScene({
     }
 
     if (stageContainerRef.current) {
-      stageContainerRef.current.dataset.yawDeg = String(
-        Math.round((nextYaw * 180) / Math.PI)
-      );
+      stageContainerRef.current.dataset.yawDeg = String(Math.round((nextYaw * 180) / Math.PI));
     }
 
     if (platterSpinGroupRef.current) {
@@ -477,7 +477,12 @@ function VintageWalnutTurntableScene({
 
         {/* Part 2: Beveled Oil-Rubbed American Walnut Plinth (Hand-Sanded Chamfered Rails) */}
         <group>
-          <mesh geometry={geometries.walnutSkirtGeo} position={[0, 0.2, 0]} castShadow receiveShadow>
+          <mesh
+            geometry={geometries.walnutSkirtGeo}
+            position={[0, 0.2, 0]}
+            castShadow
+            receiveShadow
+          >
             <meshPhysicalMaterial
               map={textures.walnut.albedoMap}
               bumpMap={textures.walnut.bumpMap}
@@ -492,7 +497,12 @@ function VintageWalnutTurntableScene({
           </mesh>
 
           {/* Front Walnut Rail */}
-          <mesh geometry={geometries.walnutFrontBackGeo} position={[0, 0.43, 1.66]} castShadow receiveShadow>
+          <mesh
+            geometry={geometries.walnutFrontBackGeo}
+            position={[0, 0.43, 1.66]}
+            castShadow
+            receiveShadow
+          >
             <meshPhysicalMaterial
               map={textures.walnut.albedoMap}
               bumpMap={textures.walnut.bumpMap}
@@ -507,7 +517,12 @@ function VintageWalnutTurntableScene({
           </mesh>
 
           {/* Rear Walnut Rail */}
-          <mesh geometry={geometries.walnutFrontBackGeo} position={[0, 0.43, -1.66]} castShadow receiveShadow>
+          <mesh
+            geometry={geometries.walnutFrontBackGeo}
+            position={[0, 0.43, -1.66]}
+            castShadow
+            receiveShadow
+          >
             <meshPhysicalMaterial
               map={textures.walnut.albedoMap}
               bumpMap={textures.walnut.bumpMap}
@@ -522,7 +537,12 @@ function VintageWalnutTurntableScene({
           </mesh>
 
           {/* Left Walnut Rail */}
-          <mesh geometry={geometries.walnutSideGeo} position={[-2.12, 0.43, 0]} castShadow receiveShadow>
+          <mesh
+            geometry={geometries.walnutSideGeo}
+            position={[-2.12, 0.43, 0]}
+            castShadow
+            receiveShadow
+          >
             <meshPhysicalMaterial
               map={textures.walnut.albedoMap}
               bumpMap={textures.walnut.bumpMap}
@@ -537,7 +557,12 @@ function VintageWalnutTurntableScene({
           </mesh>
 
           {/* Right Walnut Rail */}
-          <mesh geometry={geometries.walnutSideGeo} position={[2.12, 0.43, 0]} castShadow receiveShadow>
+          <mesh
+            geometry={geometries.walnutSideGeo}
+            position={[2.12, 0.43, 0]}
+            castShadow
+            receiveShadow
+          >
             <meshPhysicalMaterial
               map={textures.walnut.albedoMap}
               bumpMap={textures.walnut.bumpMap}
@@ -595,7 +620,12 @@ function VintageWalnutTurntableScene({
               metalness={0.83}
               envMapIntensity={1.25}
             />
-            <meshStandardMaterial attach="material-3" color="#B4B8C0" roughness={0.34} metalness={0.84} />
+            <meshStandardMaterial
+              attach="material-3"
+              color="#B4B8C0"
+              roughness={0.34}
+              metalness={0.84}
+            />
             <meshStandardMaterial
               attach="material-4"
               color="#CFD3DA"
@@ -1218,7 +1248,7 @@ export function Turntable3DStage({
   } | null>(null);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (e.button !== 0 && e.pointerType === "mouse") return;
     dragSessionRef.current = {
       pointerId: e.pointerId,
       startX: e.clientX,
@@ -1267,7 +1297,7 @@ export function Turntable3DStage({
     return (
       <div
         data-testid="turntable-platter"
-        data-spinning={isSpinning ? 'true' : 'false'}
+        data-spinning={isSpinning ? "true" : "false"}
         className="pointer-events-auto relative z-[99999] w-72 h-72 sm:w-80 sm:h-80 rounded-2xl bg-[#1E1915] border border-stone-700 flex items-center justify-center overflow-hidden shadow-2xl"
       >
         <img
@@ -1287,7 +1317,7 @@ export function Turntable3DStage({
       data-style="vintage-walnut-hifi"
       data-interactive-spin="horizontal"
       data-yaw-deg={String(Math.round((INITIAL_HERO_YAW * 180) / Math.PI))}
-      data-spinning={isSpinning ? 'true' : 'false'}
+      data-spinning={isSpinning ? "true" : "false"}
       data-track-id={track.id}
       className="pointer-events-none relative z-[99999] w-full h-[340px] sm:h-[450px] lg:h-[520px] flex items-center justify-center overflow-visible"
     >
@@ -1299,7 +1329,7 @@ export function Turntable3DStage({
         {mounted && (
           <Canvas
             className="pointer-events-none"
-            style={{ pointerEvents: 'none' }}
+            style={{ pointerEvents: "none" }}
             frameloop="demand"
             shadows={!isSoftwareGl}
             dpr={isSoftwareGl ? 1 : [1, 2]}
@@ -1307,14 +1337,14 @@ export function Turntable3DStage({
             gl={{
               antialias: !isSoftwareGl,
               alpha: true,
-              powerPreference: 'high-performance',
+              powerPreference: "high-performance",
               toneMapping: THREE.ACESFilmicToneMapping,
               toneMappingExposure: 1.15,
             }}
             onCreated={({ gl }) => {
               gl.outputColorSpace = THREE.SRGBColorSpace;
-              gl.domElement.setAttribute('data-testid', 'turntable-3d-canvas');
-              gl.domElement.addEventListener('webglcontextlost', (e) => {
+              gl.domElement.setAttribute("data-testid", "turntable-3d-canvas");
+              gl.domElement.addEventListener("webglcontextlost", (e) => {
                 e.preventDefault();
                 setWebglReady(false);
               });
@@ -1342,21 +1372,21 @@ export function Turntable3DStage({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
+          if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             onToggleSpin();
-          } else if (e.key === 'ArrowLeft') {
+          } else if (e.key === "ArrowLeft") {
             e.preventDefault();
             targetYawRef.current -= 0.25;
             invalidateRef.current?.();
-          } else if (e.key === 'ArrowRight') {
+          } else if (e.key === "ArrowRight") {
             e.preventDefault();
             targetYawRef.current += 0.25;
             invalidateRef.current?.();
           }
         }}
         className={`pointer-events-auto relative z-10 w-full h-full select-none touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-[#C60000]/60 rounded-2xl ${
-          isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          isDragging ? "cursor-grabbing" : "cursor-grab"
         }`}
       />
     </div>

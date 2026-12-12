@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
-const STORAGE_KEY = 'zau-path-visits-v1';
+const STORAGE_KEY = "zau-path-visits-v1";
 
 declare global {
   interface Window {
@@ -10,17 +10,17 @@ declare global {
 }
 
 export type AnalyticsCategory =
-  | 'page'
-  | 'article'
-  | 'recipe'
-  | 'review'
-  | 'photo'
-  | 'music_track'
-  | 'music_playlist';
+  | "page"
+  | "article"
+  | "recipe"
+  | "review"
+  | "photo"
+  | "music_track"
+  | "music_playlist";
 
 export interface PathCountSnapshot {
   counts: Record<string, number>;
-  source: 'google' | 'local';
+  source: "google" | "local";
 }
 
 const listeners = new Set<() => void>();
@@ -34,11 +34,11 @@ const sessionRecorded = new Set<string>();
  * Normalizes a tracking path to a clean lowercase canonical key (e.g. "/articles/building-zerowhats").
  */
 export function normalizeAnalyticsPath(rawPath: string): string {
-  const trimmed = (rawPath || '/').trim();
-  const withoutOrigin = trimmed.replace(/^https?:\/\/[^/]+/i, '');
-  const [pathname] = withoutOrigin.split('#');
-  const cleaned = pathname.replace(/\/{2,}/g, '/').replace(/\/+$/, '');
-  return cleaned.startsWith('/') ? cleaned || '/' : `/${cleaned}`;
+  const trimmed = (rawPath || "/").trim();
+  const withoutOrigin = trimmed.replace(/^https?:\/\/[^/]+/i, "");
+  const [pathname] = withoutOrigin.split("#");
+  const cleaned = pathname.replace(/\/{2,}/g, "/").replace(/\/+$/, "");
+  return cleaned.startsWith("/") ? cleaned || "/" : `/${cleaned}`;
 }
 
 /**
@@ -46,7 +46,7 @@ export function normalizeAnalyticsPath(rawPath: string): string {
  */
 export function mergeProviderCounts(
   googlePaths: Record<string, number> | null,
-  localPaths: Record<string, number>
+  localPaths: Record<string, number>,
 ): Record<string, number> {
   const merged: Record<string, number> = {};
   const keys = new Set<string>([
@@ -67,12 +67,12 @@ export function mergeProviderCounts(
 function loadLocalCounts(): Record<string, number> {
   if (hydrated) return localCounts;
   hydrated = true;
-  if (typeof window === 'undefined') return localCounts;
+  if (typeof window === "undefined") return localCounts;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Record<string, number>;
-      if (parsed && typeof parsed === 'object') {
+      if (parsed && typeof parsed === "object") {
         localCounts = parsed;
       }
     }
@@ -83,7 +83,7 @@ function loadLocalCounts(): Record<string, number> {
 }
 
 function saveLocalCounts() {
-  if (typeof window === 'undefined') return;
+  if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(localCounts));
   } catch {
@@ -97,8 +97,8 @@ function emitChange() {
   }
 }
 
-const DEFAULT_UMAMI_SRC = 'https://cloud.umami.is/script.js';
-const DEFAULT_UMAMI_WEBSITE_ID = '70a4d918-b144-4d4f-96b3-abfa2248242e';
+const DEFAULT_UMAMI_SRC = "https://cloud.umami.is/script.js";
+const DEFAULT_UMAMI_WEBSITE_ID = "70a4d918-b144-4d4f-96b3-abfa2248242e";
 
 /**
  * Dynamically initializes Google Site Tag (gtag.js) when VITE_GA_MEASUREMENT_ID is set,
@@ -106,19 +106,19 @@ const DEFAULT_UMAMI_WEBSITE_ID = '70a4d918-b144-4d4f-96b3-abfa2248242e';
  * Silently skips if blocked by browser privacy tools.
  */
 export function initGoogleTag(): void {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (typeof window === "undefined" || typeof document === "undefined") return;
 
   const measurementId = import.meta.env?.VITE_GA_MEASUREMENT_ID as string | undefined;
-  if (measurementId && !document.getElementById('zau-gtag-script')) {
+  if (measurementId && !document.getElementById("zau-gtag-script")) {
     window.dataLayer = window.dataLayer || [];
     window.gtag = function gtag(...args: unknown[]) {
       window.dataLayer?.push(args);
     };
-    window.gtag('js', new Date());
-    window.gtag('config', measurementId, { send_page_view: false });
+    window.gtag("js", new Date());
+    window.gtag("config", measurementId, { send_page_view: false });
 
-    const script = document.createElement('script');
-    script.id = 'zau-gtag-script';
+    const script = document.createElement("script");
+    script.id = "zau-gtag-script";
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
     script.onerror = () => {
@@ -131,14 +131,13 @@ export function initGoogleTag(): void {
   if (import.meta.env?.PROD) {
     const umamiId =
       (import.meta.env?.VITE_UMAMI_WEBSITE_ID as string | undefined) || DEFAULT_UMAMI_WEBSITE_ID;
-    const umamiSrc =
-      (import.meta.env?.VITE_UMAMI_URL as string | undefined) || DEFAULT_UMAMI_SRC;
+    const umamiSrc = (import.meta.env?.VITE_UMAMI_URL as string | undefined) || DEFAULT_UMAMI_SRC;
     if (umamiId && !document.querySelector(`script[data-website-id="${umamiId}"]`)) {
-      const umami = document.createElement('script');
+      const umami = document.createElement("script");
       umami.defer = true;
       umami.src = umamiSrc;
       umami.dataset.websiteId = umamiId;
-      umami.addEventListener('error', () => umami.remove());
+      umami.addEventListener("error", () => umami.remove());
       document.head.appendChild(umami);
     }
   }
@@ -149,7 +148,7 @@ export function initGoogleTag(): void {
  */
 export function hydrateRemotePathCounts(): Promise<void> {
   if (remoteFetchPromise) return remoteFetchPromise;
-  if (typeof window === 'undefined' || typeof fetch === 'undefined') {
+  if (typeof window === "undefined" || typeof fetch === "undefined") {
     return Promise.resolve();
   }
 
@@ -162,9 +161,9 @@ export function hydrateRemotePathCounts(): Promise<void> {
     let googlePaths: Record<string, number> | null = null;
 
     try {
-      const res = await fetch(googleEndpoint, { method: 'GET', mode: 'cors' });
+      const res = await fetch(googleEndpoint, { method: "GET", mode: "cors" });
       const data = res.ok ? await res.json() : null;
-      if (data && typeof data === 'object') {
+      if (data && typeof data === "object") {
         googlePaths = (data.paths || data) as Record<string, number>;
       }
     } catch {
@@ -186,7 +185,7 @@ export function hydrateRemotePathCounts(): Promise<void> {
  */
 export function trackPathVisit(
   rawPath: string,
-  options?: { category?: AnalyticsCategory; title?: string; forceIncrement?: boolean }
+  options?: { category?: AnalyticsCategory; title?: string; forceIncrement?: boolean },
 ): number {
   const path = normalizeAnalyticsPath(rawPath);
   const store = loadLocalCounts();
@@ -200,15 +199,15 @@ export function trackPathVisit(
     emitChange();
   }
 
-  if (typeof window !== 'undefined') {
+  if (typeof window !== "undefined") {
     try {
-      if (typeof window.gtag === 'function') {
-        window.gtag('event', 'page_view', {
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "page_view", {
           page_path: path,
           page_title: options?.title || document.title,
         });
-        if (options?.category && options.category !== 'page') {
-          window.gtag('event', options.category, {
+        if (options?.category && options.category !== "page") {
+          window.gtag("event", options.category, {
             page_path: path,
             item_label: options.title || path,
           });
@@ -232,7 +231,11 @@ export function getPathVisitCount(rawPath: string): number {
  * React hook returning the live visit count for a specific path,
  * syncing Google Analytics / Sites data with local interactions.
  */
-export function usePathCount(rawPath: string, trackOnMount = false, category?: AnalyticsCategory): number {
+export function usePathCount(
+  rawPath: string,
+  trackOnMount = false,
+  category?: AnalyticsCategory,
+): number {
   const path = normalizeAnalyticsPath(rawPath);
   const [count, setCount] = useState<number>(() => getPathVisitCount(path));
 
@@ -256,9 +259,9 @@ export function usePathCount(rawPath: string, trackOnMount = false, category?: A
   return count;
 }
 
-export function formatVisitCount(count: number, locale: 'pt' | 'en'): string {
+export function formatVisitCount(count: number, locale: "pt" | "en"): string {
   const safe = Math.max(0, count);
-  return new Intl.NumberFormat(locale === 'pt' ? 'pt-BR' : 'en-US').format(safe);
+  return new Intl.NumberFormat(locale === "pt" ? "pt-BR" : "en-US").format(safe);
 }
 
 /**
@@ -268,7 +271,7 @@ export function formatVisitCount(count: number, locale: 'pt' | 'en'): string {
 export function formatCompactReadingTime(readingTime: string): string {
   const match = readingTime.match(/\d+\s*min/i);
   if (match) {
-    return match[0].replace(/\s+/g, ' ').toLowerCase();
+    return match[0].replace(/\s+/g, " ").toLowerCase();
   }
   return readingTime.trim();
 }

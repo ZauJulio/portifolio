@@ -101,7 +101,7 @@ export function buildMasonryTile(
   colWidth = 264,
   gap = 18,
   aspectRatios?: number[],
-  frameChrome?: MasonryFrameChrome
+  frameChrome?: MasonryFrameChrome,
 ): MasonryTileLayout {
   const safeCount = Math.max(0, itemCount);
   const safeCols = Math.max(1, columnCount);
@@ -122,7 +122,7 @@ export function buildMasonryTile(
 
     const rawRatio = aspectRatios?.[i];
     const ratio =
-      typeof rawRatio === 'number' && Number.isFinite(rawRatio) && rawRatio > 0.25 && rawRatio < 4
+      typeof rawRatio === "number" && Number.isFinite(rawRatio) && rawRatio > 0.25 && rawRatio < 4
         ? rawRatio
         : FALLBACK_ASPECT_RATIOS[i % FALLBACK_ASPECT_RATIOS.length];
 
@@ -261,10 +261,7 @@ export const BASE_PHOTO_SATURATION = 0.14;
  * Rank 0 (most recently clicked/viewed) returns 1.0 (100%).
  * Older viewed photos smoothly decay down toward the unviewed floor.
  */
-export function computeViewedRecencySaturation(
-  photoId: string,
-  viewedOrder: string[]
-): number {
+export function computeViewedRecencySaturation(photoId: string, viewedOrder: string[]): number {
   const rank = viewedOrder.indexOf(photoId);
   if (rank === -1) return BASE_PHOTO_SATURATION;
   if (rank === 0) return 1.0;
@@ -337,7 +334,7 @@ export function computeAlternatingColumnDrift(
   elapsedSeconds: number,
   columnIndex: number,
   columnHeight: number,
-  speedPxPerSec = 18
+  speedPxPerSec = 18,
 ): number {
   if (columnHeight <= 0 || !Number.isFinite(elapsedSeconds)) return 0;
   const direction = columnIndex % 2 === 0 ? -1 : 1;
@@ -345,4 +342,3 @@ export function computeAlternatingColumnDrift(
   if (distance === 0) return 0;
   return direction < 0 ? -distance : distance;
 }
-

@@ -1,17 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import * as THREE from 'three';
-import type { BookItem } from '@/lib/cmsAdapter';
-import { PRECOMPUTED_BOOK_COVER_COLORS } from '@/utils/coverColor';
-import type { LeatherStyleConfig } from '@/utils/leatherTexture';
-import { DEFAULT_STUDIO_LIGHT, type StudioLightPosition } from '@/utils/bookshelfMaterials';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+
+import type { BookItem } from "@/lib/cmsAdapter";
+import { DEFAULT_STUDIO_LIGHT, type StudioLightPosition } from "@/utils/bookshelfMaterials";
+import { PRECOMPUTED_BOOK_COVER_COLORS } from "@/utils/coverColor";
+import type { LeatherStyleConfig } from "@/utils/leatherTexture";
 import {
   StudioRoomEnvironment,
   createContactShadowTexture,
   createHeadbandTexture,
   createPaperLeavesTexture,
   detectSoftwareWebGL,
-} from '@/utils/r3fStageHelpers';
+} from "@/utils/r3fStageHelpers";
 
 interface Book3DExhibitionStageProps {
   book: BookItem;
@@ -21,7 +23,7 @@ interface Book3DExhibitionStageProps {
 
 function extractTexturePath(cssUrl: string): string {
   const match = cssUrl.match(/url\(["']?([^"')]+)["']?\)/);
-  return match ? match[1] : '/textures/leather-calfskin.webp';
+  return match ? match[1] : "/textures/leather-calfskin.webp";
 }
 
 function FixedCameraRig() {
@@ -115,7 +117,7 @@ function HardcoverBookScene({
     }
     let cancelled = false;
     const loader = new THREE.TextureLoader();
-    loader.setCrossOrigin('anonymous');
+    loader.setCrossOrigin("anonymous");
     let loaded: THREE.Texture | null = null;
     loader.load(book.cover, (tex) => {
       if (cancelled) {
@@ -139,7 +141,7 @@ function HardcoverBookScene({
   useEffect(() => {
     let cancelled = false;
     const loader = new THREE.TextureLoader();
-    loader.setCrossOrigin('anonymous');
+    loader.setCrossOrigin("anonymous");
     let loaded: THREE.Texture | null = null;
     loader.load(leatherPath, (tex) => {
       if (cancelled) {
@@ -162,7 +164,7 @@ function HardcoverBookScene({
 
   // Derive balanced leather & pressed French-groove colors from the book cover
   const { leatherHex, grooveHex } = useMemo(() => {
-    const baseHex = PRECOMPUTED_BOOK_COVER_COLORS[book.id] || '#322B28';
+    const baseHex = PRECOMPUTED_BOOK_COVER_COLORS[book.id] || "#322B28";
     const parsed = new THREE.Color(baseHex);
     const hsl = { h: 0, s: 0, l: 0 };
     parsed.getHSL(hsl);
@@ -286,16 +288,12 @@ function HardcoverBookScene({
       </group>
 
       {/* Composite 8-Part Hardcover Leatherbound Book Assembly (Horizontal-Only Spin) */}
-      <group
-        ref={bookGroupRef}
-        position={[0.02, 0.0, -0.04]}
-        rotation={[0, DEFAULT_BOOK_YAW, 0]}
-      >
+      <group ref={bookGroupRef} position={[0.02, 0.0, -0.04]} rotation={[0, DEFAULT_BOOK_YAW, 0]}>
         {/* Part 1: Front Hardcover Board (leather edges + cover artwork on +Z face) */}
         <mesh position={[0, bookH / 2, bookD / 2 - boardThick / 2]} castShadow receiveShadow>
           <boxGeometry args={[bookW, bookH, boardThick]} />
           <meshPhysicalMaterial
-            key={`f0-${leatherBumpTex ? 'b' : 'p'}`}
+            key={`f0-${leatherBumpTex ? "b" : "p"}`}
             attach="material-0"
             color={leatherHex}
             roughness={0.58}
@@ -309,7 +307,7 @@ function HardcoverBookScene({
             bumpScale={0.028}
           />
           <meshPhysicalMaterial
-            key={`f1-${leatherBumpTex ? 'b' : 'p'}`}
+            key={`f1-${leatherBumpTex ? "b" : "p"}`}
             attach="material-1"
             color={leatherHex}
             roughness={0.58}
@@ -323,7 +321,7 @@ function HardcoverBookScene({
             bumpScale={0.028}
           />
           <meshPhysicalMaterial
-            key={`f2-${leatherBumpTex ? 'b' : 'p'}`}
+            key={`f2-${leatherBumpTex ? "b" : "p"}`}
             attach="material-2"
             color={leatherHex}
             roughness={0.58}
@@ -337,7 +335,7 @@ function HardcoverBookScene({
             bumpScale={0.028}
           />
           <meshPhysicalMaterial
-            key={`f3-${leatherBumpTex ? 'b' : 'p'}`}
+            key={`f3-${leatherBumpTex ? "b" : "p"}`}
             attach="material-3"
             color={leatherHex}
             roughness={0.58}
@@ -351,9 +349,9 @@ function HardcoverBookScene({
             bumpScale={0.028}
           />
           <meshPhysicalMaterial
-            key={`f4-${book.id}-${coverTex ? 'm' : 'n'}-${leatherBumpTex ? 'b' : 'p'}`}
+            key={`f4-${book.id}-${coverTex ? "m" : "n"}-${leatherBumpTex ? "b" : "p"}`}
             attach="material-4"
-            color={coverTex ? '#edeae4' : leatherHex}
+            color={coverTex ? "#edeae4" : leatherHex}
             map={coverTex}
             roughness={0.62}
             metalness={0.02}
@@ -365,7 +363,7 @@ function HardcoverBookScene({
             bumpScale={0.02}
           />
           <meshPhysicalMaterial
-            key={`f5-${leatherBumpTex ? 'b' : 'p'}`}
+            key={`f5-${leatherBumpTex ? "b" : "p"}`}
             attach="material-5"
             color={leatherHex}
             roughness={0.58}
@@ -384,7 +382,7 @@ function HardcoverBookScene({
         <mesh position={[0, bookH / 2, -bookD / 2 + boardThick / 2]} castShadow receiveShadow>
           <boxGeometry args={[bookW, bookH, boardThick]} />
           <meshPhysicalMaterial
-            key={`back-${leatherBumpTex ? 'b' : 'p'}`}
+            key={`back-${leatherBumpTex ? "b" : "p"}`}
             color={leatherHex}
             roughness={0.58}
             metalness={0.04}
@@ -400,9 +398,11 @@ function HardcoverBookScene({
 
         {/* Part 3: Rounded Cylindrical Leather Spine */}
         <mesh position={[-bookW / 2, bookH / 2, 0]} castShadow receiveShadow>
-          <cylinderGeometry args={[spineRadius, spineRadius, bookH, 24, 1, false, Math.PI, Math.PI]} />
+          <cylinderGeometry
+            args={[spineRadius, spineRadius, bookH, 24, 1, false, Math.PI, Math.PI]}
+          />
           <meshPhysicalMaterial
-            key={`spine-${leatherBumpTex ? 'b' : 'p'}`}
+            key={`spine-${leatherBumpTex ? "b" : "p"}`}
             color={leatherHex}
             roughness={0.58}
             metalness={0.04}
@@ -428,14 +428,10 @@ function HardcoverBookScene({
 
         {/* Part 5: 5 Raised Sewn-Signature Leather Spine Binding Hubs */}
         {hubYs.map((hy) => (
-          <mesh
-            key={hy}
-            position={[-bookW / 2, hy, 0]}
-            rotation={[Math.PI / 2, 0, Math.PI / 2]}
-          >
+          <mesh key={hy} position={[-bookW / 2, hy, 0]} rotation={[Math.PI / 2, 0, Math.PI / 2]}>
             <torusGeometry args={[spineRadius + 0.004, 0.011, 10, 24, Math.PI]} />
             <meshPhysicalMaterial
-              key={`hub-${hy}-${leatherBumpTex ? 'b' : 'p'}`}
+              key={`hub-${hy}-${leatherBumpTex ? "b" : "p"}`}
               color={leatherHex}
               roughness={0.58}
               metalness={0.04}
@@ -526,7 +522,7 @@ export function Book3DExhibitionStage({
   }, [book.id]);
 
   const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (e.button !== 0 && e.pointerType === "mouse") return;
     e.currentTarget.setPointerCapture(e.pointerId);
     dragStateRef.current = {
       active: true,
@@ -593,7 +589,7 @@ export function Book3DExhibitionStage({
         onPointerCancel={endDrag}
         onDoubleClick={handleDoubleClick}
         className={`w-full h-[365px] sm:h-[405px] select-none touch-pan-y ${
-          isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          isDragging ? "cursor-grabbing" : "cursor-grab"
         }`}
       >
         {mounted && (
@@ -605,16 +601,16 @@ export function Book3DExhibitionStage({
             gl={{
               antialias: !isSoftwareGl,
               alpha: true,
-              powerPreference: 'high-performance',
+              powerPreference: "high-performance",
               toneMapping: THREE.ACESFilmicToneMapping,
               toneMappingExposure: 0.9,
             }}
             onCreated={({ gl }) => {
               gl.outputColorSpace = THREE.SRGBColorSpace;
-              gl.domElement.setAttribute('data-testid', 'exhibition-hardcover-book');
-              gl.domElement.setAttribute('data-leather-bound', 'true');
-              gl.domElement.setAttribute('data-leather-style', leather.id);
-              gl.domElement.addEventListener('webglcontextlost', (e) => {
+              gl.domElement.setAttribute("data-testid", "exhibition-hardcover-book");
+              gl.domElement.setAttribute("data-leather-bound", "true");
+              gl.domElement.setAttribute("data-leather-style", leather.id);
+              gl.domElement.addEventListener("webglcontextlost", (e) => {
                 e.preventDefault();
                 setWebglReady(false);
               });

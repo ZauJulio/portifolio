@@ -1,19 +1,21 @@
-import { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, BookOpen, Star, X } from 'lucide-react';
-import { MdxRender } from '@indago/hyper-down';
+import { useMemo, useState } from "react";
+
+import { MdxRender } from "@indago/hyper-down";
+import { ArrowUpRight, BookOpen, Star, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+
+import { PlatformBrandLogo, type PlatformBrandId } from "@/components/design/PlatformBrandLogos";
+import { SmartImage } from "@/components/design/SmartImage";
+import { mdxComponents } from "@/components/mdx/mdx-components";
+import { useT } from "@/i18n/v2Translations";
 import {
   formatPlatformLabel,
   getGames,
   type GameItem,
   type Locale,
   type ReviewItem,
-} from '@/lib/cmsAdapter';
-import { mdxComponents } from '@/components/mdx/mdx-components';
-import { getReviewContent } from '@/pages/reviews/data';
-import { SmartImage } from '@/components/design/SmartImage';
-import { PlatformBrandLogo, type PlatformBrandId } from '@/components/design/PlatformBrandLogos';
-import { useT } from '@/i18n/v2Translations';
+} from "@/lib/cmsAdapter";
+import { getReviewContent } from "@/pages/reviews/data";
 
 interface GamesPageProps {
   locale: Locale;
@@ -24,97 +26,92 @@ interface GamesPageProps {
 interface PlatformBrandConfig {
   id: PlatformBrandId;
   name: string;
-  filterPlatform: 'PS2' | 'Xbox' | 'PC' | 'all';
+  filterPlatform: "PS2" | "Xbox" | "PC" | "all";
   activeCardClass: string;
   activeLogoClass: string;
 }
 
 const PLATFORM_BRANDS: PlatformBrandConfig[] = [
   {
-    id: 'sony',
-    name: 'Sony',
-    filterPlatform: 'PS2',
-    activeCardClass:
-      'border-sky-400/70 bg-[#121824] shadow-[0_12px_32px_rgba(56,189,248,0.14)]',
-    activeLogoClass: 'text-sky-400',
+    id: "sony",
+    name: "Sony",
+    filterPlatform: "PS2",
+    activeCardClass: "border-sky-400/70 bg-[#121824] shadow-[0_12px_32px_rgba(56,189,248,0.14)]",
+    activeLogoClass: "text-sky-400",
   },
   {
-    id: 'xbox',
-    name: 'Xbox',
-    filterPlatform: 'Xbox',
+    id: "xbox",
+    name: "Xbox",
+    filterPlatform: "Xbox",
     activeCardClass:
-      'border-emerald-400/70 bg-[#111D16] shadow-[0_12px_32px_rgba(52,211,153,0.14)]',
-    activeLogoClass: 'text-emerald-400',
+      "border-emerald-400/70 bg-[#111D16] shadow-[0_12px_32px_rgba(52,211,153,0.14)]",
+    activeLogoClass: "text-emerald-400",
   },
   {
-    id: 'nintendo',
-    name: 'Nintendo',
-    filterPlatform: 'all',
-    activeCardClass:
-      'border-[#E60012]/75 bg-[#1F1114] shadow-[0_12px_32px_rgba(230,0,18,0.15)]',
-    activeLogoClass: 'text-[#FF4552]',
+    id: "nintendo",
+    name: "Nintendo",
+    filterPlatform: "all",
+    activeCardClass: "border-[#E60012]/75 bg-[#1F1114] shadow-[0_12px_32px_rgba(230,0,18,0.15)]",
+    activeLogoClass: "text-[#FF4552]",
   },
   {
-    id: 'pc',
-    name: 'PC',
-    filterPlatform: 'PC',
-    activeCardClass:
-      'border-amber-400/65 bg-[#1C1712] shadow-[0_12px_32px_rgba(251,191,36,0.12)]',
-    activeLogoClass: 'text-amber-300',
+    id: "pc",
+    name: "PC",
+    filterPlatform: "PC",
+    activeCardClass: "border-amber-400/65 bg-[#1C1712] shadow-[0_12px_32px_rgba(251,191,36,0.12)]",
+    activeLogoClass: "text-amber-300",
   },
 ];
 
 export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProps) {
   const t = useT(locale);
-  const canonical = locale === 'pt' ? 'pt-BR' : 'en';
+  const canonical = locale === "pt" ? "pt-BR" : "en";
   const games = useMemo(() => getGames(locale), [locale]);
-  const [activeSelection, setActiveSelection] = useState<'all' | PlatformBrandId>('all');
-  const [selectedId, setSelectedId] = useState<string>(initialGameId || 'undertale');
+  const [activeSelection, setActiveSelection] = useState<"all" | PlatformBrandId>("all");
+  const [selectedId, setSelectedId] = useState<string>(initialGameId || "undertale");
   const [reviewOpen, setReviewOpen] = useState(false);
 
-  const isFullRoom = activeSelection === 'all';
+  const isFullRoom = activeSelection === "all";
 
   const platformFilter = useMemo(() => {
-    if (activeSelection === 'all') return 'all';
+    if (activeSelection === "all") return "all";
     const brand = PLATFORM_BRANDS.find((b) => b.id === activeSelection);
-    return brand?.filterPlatform || 'all';
+    return brand?.filterPlatform || "all";
   }, [activeSelection]);
 
   const filtered = useMemo(() => {
-    if (platformFilter === 'all') return games;
+    if (platformFilter === "all") return games;
     return games.filter((g) => g.platform === platformFilter);
   }, [games, platformFilter]);
 
-  const selectedGame: GameItem =
-    games.find((g) => g.id === selectedId) || filtered[0] || games[0];
+  const selectedGame: GameItem = games.find((g) => g.id === selectedId) || filtered[0] || games[0];
 
-  const opticalDiscs = filtered.filter((g) => g.platform === 'Xbox' || g.platform === 'PS2');
-  const cartridges = filtered.filter((g) => g.platform === 'PC');
+  const opticalDiscs = filtered.filter((g) => g.platform === "Xbox" || g.platform === "PS2");
+  const cartridges = filtered.filter((g) => g.platform === "PC");
 
   const linkedReview = useMemo(
-    () => reviews.find((r) => r.type === 'game' && r.subjectId === selectedGame.id),
-    [reviews, selectedGame.id]
+    () => reviews.find((r) => r.type === "game" && r.subjectId === selectedGame.id),
+    [reviews, selectedGame.id],
   );
 
   const statusLabel = (st: string) => {
-    if (st === 'completed') return t.games.statusCompleted;
-    if (st === 'playing') return t.games.statusPlaying;
+    if (st === "completed") return t.games.statusCompleted;
+    if (st === "playing") return t.games.statusPlaying;
     return t.games.statusBacklog;
   };
 
   const selectGame = (id: string) => {
     setSelectedId(id);
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
   const activateBrand = (brand: PlatformBrandConfig) => {
-    const nextSelection = activeSelection === brand.id ? 'all' : brand.id;
+    const nextSelection = activeSelection === brand.id ? "all" : brand.id;
     setActiveSelection(nextSelection);
-    const nextFilter =
-      nextSelection === 'all' ? 'all' : brand.filterPlatform;
-    const pool = nextFilter === 'all' ? games : games.filter((g) => g.platform === nextFilter);
+    const nextFilter = nextSelection === "all" ? "all" : brand.filterPlatform;
+    const pool = nextFilter === "all" ? games : games.filter((g) => g.platform === nextFilter);
     if (pool.length > 0 && !pool.some((g) => g.id === selectedId)) {
       setSelectedId(pool[0].id);
     }
@@ -171,7 +168,7 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                       className="absolute inset-0 pointer-events-none opacity-20"
                       style={{
                         backgroundImage:
-                          'repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0,0,0,0.45) 3px)',
+                          "repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0,0,0,0.45) 3px)",
                       }}
                     />
                   </div>
@@ -225,7 +222,7 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
 
                   {selectedGame.links?.map((link) => (
                     <a
-                      key={link.platform + (link.label || '')}
+                      key={link.platform + (link.label || "")}
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -243,25 +240,23 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
           {/* Right: Compact Platform Logos Panel (4 columns, reduced width & height) */}
           <div
             data-testid="platform-logos-panel"
-            data-full-room={isFullRoom ? 'true' : 'false'}
+            data-full-room={isFullRoom ? "true" : "false"}
             className="lg:col-span-4 self-start rounded-2xl bg-[#141417] border border-stone-800 p-4 sm:p-5 flex flex-col shadow-xl"
           >
             <div className="flex items-start justify-between gap-2.5 pb-3.5 border-b border-stone-800">
               <div className="min-w-0">
                 <p className="text-xs font-mono text-[#E04F4F]">{t.games.rackTitle}</p>
-                <p className="text-[11px] text-stone-400 mt-0.5 leading-snug">
-                  {t.games.rackHint}
-                </p>
+                <p className="text-[11px] text-stone-400 mt-0.5 leading-snug">{t.games.rackHint}</p>
               </div>
               <button
                 type="button"
                 data-testid="platform-full-room"
                 aria-pressed={isFullRoom}
-                onClick={() => setActiveSelection('all')}
+                onClick={() => setActiveSelection("all")}
                 className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
                   isFullRoom
-                    ? 'bg-[#C60000] border-[#C60000] text-white shadow-[0_4px_14px_rgba(198,0,0,0.28)]'
-                    : 'bg-stone-900/80 border-stone-700/80 text-stone-300 hover:text-white hover:border-stone-500'
+                    ? "bg-[#C60000] border-[#C60000] text-white shadow-[0_4px_14px_rgba(198,0,0,0.28)]"
+                    : "bg-stone-900/80 border-stone-700/80 text-stone-300 hover:text-white hover:border-stone-500"
                 }`}
               >
                 {t.games.allRoom}
@@ -278,7 +273,7 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                     key={brand.id}
                     type="button"
                     data-testid={`platform-logo-${brand.id}`}
-                    data-colored={isColored ? 'true' : 'false'}
+                    data-colored={isColored ? "true" : "false"}
                     aria-pressed={isIndividuallySelected}
                     aria-label={brand.name}
                     onClick={() => activateBrand(brand)}
@@ -288,7 +283,7 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                     className={`group relative h-20 sm:h-[5.5rem] rounded-xl border flex items-center justify-center px-3.5 transition-all cursor-pointer ${
                       isColored
                         ? brand.activeCardClass
-                        : 'bg-[#0E0E11] border-stone-800/90 hover:border-stone-600 hover:bg-[#131317]'
+                        : "bg-[#0E0E11] border-stone-800/90 hover:border-stone-600 hover:bg-[#131317]"
                     }`}
                   >
                     <PlatformBrandLogo
@@ -296,7 +291,7 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                       className={`h-6 sm:h-[1.65rem] w-auto max-w-[82%] transition-colors duration-200 ${
                         isColored
                           ? brand.activeLogoClass
-                          : 'text-stone-500 group-hover:text-stone-200'
+                          : "text-stone-500 group-hover:text-stone-200"
                       }`}
                     />
                   </motion.button>
@@ -318,12 +313,8 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
               </h2>
             </div>
             <span className="text-xs font-mono text-stone-500 tabular-nums">
-              {opticalDiscs.length}{' '}
-              {opticalDiscs.length === 1
-                ? locale === 'pt'
-                  ? 'disco'
-                  : 'disc'
-                : t.games.discsUnit}
+              {opticalDiscs.length}{" "}
+              {opticalDiscs.length === 1 ? (locale === "pt" ? "disco" : "disc") : t.games.discsUnit}
             </span>
           </div>
 
@@ -331,7 +322,7 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-5">
               {opticalDiscs.map((game) => {
                 const active = game.id === selectedGame.id;
-                const isPs2 = game.platform === 'PS2';
+                const isPs2 = game.platform === "PS2";
                 return (
                   <button
                     key={game.id}
@@ -340,19 +331,17 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                     onClick={() => selectGame(game.id)}
                     aria-pressed={active}
                     className={`group text-left flex flex-col cursor-pointer transition-transform duration-200 ${
-                      active ? '-translate-y-2' : 'hover:-translate-y-1'
+                      active ? "-translate-y-2" : "hover:-translate-y-1"
                     }`}
                   >
                     <div
                       className={`rounded-md overflow-hidden border bg-[#0E0E10] shadow-lg ${
-                        active ? 'border-[#C60000] ring-2 ring-[#C60000]/40' : 'border-stone-700'
+                        active ? "border-[#C60000] ring-2 ring-[#C60000]/40" : "border-stone-700"
                       }`}
                     >
                       <div
                         className={`px-2 py-1 text-[9px] font-mono tracking-wider flex items-center justify-between ${
-                          isPs2
-                            ? 'bg-[#1D283A] text-stone-200'
-                            : 'bg-[#1D3224] text-emerald-100'
+                          isPs2 ? "bg-[#1D283A] text-stone-200" : "bg-[#1D3224] text-emerald-100"
                         }`}
                       >
                         <span>{game.platform}</span>
@@ -370,7 +359,7 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                     </div>
                     <p
                       className={`mt-2.5 text-xs font-medium leading-snug line-clamp-2 ${
-                        active ? 'text-white' : 'text-stone-300'
+                        active ? "text-white" : "text-stone-300"
                       }`}
                     >
                       {game.title}
@@ -413,8 +402,8 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                   aria-pressed={active}
                   className={`group text-left rounded-t-2xl rounded-b-md bg-[#232327] border p-4 transition-all cursor-pointer ${
                     active
-                      ? 'border-[#C60000] ring-2 ring-[#C60000]/30 -translate-y-1'
-                      : 'border-stone-700 hover:border-stone-500'
+                      ? "border-[#C60000] ring-2 ring-[#C60000]/30 -translate-y-1"
+                      : "border-stone-700 hover:border-stone-500"
                   }`}
                 >
                   <div className="flex items-center justify-between mb-3 px-1">
@@ -443,9 +432,7 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                       <h3 className="font-serif text-base font-medium text-white line-clamp-1 mt-0.5">
                         {game.title}
                       </h3>
-                      <p className="text-xs text-stone-400 line-clamp-2 mt-1">
-                        {game.description}
-                      </p>
+                      <p className="text-xs text-stone-400 line-clamp-2 mt-1">{game.description}</p>
                     </div>
                   </div>
                 </button>

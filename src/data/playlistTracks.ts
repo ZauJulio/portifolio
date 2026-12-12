@@ -1,4 +1,4 @@
-import rawPlaylistTracks from './playlistTracksData.json';
+import rawPlaylistTracks from "./playlistTracksData.json";
 
 export interface MusicPlaylistTrack {
   id: string;
@@ -14,13 +14,9 @@ interface RawPlaylistTrackEntry {
   artist: string;
 }
 
-const ytThumb = (youtubeId: string) =>
-  `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`;
+const ytThumb = (youtubeId: string) => `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`;
 
-function buildTracks(
-  playlistId: string,
-  entries: RawPlaylistTrackEntry[]
-): MusicPlaylistTrack[] {
+function buildTracks(playlistId: string, entries: RawPlaylistTrackEntry[]): MusicPlaylistTrack[] {
   return entries.map((entry, idx) => ({
     id: `pl-${playlistId}-${idx + 1}`,
     title: entry.title,
@@ -40,8 +36,8 @@ const rawMap = rawPlaylistTracks as Record<string, RawPlaylistTrackEntry[]>;
  * 4: Nameless World (26 tracks)
  */
 export const PLAYLIST_TRACKS: Record<string, MusicPlaylistTrack[]> = {
-  '1': buildTracks('1', rawMap['1'] || []),
-  '2': buildTracks('2', rawMap['2'] || []),
-  '3': buildTracks('3', rawMap['3'] || []),
-  '4': buildTracks('4', rawMap['4'] || []),
+  "1": buildTracks("1", rawMap["1"] || []),
+  "2": buildTracks("2", rawMap["2"] || []),
+  "3": buildTracks("3", rawMap["3"] || []),
+  "4": buildTracks("4", rawMap["4"] || []),
 };

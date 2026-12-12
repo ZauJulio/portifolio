@@ -44,7 +44,7 @@ function dampValue(current: number, target: number, lambda: number, dt: number):
 export function stepTurntableKinematics(
   state: TurntableKinematicsState,
   isSpinning: boolean,
-  rawDelta: number
+  rawDelta: number,
 ): { state: TurntableKinematicsState; active: boolean } {
   const dt = Math.min(Math.max(rawDelta, 0), 0.12);
 
@@ -98,7 +98,7 @@ export function clampInspectionYaw(yaw: number): number {
 export function stepHorizontalRotation(
   currentYaw: number,
   targetYaw: number,
-  rawDelta: number
+  rawDelta: number,
 ): { yaw: number; active: boolean } {
   const dt = Math.min(Math.max(rawDelta, 0), 0.12);
   const diff = targetYaw - currentYaw;
@@ -113,6 +113,11 @@ export function stepHorizontalRotation(
   return { yaw: nextYaw, active: true };
 }
 
-export function isPointerClick(startX: number, startY: number, endX: number, endY: number): boolean {
+export function isPointerClick(
+  startX: number,
+  startY: number,
+  endX: number,
+  endY: number,
+): boolean {
   return Math.hypot(endX - startX, endY - startY) < CLICK_DRAG_THRESHOLD_PX;
 }

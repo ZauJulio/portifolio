@@ -3,12 +3,12 @@ import { useCallback, useMemo } from "react";
 import { useData } from "vike-react/useData";
 import { navigate } from "vike/client/router";
 
+import type { RouteId } from "@/components/design/Header";
 import { useTheme } from "@/context/ThemeContext";
 import { useLocale, withLocale } from "@/i18n";
 import { mapHyperdownArticle } from "@/lib/cmsAdapter";
 import { HomePage } from "@/views/HomePage";
 
-import type { RouteId } from "@/components/design/Header";
 import type { Data } from "./+data";
 
 export default function IndexPage() {

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from "react";
+
 import {
   ArrowUpRight,
   ChevronDown,
@@ -9,51 +10,39 @@ import {
   SkipForward,
   Volume2,
   X,
-} from 'lucide-react';
+} from "lucide-react";
+
+import { SmartImage } from "@/components/design/SmartImage";
+import { Turntable3DStage } from "@/components/design/Turntable3DStage";
+import { useT } from "@/i18n/v2Translations";
 import {
   getMusicData,
   type Locale,
   type MusicFavorite,
   type MusicPlaylist,
   type MusicPlaylistTrack,
-} from '@/lib/cmsAdapter';
-import { SmartImage } from '@/components/design/SmartImage';
-import { Turntable3DStage } from '@/components/design/Turntable3DStage';
-import { useT } from '@/i18n/v2Translations';
+} from "@/lib/cmsAdapter";
 import {
   formatVisitCount,
   getPathVisitCount,
   trackPathVisit,
   usePathCount,
-} from '@/utils/editorialAnalytics';
+} from "@/utils/editorialAnalytics";
 
 interface MusicPageProps {
   locale: Locale;
 }
 
-function YouTubeMark({ className = 'w-4 h-4' }: { className?: string }) {
+function YouTubeMark({ className = "w-4 h-4" }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      className={className}
-    >
-      <rect
-        x="2"
-        y="5"
-        width="20"
-        height="14"
-        rx="4"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+      <rect x="2" y="5" width="20" height="14" rx="4" stroke="currentColor" strokeWidth="1.8" />
       <path d="M10 9.25L15.25 12L10 14.75V9.25Z" fill="currentColor" />
     </svg>
   );
 }
 
-function YouTubeMusicIcon({ className = 'w-5 h-5' }: { className?: string }) {
+function YouTubeMusicIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
       <circle cx="12" cy="12" r="10" fill="#FF0000" />
@@ -76,14 +65,14 @@ export function MusicPage({ locale }: MusicPageProps) {
   useEffect(() => {
     if (!showEmbed) return;
     const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowEmbed(false);
+      if (e.key === "Escape") setShowEmbed(false);
     };
-    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener("keydown", onKeyDown);
     };
   }, [showEmbed]);
 
@@ -91,11 +80,11 @@ export function MusicPage({ locale }: MusicPageProps) {
   const activeTrackDiscoveries = usePathCount(`/music/track/${activeTrack.id}`, false);
   const expandedPlaylist = useMemo(
     () => playlists.find((pl) => pl.id === expandedPlaylistId) || null,
-    [playlists, expandedPlaylistId]
+    [playlists, expandedPlaylistId],
   );
   const expandedPlaylistIndex = useMemo(
     () => playlists.findIndex((pl) => pl.id === expandedPlaylistId),
-    [playlists, expandedPlaylistId]
+    [playlists, expandedPlaylistId],
   );
 
   const selectTrack = (idx: number) => {
@@ -105,7 +94,7 @@ export function MusicPage({ locale }: MusicPageProps) {
     setIsSpinning(true);
     if (track) {
       trackPathVisit(`/music/track/${track.id}`, {
-        category: 'music_track',
+        category: "music_track",
         title: `${track.title} — ${track.artist}`,
         forceIncrement: true,
       });
@@ -124,11 +113,11 @@ export function MusicPage({ locale }: MusicPageProps) {
     setIsSpinning(true);
     setShowEmbed(false);
     trackPathVisit(`/music/track/${tr.id}`, {
-      category: 'music_track',
+      category: "music_track",
       title: `${tr.title} — ${tr.artist}`,
       forceIncrement: true,
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const togglePlaylist = (pl: MusicPlaylist) => {
@@ -136,7 +125,7 @@ export function MusicPage({ locale }: MusicPageProps) {
       const next = prev === pl.id ? null : pl.id;
       if (next) {
         trackPathVisit(`/music/playlist/${pl.id}`, {
-          category: 'music_playlist',
+          category: "music_playlist",
           title: pl.title,
           forceIncrement: true,
         });
@@ -153,7 +142,7 @@ export function MusicPage({ locale }: MusicPageProps) {
   const toggleSpin = () => {
     if (!isSpinning) {
       trackPathVisit(`/music/track/${activeTrack.id}`, {
-        category: 'music_track',
+        category: "music_track",
         title: `${activeTrack.title} — ${activeTrack.artist}`,
       });
     }
@@ -188,25 +177,25 @@ export function MusicPage({ locale }: MusicPageProps) {
                     <span
                       aria-hidden="true"
                       className={`w-2 h-2 rounded-full ${
-                        isSpinning ? 'bg-[#C60000]' : 'bg-stone-400 dark:bg-stone-600'
+                        isSpinning ? "bg-[#C60000]" : "bg-stone-400 dark:bg-stone-600"
                       }`}
                     />
                     <span>
-                      CAT. ZJ-{String(activeIndex + 1).padStart(3, '0')} · {activeTrack.genre}
+                      CAT. ZJ-{String(activeIndex + 1).padStart(3, "0")} · {activeTrack.genre}
                     </span>
                     <span aria-hidden="true" className="text-stone-400 dark:text-stone-600">
                       ·
                     </span>
                     <span className="text-stone-500 dark:text-stone-400">
-                      {formatVisitCount(activeTrackDiscoveries, locale)}{' '}
+                      {formatVisitCount(activeTrackDiscoveries, locale)}{" "}
                       {activeTrackDiscoveries === 1
                         ? t.analytics.discoverySingle
                         : t.analytics.discoveries}
                     </span>
                   </div>
                   <span className="text-stone-400 dark:text-stone-500">
-                    {String(activeIndex + 1).padStart(2, '0')} /{' '}
-                    {String(favorites.length).padStart(2, '0')}
+                    {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                    {String(favorites.length).padStart(2, "0")}
                   </span>
                 </div>
 
@@ -257,7 +246,7 @@ export function MusicPage({ locale }: MusicPageProps) {
                       onClick={() => {
                         if (!showEmbed) {
                           trackPathVisit(`/music/track/${activeTrack.id}`, {
-                            category: 'music_track',
+                            category: "music_track",
                             title: `${activeTrack.title} — ${activeTrack.artist}`,
                             forceIncrement: true,
                           });
@@ -266,8 +255,8 @@ export function MusicPage({ locale }: MusicPageProps) {
                       }}
                       className={`px-3.5 h-9 rounded-lg border text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
                         showEmbed
-                          ? 'border-[#C60000] text-[#A30000] dark:text-[#F87171] bg-[#C60000]/8'
-                          : 'border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:border-stone-500'
+                          ? "border-[#C60000] text-[#A30000] dark:text-[#F87171] bg-[#C60000]/8"
+                          : "border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:border-stone-500"
                       }`}
                     >
                       <Volume2 className="w-3.5 h-3.5 text-[#C60000] dark:text-[#E04F4F]" />
@@ -319,7 +308,7 @@ export function MusicPage({ locale }: MusicPageProps) {
                   onClick={() => selectTrack(idx)}
                   aria-label={`${track.title} — ${track.artist}`}
                   className={`group text-left flex flex-col cursor-pointer transition-transform duration-200 ${
-                    selected ? '-translate-y-1.5' : 'hover:-translate-y-1'
+                    selected ? "-translate-y-1.5" : "hover:-translate-y-1"
                   }`}
                 >
                   {/* Record Sleeve + Peeking Vinyl Disc */}
@@ -327,9 +316,7 @@ export function MusicPage({ locale }: MusicPageProps) {
                     <div
                       aria-hidden="true"
                       className={`absolute inset-y-2 right-0 w-[86%] rounded-full bg-[#141414] border border-stone-700 transition-transform duration-300 flex items-center justify-center ${
-                        selected
-                          ? 'translate-x-3.5'
-                          : 'translate-x-1 group-hover:translate-x-3'
+                        selected ? "translate-x-3.5" : "translate-x-1 group-hover:translate-x-3"
                       }`}
                     >
                       <div className="w-7 h-7 rounded-full bg-[#A30000]" />
@@ -338,8 +325,8 @@ export function MusicPage({ locale }: MusicPageProps) {
                     <div
                       className={`relative z-10 w-[92%] h-full rounded-md overflow-hidden border shadow-md bg-[#1C1B1A] ${
                         selected
-                          ? 'border-[#C60000] ring-2 ring-[#C60000]/35'
-                          : 'border-stone-300 dark:border-stone-700'
+                          ? "border-[#C60000] ring-2 ring-[#C60000]/35"
+                          : "border-stone-300 dark:border-stone-700"
                       }`}
                     >
                       <SmartImage
@@ -357,8 +344,8 @@ export function MusicPage({ locale }: MusicPageProps) {
                     <p
                       className={`text-sm font-semibold leading-snug line-clamp-1 ${
                         selected
-                          ? 'text-[#A30000] dark:text-[#F87171]'
-                          : 'text-[#141414] dark:text-stone-100'
+                          ? "text-[#A30000] dark:text-[#F87171]"
+                          : "text-[#141414] dark:text-stone-100"
                       }`}
                     >
                       {track.title}
@@ -398,8 +385,8 @@ export function MusicPage({ locale }: MusicPageProps) {
                 onClick={() => togglePlaylist(pl)}
                 className={`group text-left rounded-xl border bg-[#FFFFFF] dark:bg-[#161618] overflow-hidden transition-all flex flex-col cursor-pointer ${
                   isExpanded
-                    ? 'border-[#C60000] ring-2 ring-[#C60000]/25 shadow-md'
-                    : 'border-stone-200 dark:border-stone-800 hover:border-[#141414] dark:hover:border-stone-600'
+                    ? "border-[#C60000] ring-2 ring-[#C60000]/25 shadow-md"
+                    : "border-stone-200 dark:border-stone-800 hover:border-[#141414] dark:hover:border-stone-600"
                 }`}
               >
                 <div className="aspect-[16/10] w-full bg-[#161514] overflow-hidden relative">
@@ -416,21 +403,21 @@ export function MusicPage({ locale }: MusicPageProps) {
                   <div>
                     <div className="flex items-center justify-between text-xs font-mono text-stone-500 dark:text-stone-400 mb-1.5">
                       <span>
-                        LP-{String(idx + 1).padStart(2, '0')} · {pl.genre}
+                        LP-{String(idx + 1).padStart(2, "0")} · {pl.genre}
                       </span>
                       <Disc3
                         className={`w-3.5 h-3.5 transition-colors ${
                           isExpanded
-                            ? 'text-[#C60000]'
-                            : 'text-stone-400 group-hover:text-[#C60000]'
+                            ? "text-[#C60000]"
+                            : "text-stone-400 group-hover:text-[#C60000]"
                         }`}
                       />
                     </div>
                     <h3
                       className={`font-serif text-xl font-medium transition-colors ${
                         isExpanded
-                          ? 'text-[#A30000] dark:text-[#F87171]'
-                          : 'text-[#141414] dark:text-stone-100 group-hover:text-[#A30000] dark:group-hover:text-[#F87171]'
+                          ? "text-[#A30000] dark:text-[#F87171]"
+                          : "text-[#141414] dark:text-stone-100 group-hover:text-[#A30000] dark:group-hover:text-[#F87171]"
                       }`}
                     >
                       {pl.title}
@@ -441,15 +428,15 @@ export function MusicPage({ locale }: MusicPageProps) {
                   </div>
                   <div className="mt-4 pt-3 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 tabular-nums">
                     <span>
-                      {pl.tracks.length} {t.music.tracksUnit} ·{' '}
-                      {formatVisitCount(discoveries, locale)}{' '}
+                      {pl.tracks.length} {t.music.tracksUnit} ·{" "}
+                      {formatVisitCount(discoveries, locale)}{" "}
                       {discoveries === 1 ? t.analytics.discoverySingle : t.analytics.discoveries}
                     </span>
                     <span className="inline-flex items-center gap-1 font-medium text-[#141414] dark:text-stone-200">
                       <span>{isExpanded ? t.music.hideTracks : t.music.showTracks}</span>
                       <ChevronDown
                         className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
-                          isExpanded ? 'rotate-180 text-[#C60000]' : ''
+                          isExpanded ? "rotate-180 text-[#C60000]" : ""
                         }`}
                       />
                     </span>
@@ -479,8 +466,8 @@ export function MusicPage({ locale }: MusicPageProps) {
                 </div>
                 <div className="min-w-0">
                   <p className="text-[11px] font-mono text-[#A30000] dark:text-[#E04F4F] tabular-nums">
-                    LP-{String(expandedPlaylistIndex + 1).padStart(2, '0')} · {expandedPlaylist.genre}{' '}
-                    · {expandedPlaylist.tracks.length} {t.music.tracksUnit}
+                    LP-{String(expandedPlaylistIndex + 1).padStart(2, "0")} ·{" "}
+                    {expandedPlaylist.genre} · {expandedPlaylist.tracks.length} {t.music.tracksUnit}
                   </p>
                   <h3 className="font-serif text-lg sm:text-xl font-medium text-[#141414] dark:text-white truncate">
                     {expandedPlaylist.title}
@@ -523,18 +510,18 @@ export function MusicPage({ locale }: MusicPageProps) {
                     onClick={() => selectPlaylistTrack(expandedPlaylist, tr)}
                     className={`group flex items-center gap-3 p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
                       isCurrent
-                        ? 'border-[#C60000]/50 bg-[#C60000]/6 dark:bg-[#C60000]/12'
-                        : 'border-transparent hover:border-stone-200 dark:hover:border-stone-800 hover:bg-[#F7F5F0] dark:hover:bg-[#1E1E22]'
+                        ? "border-[#C60000]/50 bg-[#C60000]/6 dark:bg-[#C60000]/12"
+                        : "border-transparent hover:border-stone-200 dark:hover:border-stone-800 hover:bg-[#F7F5F0] dark:hover:bg-[#1E1E22]"
                     }`}
                   >
                     <span
                       className={`w-7 text-right text-xs font-mono tabular-nums shrink-0 ${
                         isCurrent
-                          ? 'text-[#A30000] dark:text-[#F87171] font-semibold'
-                          : 'text-stone-400 dark:text-stone-500'
+                          ? "text-[#A30000] dark:text-[#F87171] font-semibold"
+                          : "text-stone-400 dark:text-stone-500"
                       }`}
                     >
-                      {String(trIdx + 1).padStart(2, '0')}
+                      {String(trIdx + 1).padStart(2, "0")}
                     </span>
                     <div className="w-10 h-10 rounded-md overflow-hidden border border-stone-200/80 dark:border-stone-700 bg-stone-900 shrink-0">
                       <SmartImage
@@ -549,8 +536,8 @@ export function MusicPage({ locale }: MusicPageProps) {
                       <p
                         className={`text-sm font-medium leading-snug truncate ${
                           isCurrent
-                            ? 'text-[#A30000] dark:text-[#F87171]'
-                            : 'text-[#141414] dark:text-stone-100 group-hover:text-[#A30000] dark:group-hover:text-[#F87171]'
+                            ? "text-[#A30000] dark:text-[#F87171]"
+                            : "text-[#141414] dark:text-stone-100 group-hover:text-[#A30000] dark:group-hover:text-[#F87171]"
                         }`}
                       >
                         {tr.title}
@@ -636,7 +623,7 @@ export function MusicPage({ locale }: MusicPageProps) {
             <div className="relative z-10 flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-black/8 dark:border-white/10">
               <div className="min-w-0">
                 <p className="text-[11px] font-mono text-[#A30000] dark:text-[#F87171] tabular-nums">
-                  CAT. ZJ-{String(activeIndex + 1).padStart(3, '0')} · {activeTrack.genre}
+                  CAT. ZJ-{String(activeIndex + 1).padStart(3, "0")} · {activeTrack.genre}
                 </p>
                 <div className="flex items-baseline gap-2.5 min-w-0 mt-0.5">
                   <h3 className="font-serif text-lg sm:text-xl font-medium text-[#141414] dark:text-white truncate">

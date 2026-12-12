@@ -1,7 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { Check, Clock, Flame, Sparkles, Utensils, X } from 'lucide-react';
-import { type Locale, type RecipeItem } from '@/lib/cmsAdapter';
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import { Check, Clock, Flame, Sparkles, Utensils, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+
+import { HandwrittenInk, HandwrittenReveal } from "@/components/design/HandwrittenInk";
+import { renderInlineMarkdown } from "@/components/design/MarkdownRenderer";
+import { SmartImage } from "@/components/design/SmartImage";
+import { useT } from "@/i18n/v2Translations";
+import { type Locale, type RecipeItem } from "@/lib/cmsAdapter";
+import { formatVisitCount, trackPathVisit, usePathCount } from "@/utils/editorialAnalytics";
+import { preloadImages } from "@/utils/imagePreloader";
 import {
   formatComandaNumber,
   nextComandaStatus,
@@ -10,43 +18,39 @@ import {
   scaleIngredientLine,
   type ComandaStatus,
   type MealStation,
-} from '@/utils/portfolioLogic';
-import { SmartImage } from '@/components/design/SmartImage';
-import { HandwrittenInk, HandwrittenReveal } from '@/components/design/HandwrittenInk';
-import { renderInlineMarkdown } from '@/components/design/MarkdownRenderer';
-import { preloadImages } from '@/utils/imagePreloader';
-import { useT } from '@/i18n/v2Translations';
-import { formatVisitCount, trackPathVisit, usePathCount } from '@/utils/editorialAnalytics';
+} from "@/utils/portfolioLogic";
 
 interface CookingPageProps {
   locale: Locale;
   recipes: RecipeItem[];
 }
 
-const DETACHED_RECIPES_KEY = 'zau-detached-recipes-v1';
-const COOKING_STATUSES_KEY = 'zau-cooking-statuses-v1';
+const DETACHED_RECIPES_KEY = "zau-detached-recipes-v1";
+const COOKING_STATUSES_KEY = "zau-cooking-statuses-v1";
 
 const DEFAULT_STATUSES: Record<string, ComandaStatus> = {
-  'bechamel-sauce': 'pronto',
-  'chicken-catupiry-pancakes': 'em-preparo',
-  'chocolate-flan-cake': 'aguardando',
-  'slow-fermentation-pizza': 'em-preparo',
+  "bechamel-sauce": "pronto",
+  "chicken-catupiry-pancakes": "em-preparo",
+  "chocolate-flan-cake": "aguardando",
+  "slow-fermentation-pizza": "em-preparo",
 };
 
 function loadCookingStatuses(): Record<string, ComandaStatus> {
-  if (typeof window === 'undefined') return { ...DEFAULT_STATUSES };
+  if (typeof window === "undefined") return { ...DEFAULT_STATUSES };
   try {
     const raw = window.localStorage.getItem(COOKING_STATUSES_KEY);
     if (!raw) return { ...DEFAULT_STATUSES };
     const parsed = JSON.parse(raw) as Record<string, ComandaStatus>;
-    return parsed && typeof parsed === 'object' ? { ...DEFAULT_STATUSES, ...parsed } : { ...DEFAULT_STATUSES };
+    return parsed && typeof parsed === "object"
+      ? { ...DEFAULT_STATUSES, ...parsed }
+      : { ...DEFAULT_STATUSES };
   } catch {
     return { ...DEFAULT_STATUSES };
   }
 }
 
 function saveCookingStatuses(next: Record<string, ComandaStatus>) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(COOKING_STATUSES_KEY, JSON.stringify(next));
   } catch {
@@ -55,13 +59,13 @@ function saveCookingStatuses(next: Record<string, ComandaStatus>) {
 }
 
 function loadDetachedSlugs(): Set<string> {
-  if (typeof window === 'undefined') return new Set();
+  if (typeof window === "undefined") return new Set();
   try {
     const raw = window.localStorage.getItem(DETACHED_RECIPES_KEY);
     if (!raw) return new Set();
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed)
-      ? new Set(parsed.filter((item): item is string => typeof item === 'string'))
+      ? new Set(parsed.filter((item): item is string => typeof item === "string"))
       : new Set();
   } catch {
     return new Set();
@@ -69,7 +73,7 @@ function loadDetachedSlugs(): Set<string> {
 }
 
 function saveDetachedSlugs(slugs: Set<string>) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(DETACHED_RECIPES_KEY, JSON.stringify([...slugs]));
   } catch {
@@ -83,16 +87,16 @@ function saveDetachedSlugs(slugs: Set<string>) {
  */
 function TornPaperEdge({
   direction,
-  className = '',
+  className = "",
 }: {
-  direction: 'top' | 'bottom';
+  direction: "top" | "bottom";
   className?: string;
 }) {
   // 20 organic jagged teeth across 240px width
   const teethPoints =
-    direction === 'bottom'
-      ? '0,0 240,0 240,4 231,11 223,5 213,12 204,4 195,11 186,5 176,12 167,4 158,10 148,5 138,12 128,4 118,11 108,5 98,12 88,4 78,10 68,5 58,12 48,4 38,11 28,5 18,12 9,4 0,10'
-      : '0,12 240,12 240,7 231,2 223,8 213,1 204,8 195,2 186,8 176,1 167,8 158,3 148,8 138,1 128,8 118,2 108,8 98,1 88,8 78,3 68,8 58,1 48,8 38,2 28,8 18,1 9,8 0,3';
+    direction === "bottom"
+      ? "0,0 240,0 240,4 231,11 223,5 213,12 204,4 195,11 186,5 176,12 167,4 158,10 148,5 138,12 128,4 118,11 108,5 98,12 88,4 78,10 68,5 58,12 48,4 38,11 28,5 18,12 9,4 0,10"
+      : "0,12 240,12 240,7 231,2 223,8 213,1 204,8 195,2 186,8 176,1 167,8 158,3 148,8 138,1 128,8 118,2 108,8 98,1 88,8 78,3 68,8 58,1 48,8 38,2 28,8 18,1 9,8 0,3";
 
   return (
     <svg
@@ -108,15 +112,15 @@ function TornPaperEdge({
 
 export function CookingPage({ locale, recipes }: CookingPageProps) {
   const t = useT(locale);
-  const [stationFilter, setStationFilter] = useState<'all' | MealStation>('all');
+  const [stationFilter, setStationFilter] = useState<"all" | MealStation>("all");
 
   // Track kitchen pass status per comanda (persisted across reloads)
   const [statuses, setStatuses] = useState<Record<string, ComandaStatus>>(() =>
-    loadCookingStatuses()
+    loadCookingStatuses(),
   );
 
   // Highlighted comanda on the pass rail
-  const [highlightedSlug, setHighlightedSlug] = useState<string>('chicken-catupiry-pancakes');
+  const [highlightedSlug, setHighlightedSlug] = useState<string>("chicken-catupiry-pancakes");
   const [detachedSlugs, setDetachedSlugs] = useState<Set<string>>(() => loadDetachedSlugs());
   const [tearingSlug, setTearingSlug] = useState<string | null>(null);
   const [selectedRecipe, setSelectedRecipe] = useState<RecipeItem | null>(null);
@@ -125,7 +129,7 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
   const tearTimeoutRef = useRef<number | null>(null);
 
   const filtered = useMemo(() => {
-    if (stationFilter === 'all') return recipes;
+    if (stationFilter === "all") return recipes;
     return recipes.filter((r) => normalizeMealStation(r.mealType) === stationFilter);
   }, [recipes, stationFilter]);
 
@@ -133,7 +137,7 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
   useEffect(() => {
     preloadImages(
       recipes.map((r) => r.cover),
-      recipes.length
+      recipes.length,
     );
   }, [recipes]);
 
@@ -146,13 +150,13 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
   }, []);
 
   const activeRecipeViews = usePathCount(
-    selectedRecipe ? `/cooking/${selectedRecipe.slug}` : '/cooking',
-    false
+    selectedRecipe ? `/cooking/${selectedRecipe.slug}` : "/cooking",
+    false,
   );
 
   const activeHighlightSlug = useMemo(() => {
     if (filtered.some((r) => r.slug === highlightedSlug)) return highlightedSlug;
-    return filtered[0]?.slug || '';
+    return filtered[0]?.slug || "";
   }, [filtered, highlightedSlug]);
 
   const counts = useMemo(() => {
@@ -160,40 +164,40 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
     let preparing = 0;
     let plated = 0;
     for (const r of recipes) {
-      const st = statuses[r.slug] || 'aguardando';
-      if (st === 'aguardando') queued++;
-      else if (st === 'em-preparo') preparing++;
+      const st = statuses[r.slug] || "aguardando";
+      if (st === "aguardando") queued++;
+      else if (st === "em-preparo") preparing++;
       else plated++;
     }
     return { queued, preparing, plated };
   }, [recipes, statuses]);
 
   const statusMeta = (status: ComandaStatus) => {
-    if (status === 'aguardando') {
+    if (status === "aguardando") {
       return {
         label: t.cooking.statusQueued,
         accent:
-          'border-stone-300 dark:border-stone-700 text-stone-600 dark:text-stone-300 bg-stone-100 dark:bg-stone-800/80',
+          "border-stone-300 dark:border-stone-700 text-stone-600 dark:text-stone-300 bg-stone-100 dark:bg-stone-800/80",
       };
     }
-    if (status === 'em-preparo') {
+    if (status === "em-preparo") {
       return {
         label: t.cooking.statusPreparing,
         accent:
-          'border-[#C60000]/40 text-[#A30000] dark:text-[#FCA5A5] bg-[#C60000]/10 dark:bg-[#C60000]/20',
+          "border-[#C60000]/40 text-[#A30000] dark:text-[#FCA5A5] bg-[#C60000]/10 dark:bg-[#C60000]/20",
       };
     }
     return {
       label: t.cooking.statusPlated,
       accent:
-        'border-emerald-700/35 text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50',
+        "border-emerald-700/35 text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50",
     };
   };
 
   const toggleStatus = (slug: string) => {
     setStatuses((prev) => {
-      const nextStatus = nextComandaStatus(prev[slug] || 'aguardando');
-      if (nextStatus === 'em-preparo') {
+      const nextStatus = nextComandaStatus(prev[slug] || "aguardando");
+      if (nextStatus === "em-preparo") {
         setHighlightedSlug(slug);
       }
       const updated = { ...prev, [slug]: nextStatus };
@@ -210,16 +214,16 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
     setHighlightedSlug(recipe.slug);
     setScaleFactor(1);
     trackPathVisit(`/cooking/${recipe.slug}`, {
-      category: 'recipe',
+      category: "recipe",
       title: recipe.title,
       forceIncrement: true,
     });
 
     // Automatically move queued recipes into active preparation when opened
     setStatuses((prev) => {
-      const current = prev[recipe.slug] || 'aguardando';
-      if (current !== 'aguardando') return prev;
-      const updated = { ...prev, [recipe.slug]: 'em-preparo' as ComandaStatus };
+      const current = prev[recipe.slug] || "aguardando";
+      if (current !== "aguardando") return prev;
+      const updated = { ...prev, [recipe.slug]: "em-preparo" as ComandaStatus };
       saveCookingStatuses(updated);
       return updated;
     });
@@ -251,7 +255,7 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
 
   const activeParsed = useMemo(
     () => (selectedRecipe ? parseRecipeMarkdown(selectedRecipe.body) : null),
-    [selectedRecipe]
+    [selectedRecipe],
   );
 
   return (
@@ -276,7 +280,7 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
             <div className="flex flex-col sm:items-end gap-3">
               <div className="flex items-center gap-4 text-xs font-mono text-stone-600 dark:text-stone-400 tabular-nums">
                 <span>
-                  {t.cooking.queued}:{' '}
+                  {t.cooking.queued}:{" "}
                   <strong className="text-[#141414] dark:text-stone-100">{counts.queued}</strong>
                 </span>
                 <span aria-hidden="true">·</span>
@@ -292,9 +296,9 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
               <div className="flex items-center gap-1 p-1 bg-stone-200/80 dark:bg-stone-900 border border-transparent dark:border-stone-800 rounded-lg w-fit">
                 {(
                   [
-                    { id: 'all', label: t.cooking.filterAll },
-                    { id: 'savory', label: t.cooking.filterSavory },
-                    { id: 'sweet', label: t.cooking.filterSweet },
+                    { id: "all", label: t.cooking.filterAll },
+                    { id: "savory", label: t.cooking.filterSavory },
+                    { id: "sweet", label: t.cooking.filterSweet },
                   ] as const
                 ).map((tab) => (
                   <button
@@ -305,8 +309,8 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                     onClick={() => setStationFilter(tab.id)}
                     className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                       stationFilter === tab.id
-                        ? 'bg-[#FFFFFF] dark:bg-stone-100 text-[#141414] shadow-xs'
-                        : 'text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white'
+                        ? "bg-[#FFFFFF] dark:bg-stone-100 text-[#141414] shadow-xs"
+                        : "text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white"
                     }`}
                   >
                     {tab.label}
@@ -349,24 +353,22 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 -mt-2 relative z-10 items-start">
           <AnimatePresence>
             {filtered.map((recipe, idx) => {
-              const status = statuses[recipe.slug] || 'aguardando';
+              const status = statuses[recipe.slug] || "aguardando";
               const meta = statusMeta(status);
               const isHighlighted = recipe.slug === activeHighlightSlug;
               const isDetached = detachedSlugs.has(recipe.slug);
               const isTearing = tearingSlug === recipe.slug;
               const restingAngle = idx % 2 === 0 ? -1.15 : 1.05;
               const parsed = parseRecipeMarkdown(recipe.body);
-              const firstIngredients = parsed.ingredientGroups
-                .flatMap((g) => g.items)
-                .slice(0, 4);
+              const firstIngredients = parsed.ingredientGroups.flatMap((g) => g.items).slice(0, 4);
               const writeBaseDelay = idx * 0.08;
 
               return (
                 <div
                   key={recipe.slug}
                   data-testid={`comanda-${recipe.slug}`}
-                  data-highlighted={isHighlighted ? 'true' : 'false'}
-                  data-detached={isDetached ? 'true' : 'false'}
+                  data-highlighted={isHighlighted ? "true" : "false"}
+                  data-detached={isDetached ? "true" : "false"}
                   className="flex flex-col"
                 >
                   {/* Torn Top Stub Remaining Clipped to the Rail Once Detached */}
@@ -379,7 +381,7 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                         animate={{ opacity: 1, scaleY: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                        style={{ transformOrigin: 'top center' }}
+                        style={{ transformOrigin: "top center" }}
                         className="relative z-10 flex flex-col"
                       >
                         <div className="h-7 bg-stone-100 dark:bg-stone-900 border-x border-t border-stone-300/90 dark:border-stone-800 rounded-t-sm px-4 flex items-center justify-between">
@@ -433,13 +435,13 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                           }
                     }
                     className={`group relative flex flex-col bg-[#FCFBF7] dark:bg-[#19181B] border-x transition-[border-color,box-shadow] duration-200 ${
-                      isDetached || isTearing ? 'border-t-0' : 'border-t rounded-t-sm'
+                      isDetached || isTearing ? "border-t-0" : "border-t rounded-t-sm"
                     } ${
                       isHighlighted
-                        ? 'border-[#C60000] shadow-[0_22px_46px_-14px_rgba(198,0,0,0.3)] dark:shadow-[0_26px_52px_-14px_rgba(198,0,0,0.44)] z-20'
+                        ? "border-[#C60000] shadow-[0_22px_46px_-14px_rgba(198,0,0,0.3)] dark:shadow-[0_26px_52px_-14px_rgba(198,0,0,0.44)] z-20"
                         : isDetached
-                          ? 'border-stone-300/90 dark:border-stone-700/90 shadow-[0_22px_40px_-14px_rgba(0,0,0,0.24)] dark:shadow-[0_24px_46px_-14px_rgba(0,0,0,0.68)] z-10'
-                          : 'border-stone-300/90 dark:border-stone-800 shadow-md z-10'
+                          ? "border-stone-300/90 dark:border-stone-700/90 shadow-[0_22px_40px_-14px_rgba(0,0,0,0.24)] dark:shadow-[0_24px_46px_-14px_rgba(0,0,0,0.68)] z-10"
+                          : "border-stone-300/90 dark:border-stone-800 shadow-md z-10"
                     }`}
                   >
                     {/* Torn Top Serration When Detached */}
@@ -456,7 +458,7 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                             initial={{ opacity: 0.9, scaleX: 0 }}
                             animate={{ opacity: 0, scaleX: 1 }}
                             transition={{ duration: 0.24 }}
-                            style={{ transformOrigin: 'left center' }}
+                            style={{ transformOrigin: "left center" }}
                             className="absolute inset-x-0 top-1.5 h-0.5 bg-[#C60000]"
                           />
                         )}
@@ -469,12 +471,12 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                           initial={false}
                           animate={{ scaleX: isHighlighted ? 1 : 0 }}
                           transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                          style={{ transformOrigin: 'left center' }}
+                          style={{ transformOrigin: "left center" }}
                           className="absolute inset-0 bg-[#C60000]"
                         />
                         <div
                           className={`relative z-10 w-7 h-1 rounded-full transition-colors duration-200 ${
-                            isHighlighted ? 'bg-white/80' : 'bg-stone-400 dark:bg-stone-600'
+                            isHighlighted ? "bg-white/80" : "bg-stone-400 dark:bg-stone-600"
                           }`}
                         />
                         <AnimatePresence mode="wait">
@@ -553,11 +555,11 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                               className="inline-block font-hand text-[15px] leading-snug tracking-wide"
                             >
                               <HandwrittenInk
-                                type={status === 'pronto' ? 'underline' : 'circle'}
-                                color={status === 'pronto' ? '#10B981' : '#C60000'}
+                                type={status === "pronto" ? "underline" : "circle"}
+                                color={status === "pronto" ? "#10B981" : "#C60000"}
                                 strokeWidth={1.6}
                                 padding={3}
-                                show={status !== 'aguardando' && !isTearing}
+                                show={status !== "aguardando" && !isTearing}
                                 repositionKey={`${isDetached}-${isHighlighted}`}
                                 repositionDelayMs={isDetached ? 420 : 60}
                               >
@@ -657,8 +659,8 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                         }}
                         className={`w-full py-2.5 px-4 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                           isHighlighted
-                            ? 'bg-[#C60000] text-white hover:bg-[#A30000]'
-                            : 'bg-[#141414] dark:bg-stone-100 text-white dark:text-[#141414] hover:bg-[#C60000] dark:hover:bg-[#C60000] dark:hover:text-white'
+                            ? "bg-[#C60000] text-white hover:bg-[#A30000]"
+                            : "bg-[#141414] dark:bg-stone-100 text-white dark:text-[#141414] hover:bg-[#C60000] dark:hover:bg-[#C60000] dark:hover:text-white"
                         }`}
                       >
                         {t.cooking.openSheet}
@@ -690,20 +692,20 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
             onClick={() => setSelectedRecipe(null)}
           >
             <motion.div
-              initial={{ x: '100%' }}
+              initial={{ x: "100%" }}
               animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", damping: 30, stiffness: 300 }}
               className="w-full max-w-2xl bg-[#F9F8F6] dark:bg-[#141416] text-[#141414] dark:text-stone-100 h-full overflow-y-auto shadow-2xl border-l border-stone-300 dark:border-stone-800 p-6 sm:p-10"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-start justify-between gap-4 pb-6 border-b border-stone-200 dark:border-stone-800">
                 <div>
                   <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F]">
-                    {selectedRecipe.courseType} · {selectedRecipe.cuisine} ·{' '}
-                    {selectedRecipe.difficulty} ·{' '}
+                    {selectedRecipe.courseType} · {selectedRecipe.cuisine} ·{" "}
+                    {selectedRecipe.difficulty} ·{" "}
                     <span className="text-stone-500 dark:text-stone-400 tabular-nums">
-                      {formatVisitCount(activeRecipeViews, locale)}{' '}
+                      {formatVisitCount(activeRecipeViews, locale)}{" "}
                       {activeRecipeViews === 1 ? t.analytics.viewSingle : t.analytics.views}
                     </span>
                   </p>
@@ -717,10 +719,10 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                     data-testid="drawer-status-toggle"
                     onClick={() => toggleStatus(selectedRecipe.slug)}
                     className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
-                      statusMeta(statuses[selectedRecipe.slug] || 'aguardando').accent
+                      statusMeta(statuses[selectedRecipe.slug] || "aguardando").accent
                     }`}
                   >
-                    {statusMeta(statuses[selectedRecipe.slug] || 'aguardando').label}
+                    {statusMeta(statuses[selectedRecipe.slug] || "aguardando").label}
                   </button>
                   <button
                     type="button"
@@ -764,8 +766,8 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                     <Utensils className="w-3.5 h-3.5 text-[#C60000]" />
                     {Math.max(
                       1,
-                      Math.round((parseFloat(selectedRecipe.servings) || 2) * scaleFactor)
-                    )}{' '}
+                      Math.round((parseFloat(selectedRecipe.servings) || 2) * scaleFactor),
+                    )}{" "}
                     {t.cooking.servingsUnit}
                   </span>
                 </div>
@@ -778,8 +780,8 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                       onClick={() => setScaleFactor(mult)}
                       className={`px-2.5 py-1 text-xs font-mono rounded-md transition-colors cursor-pointer ${
                         scaleFactor === mult
-                          ? 'bg-[#141414] dark:bg-stone-100 text-white dark:text-[#141414]'
-                          : 'text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white'
+                          ? "bg-[#141414] dark:bg-stone-100 text-white dark:text-[#141414]"
+                          : "text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white"
                       }`}
                     >
                       {mult}×
@@ -813,15 +815,15 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                                 onClick={() => toggleCheck(key)}
                                 className={`w-full text-left flex items-start gap-3 p-2.5 rounded-lg border transition-colors cursor-pointer ${
                                   done
-                                    ? 'bg-stone-100/70 dark:bg-stone-900/50 border-stone-200 dark:border-stone-800 text-stone-400 dark:text-stone-500'
-                                    : 'bg-[#FFFFFF] dark:bg-[#1B1B1F] border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-200 hover:border-stone-400 dark:hover:border-stone-600'
+                                    ? "bg-stone-100/70 dark:bg-stone-900/50 border-stone-200 dark:border-stone-800 text-stone-400 dark:text-stone-500"
+                                    : "bg-[#FFFFFF] dark:bg-[#1B1B1F] border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-200 hover:border-stone-400 dark:hover:border-stone-600"
                                 }`}
                               >
                                 <span
                                   className={`mt-1 w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
                                     done
-                                      ? 'bg-[#C60000] border-[#C60000] text-white'
-                                      : 'border-stone-400 dark:border-stone-600'
+                                      ? "bg-[#C60000] border-[#C60000] text-white"
+                                      : "border-stone-400 dark:border-stone-600"
                                   }`}
                                 >
                                   {done && <Check className="w-3 h-3" />}
@@ -874,12 +876,12 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                                 onClick={() => toggleCheck(key)}
                                 className={`w-full text-left flex items-start gap-3.5 p-3.5 rounded-xl border transition-colors cursor-pointer ${
                                   done
-                                    ? 'bg-stone-100 dark:bg-stone-900/50 border-stone-200 dark:border-stone-800 text-stone-400 dark:text-stone-600'
-                                    : 'bg-[#FFFFFF] dark:bg-[#1B1B1F] border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:border-stone-400 dark:hover:border-stone-600'
+                                    ? "bg-stone-100 dark:bg-stone-900/50 border-stone-200 dark:border-stone-800 text-stone-400 dark:text-stone-600"
+                                    : "bg-[#FFFFFF] dark:bg-[#1B1B1F] border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:border-stone-400 dark:hover:border-stone-600"
                                 }`}
                               >
                                 <span className="font-mono text-xs font-semibold tabular-nums text-[#C60000] pt-0.5 shrink-0">
-                                  {String(i + 1).padStart(2, '0')}
+                                  {String(i + 1).padStart(2, "0")}
                                 </span>
                                 <span className="text-sm leading-relaxed">
                                   {renderInlineMarkdown(step)}

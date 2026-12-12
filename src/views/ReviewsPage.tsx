@@ -1,10 +1,12 @@
-import { useState } from 'react';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
-import { formatDateShort, type Locale, type ReviewItem } from '@/lib/cmsAdapter';
-import { MarkdownRenderer } from '@/components/design/MarkdownRenderer';
-import type { RouteId } from '@/components/design/Header';
-import { useT } from '@/i18n/v2Translations';
-import { formatVisitCount, getPathVisitCount, usePathCount } from '@/utils/editorialAnalytics';
+import { useState } from "react";
+
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+
+import type { RouteId } from "@/components/design/Header";
+import { MarkdownRenderer } from "@/components/design/MarkdownRenderer";
+import { useT } from "@/i18n/v2Translations";
+import { formatDateShort, type Locale, type ReviewItem } from "@/lib/cmsAdapter";
+import { formatVisitCount, getPathVisitCount, usePathCount } from "@/utils/editorialAnalytics";
 
 interface ReviewsPageProps {
   locale: Locale;
@@ -22,28 +24,28 @@ export function ReviewsPage({
   onNavigate,
 }: ReviewsPageProps) {
   const t = useT(locale);
-  const [filter, setFilter] = useState<'all' | 'book' | 'movie' | 'game'>('all');
+  const [filter, setFilter] = useState<"all" | "book" | "movie" | "game">("all");
 
   const selected: ReviewItem | undefined = activeSlug
     ? reviews.find((r) => r.slug === activeSlug)
     : undefined;
 
   const selectedReviewReads = usePathCount(
-    selected ? `/reviews/${selected.slug}` : '/reviews',
+    selected ? `/reviews/${selected.slug}` : "/reviews",
     Boolean(selected),
-    'review'
+    "review",
   );
 
-  const typeLabel = (type: ReviewItem['type']) => {
-    if (type === 'book') return t.reviews.books;
-    if (type === 'movie') return t.reviews.movies;
+  const typeLabel = (type: ReviewItem["type"]) => {
+    if (type === "book") return t.reviews.books;
+    if (type === "movie") return t.reviews.movies;
     return t.reviews.games;
   };
 
-  const targetRoute = (type: ReviewItem['type']): RouteId => {
-    if (type === 'book') return 'books';
-    if (type === 'movie') return 'movies';
-    return 'games';
+  const targetRoute = (type: ReviewItem["type"]): RouteId => {
+    if (type === "book") return "books";
+    if (type === "movie") return "movies";
+    return "games";
   };
 
   if (selected) {
@@ -60,9 +62,9 @@ export function ReviewsPage({
           </button>
 
           <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F] mb-3">
-            {typeLabel(selected.type)} · {formatDateShort(selected.date, locale)} ·{' '}
+            {typeLabel(selected.type)} · {formatDateShort(selected.date, locale)} ·{" "}
             <span className="text-stone-500 dark:text-stone-400 tabular-nums">
-              {formatVisitCount(selectedReviewReads, locale)}{' '}
+              {formatVisitCount(selectedReviewReads, locale)}{" "}
               {selectedReviewReads === 1 ? t.analytics.readSingle : t.analytics.reads}
             </span>
           </p>
@@ -92,7 +94,7 @@ export function ReviewsPage({
     );
   }
 
-  const filtered = filter === 'all' ? reviews : reviews.filter((r) => r.type === filter);
+  const filtered = filter === "all" ? reviews : reviews.filter((r) => r.type === filter);
 
   return (
     <div className="bg-[#F9F8F6] dark:bg-[#0D0D0E] text-[#141414] dark:text-stone-100 min-h-screen transition-colors">
@@ -110,10 +112,10 @@ export function ReviewsPage({
         <div className="mt-8 flex items-center gap-1.5 p-1 bg-stone-200/70 dark:bg-stone-900 border border-transparent dark:border-stone-800 rounded-lg w-fit">
           {(
             [
-              { id: 'all', label: t.reviews.all },
-              { id: 'book', label: t.reviews.books },
-              { id: 'movie', label: t.reviews.movies },
-              { id: 'game', label: t.reviews.games },
+              { id: "all", label: t.reviews.all },
+              { id: "book", label: t.reviews.books },
+              { id: "movie", label: t.reviews.movies },
+              { id: "game", label: t.reviews.games },
             ] as const
           ).map((tab) => (
             <button
@@ -122,8 +124,8 @@ export function ReviewsPage({
               onClick={() => setFilter(tab.id)}
               className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                 filter === tab.id
-                  ? 'bg-[#FFFFFF] dark:bg-stone-100 text-[#141414] shadow-xs'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white'
+                  ? "bg-[#FFFFFF] dark:bg-stone-100 text-[#141414] shadow-xs"
+                  : "text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white"
               }`}
             >
               {tab.label}
@@ -144,10 +146,10 @@ export function ReviewsPage({
                   <span aria-hidden="true">·</span>
                   <span>{formatDateShort(rev.date, locale)}</span>
                   <span aria-hidden="true">·</span>
-                  <span>{rev.tags.join(' / ')}</span>
+                  <span>{rev.tags.join(" / ")}</span>
                   <span aria-hidden="true">·</span>
                   <span className="tabular-nums">
-                    {formatVisitCount(getPathVisitCount(`/reviews/${rev.slug}`), locale)}{' '}
+                    {formatVisitCount(getPathVisitCount(`/reviews/${rev.slug}`), locale)}{" "}
                     {t.analytics.reads}
                   </span>
                 </div>

@@ -1,4 +1,4 @@
-export type PlatformBrandId = 'sony' | 'xbox' | 'nintendo' | 'pc';
+export type PlatformBrandId = "sony" | "xbox" | "nintendo" | "pc";
 
 interface PlatformLogoProps {
   brand: PlatformBrandId;
@@ -9,8 +9,8 @@ interface PlatformLogoProps {
  * Official brand logos for Sony, Xbox, Nintendo, and PC rendered in crisp hollow (vazada) outline style.
  * Official paths sourced from Simple Icons (CC0).
  */
-export function PlatformBrandLogo({ brand, className = 'h-9 w-auto' }: PlatformLogoProps) {
-  if (brand === 'sony') {
+export function PlatformBrandLogo({ brand, className = "h-9 w-auto" }: PlatformLogoProps) {
+  if (brand === "sony") {
     return (
       <svg
         viewBox="-0.6 9.3 25.2 5.4"
@@ -29,7 +29,7 @@ export function PlatformBrandLogo({ brand, className = 'h-9 w-auto' }: PlatformL
     );
   }
 
-  if (brand === 'xbox') {
+  if (brand === "xbox") {
     return (
       <svg
         viewBox="-1.2 -1.2 26.4 26.4"
@@ -48,7 +48,7 @@ export function PlatformBrandLogo({ brand, className = 'h-9 w-auto' }: PlatformL
     );
   }
 
-  if (brand === 'nintendo') {
+  if (brand === "nintendo") {
     return (
       <svg
         viewBox="-0.6 8.5 25.2 7"
@@ -69,22 +69,8 @@ export function PlatformBrandLogo({ brand, className = 'h-9 w-auto' }: PlatformL
 
   // Hollow outlined geometric PC display + outlined PC wordmark
   return (
-    <svg
-      viewBox="0 0 132 48"
-      fill="none"
-      className={className}
-      role="img"
-      aria-label="PC"
-    >
-      <rect
-        x="6"
-        y="8"
-        width="40"
-        height="25"
-        rx="3"
-        stroke="currentColor"
-        strokeWidth="2.1"
-      />
+    <svg viewBox="0 0 132 48" fill="none" className={className} role="img" aria-label="PC">
+      <rect x="6" y="8" width="40" height="25" rx="3" stroke="currentColor" strokeWidth="2.1" />
       <path
         d="M19 33V39M33 33V39M13 39H39"
         stroke="currentColor"

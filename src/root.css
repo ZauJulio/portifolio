@@ -8,48 +8,48 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #F9F8F6;
+  --background: #f9f8f6;
   --foreground: #141414;
-  --card: #FFFFFF;
+  --card: #ffffff;
   --card-foreground: #141414;
-  --popover: #FFFFFF;
+  --popover: #ffffff;
   --popover-foreground: #141414;
-  --primary: #A30000;
-  --primary-foreground: #FAF9F6;
-  --secondary: #F1EFEA;
+  --primary: #a30000;
+  --primary-foreground: #faf9f6;
+  --secondary: #f1efea;
   --secondary-foreground: #141414;
-  --muted: #F1EFEA;
-  --muted-foreground: #57534E;
-  --accent: #F1EFEA;
+  --muted: #f1efea;
+  --muted-foreground: #57534e;
+  --accent: #f1efea;
   --accent-foreground: #141414;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: #E7E5E4;
-  --input: #E7E5E4;
-  --ring: #C60000;
+  --border: #e7e5e4;
+  --input: #e7e5e4;
+  --ring: #c60000;
   --radius: 0.625rem;
 }
 
 .dark {
-  --background: #0D0D0E;
-  --foreground: #F5F5F4;
+  --background: #0d0d0e;
+  --foreground: #f5f5f4;
   --card: #141416;
-  --card-foreground: #F5F5F4;
+  --card-foreground: #f5f5f4;
   --popover: #141416;
-  --popover-foreground: #F5F5F4;
-  --primary: #C60000;
-  --primary-foreground: #F5F5F4;
-  --secondary: #1C1C20;
-  --secondary-foreground: #F5F5F4;
-  --muted: #1E1E22;
-  --muted-foreground: #A8A29E;
-  --accent: #1E1E22;
-  --accent-foreground: #F5F5F4;
+  --popover-foreground: #f5f5f4;
+  --primary: #c60000;
+  --primary-foreground: #f5f5f4;
+  --secondary: #1c1c20;
+  --secondary-foreground: #f5f5f4;
+  --muted: #1e1e22;
+  --muted-foreground: #a8a29e;
+  --accent: #1e1e22;
+  --accent-foreground: #f5f5f4;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
   --border: #292524;
   --input: #292524;
-  --ring: #C60000;
+  --ring: #c60000;
 }
 
 @theme inline {
@@ -89,16 +89,17 @@
 
   /* V2 Editorial Typography & Palette Tokens */
   --font-serif: "Fraunces", Georgia, Cambria, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", "Geist Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans:
+    "Plus Jakarta Sans", "Geist Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-hand: "Patrick Hand", "Segoe Print", cursive;
 
-  --color-paper: #F9F8F6;
-  --color-paper-muted: #F1EFEA;
+  --color-paper: #f9f8f6;
+  --color-paper-muted: #f1efea;
   --color-ink: #141414;
-  --color-ink-muted: #57534E;
-  --color-crimson: #A30000;
-  --color-crimson-bright: #C60000;
+  --color-ink-muted: #57534e;
+  --color-crimson: #a30000;
+  --color-crimson-bright: #c60000;
 }
 
 @layer base {
@@ -112,12 +113,15 @@
     font-size: 16px;
   }
 
-  h1, h2, h3, .font-editorial {
+  h1,
+  h2,
+  h3,
+  .font-editorial {
     text-wrap: balance;
   }
 
   *:focus-visible {
-    outline: 2px solid #C60000;
+    outline: 2px solid #c60000;
     outline-offset: 2px;
   }
 
@@ -169,12 +173,12 @@
 
 /* Perforated paper edge effect for restaurant comandas */
 .comanda-edge-bottom {
-  background-image: radial-gradient(circle at 8px 100%, transparent 5px, #FFFFFF 5.5px);
+  background-image: radial-gradient(circle at 8px 100%, transparent 5px, #ffffff 5.5px);
   background-size: 16px 10px;
   background-repeat: repeat-x;
 }
 .dark .comanda-edge-bottom {
-  background-image: radial-gradient(circle at 8px 100%, transparent 5px, #19191B 5.5px);
+  background-image: radial-gradient(circle at 8px 100%, transparent 5px, #19191b 5.5px);
 }
 
 .font-hand {
@@ -201,10 +205,12 @@
 }
 
 @keyframes caret-blink {
-  0%, 45% {
+  0%,
+  45% {
     opacity: 1;
   }
-  50%, 95% {
+  50%,
+  95% {
     opacity: 0;
   }
   100% {
@@ -228,7 +234,8 @@
 }
 
 @keyframes hero-glow-drift-a {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate3d(0, 0, 0) scale(1);
     opacity: 0.78;
   }
@@ -238,7 +245,8 @@
   }
 }
 @keyframes hero-glow-drift-b {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate3d(0, 0, 0) scale(1);
     opacity: 0.65;
   }
@@ -249,21 +257,41 @@
 }
 
 .hero-glow-crimson {
-  background: radial-gradient(circle, rgba(198, 0, 0, 0.095) 0%, rgba(198, 0, 0, 0.03) 45%, transparent 72%);
+  background: radial-gradient(
+    circle,
+    rgba(198, 0, 0, 0.095) 0%,
+    rgba(198, 0, 0, 0.03) 45%,
+    transparent 72%
+  );
   animation: hero-glow-drift-a 14s ease-in-out infinite;
   will-change: transform, opacity;
 }
 .dark .hero-glow-crimson {
-  background: radial-gradient(circle, rgba(198, 0, 0, 0.24) 0%, rgba(163, 0, 0, 0.08) 46%, transparent 72%);
+  background: radial-gradient(
+    circle,
+    rgba(198, 0, 0, 0.24) 0%,
+    rgba(163, 0, 0, 0.08) 46%,
+    transparent 72%
+  );
 }
 
 .hero-glow-ambient {
-  background: radial-gradient(circle, rgba(168, 162, 158, 0.18) 0%, rgba(214, 211, 209, 0.05) 48%, transparent 72%);
+  background: radial-gradient(
+    circle,
+    rgba(168, 162, 158, 0.18) 0%,
+    rgba(214, 211, 209, 0.05) 48%,
+    transparent 72%
+  );
   animation: hero-glow-drift-b 18s ease-in-out infinite;
   will-change: transform, opacity;
 }
 .dark .hero-glow-ambient {
-  background: radial-gradient(circle, rgba(214, 211, 209, 0.09) 0%, rgba(198, 0, 0, 0.05) 48%, transparent 72%);
+  background: radial-gradient(
+    circle,
+    rgba(214, 211, 209, 0.09) 0%,
+    rgba(198, 0, 0, 0.05) 48%,
+    transparent 72%
+  );
 }
 
 .hero-shimmer-line {
@@ -280,7 +308,8 @@
   }
 }
 @keyframes garden-dash-draw {
-  0%, 100% {
+  0%,
+  100% {
     stroke-dashoffset: 0;
     opacity: 0.9;
   }
@@ -290,7 +319,8 @@
   }
 }
 @keyframes garden-pulse-soft {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.65;
   }
   50% {
@@ -298,7 +328,8 @@
   }
 }
 @keyframes garden-masonry-drift {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate3d(0, 0, 0);
   }
   50% {
@@ -306,7 +337,8 @@
   }
 }
 @keyframes garden-focus-breathe {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1);
     opacity: 0.85;
   }
@@ -324,7 +356,8 @@
   }
 }
 @keyframes garden-sway {
-  0%, 100% {
+  0%,
+  100% {
     transform: rotate(-1.6deg);
   }
   50% {
@@ -332,7 +365,8 @@
   }
 }
 @keyframes garden-tonearm {
-  0%, 100% {
+  0%,
+  100% {
     transform: rotate(0deg);
   }
   50% {
@@ -340,7 +374,8 @@
   }
 }
 @keyframes garden-beam-breathe {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.55;
   }
   50% {
@@ -348,7 +383,8 @@
   }
 }
 @keyframes garden-book-float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px);
   }
   50% {
@@ -356,7 +392,8 @@
   }
 }
 @keyframes garden-ribbon {
-  0%, 100% {
+  0%,
+  100% {
     transform: rotate(-2.5deg);
   }
   50% {
@@ -388,7 +425,8 @@
   }
 }
 @keyframes garden-playhead {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateX(0px);
   }
   50% {
@@ -462,7 +500,9 @@
       transparent 1px,
       transparent 5px
     );
-  background-size: 4px 4px, 100% 100%;
+  background-size:
+    4px 4px,
+    100% 100%;
 }
 
 .turntable-brushed-plinth {
@@ -483,7 +523,8 @@
 }
 
 @keyframes music-ambilight-breathe {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate3d(0, 0, 0) scale(1.02);
     opacity: 0.48;
   }
@@ -494,7 +535,8 @@
 }
 
 @keyframes music-liquid-float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate3d(0, 0px, 0);
   }
   50% {
@@ -503,7 +545,8 @@
 }
 
 @keyframes music-glass-sheen {
-  0%, 18% {
+  0%,
+  18% {
     transform: translate3d(-145%, 0, 0) skewX(-20deg);
     opacity: 0;
   }
@@ -544,7 +587,8 @@
   }
 }
 .animate-handwriting-reveal {
-  animation: handwriting-reveal var(--write-duration, 0.58s) cubic-bezier(0.22, 0.85, 0.36, 1) var(--write-delay, 0s) both;
+  animation: handwriting-reveal var(--write-duration, 0.58s) cubic-bezier(0.22, 0.85, 0.36, 1)
+    var(--write-delay, 0s) both;
 }
 
 /* Slim, branded scrollbar for the tutorial sidebar. */
@@ -596,7 +640,7 @@
   margin: 2rem 0;
   padding: 1.1rem 1.4rem;
   border: 1px solid var(--color-border);
-  border-left: 3px solid #C60000;
+  border-left: 3px solid #c60000;
   border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--color-card) 65%, transparent);
   font-size: 0.85rem;
@@ -622,7 +666,7 @@
   transition: color 0.15s ease;
 }
 .article-toc a:hover {
-  color: #C60000;
+  color: #c60000;
 }
 .article-toc > ul > li > a {
   color: var(--foreground);

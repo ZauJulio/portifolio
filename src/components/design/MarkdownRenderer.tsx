@@ -1,20 +1,15 @@
-import React, { useMemo, useState } from 'react';
-import {
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Copy,
-  Terminal,
-} from 'lucide-react';
-import {
-  parseMarkdownBlocks,
-  type MdxImageItem,
-} from '@/utils/portfolioLogic';
-import { highlightCode } from '@/utils/codeHighlight';
-import type { Locale } from '@/lib/cmsAdapter';
-import type { ThemeMode } from './Header';
-import { SmartImage } from './SmartImage';
-import { MermaidDiagram } from './MermaidDiagram';
+import React, { useMemo, useState } from "react";
+
+import { Check, ChevronLeft, ChevronRight, Copy, Terminal } from "lucide-react";
+
+import type { Locale } from "@/lib/cmsAdapter";
+import { highlightCode } from "@/utils/codeHighlight";
+import { parseMarkdownBlocks, type MdxImageItem } from "@/utils/portfolioLogic";
+
+import { MermaidDiagram } from "./MermaidDiagram";
+import { SmartImage } from "./SmartImage";
+
+import type { ThemeMode } from "./Header";
 
 /**
  * Renders inline Markdown & lightweight inline HTML cleanly without mangling
@@ -22,7 +17,7 @@ import { MermaidDiagram } from './MermaidDiagram';
  */
 export function renderInlineMarkdown(text: string): React.ReactNode {
   // Normalize inline <br /> into newline breaks and preserve inline HTML links/code
-  const cleaned = text.replace(/<br\s*\/?>/gi, '\n');
+  const cleaned = text.replace(/<br\s*\/?>/gi, "\n");
 
   const tokenRegex =
     /(`[^`]+`|\*\*[^*]+\*\*|__[^_]+__|~~[^~]+~~|\[[^\]]+\]\([^)]+\)|<a\s+[^>]*href=(?:"[^"]+"|'[^']+')[^>]*>[\s\S]*?<\/a>|<code>[\s\S]*?<\/code>|<strong>[\s\S]*?<\/strong>|<em>[\s\S]*?<\/em>|(?<![\w`])_[^_\n]+_(?![\w`])|(?<![\w`])\*[^*\n]+\*(?![\w`]))/g;
@@ -32,8 +27,8 @@ export function renderInlineMarkdown(text: string): React.ReactNode {
   return parts.map((part, idx) => {
     if (!part) return null;
 
-    if (part.includes('\n') && !part.startsWith('`')) {
-      const segs = part.split('\n');
+    if (part.includes("\n") && !part.startsWith("`")) {
+      const segs = part.split("\n");
       return (
         <React.Fragment key={idx}>
           {segs.map((s, si) => (
@@ -46,7 +41,7 @@ export function renderInlineMarkdown(text: string): React.ReactNode {
       );
     }
 
-    if (part.startsWith('`') && part.endsWith('`')) {
+    if (part.startsWith("`") && part.endsWith("`")) {
       return (
         <code
           key={idx}
@@ -57,7 +52,7 @@ export function renderInlineMarkdown(text: string): React.ReactNode {
       );
     }
 
-    if (part.startsWith('<code>') && part.endsWith('</code>')) {
+    if (part.startsWith("<code>") && part.endsWith("</code>")) {
       return (
         <code
           key={idx}
@@ -69,8 +64,8 @@ export function renderInlineMarkdown(text: string): React.ReactNode {
     }
 
     if (
-      (part.startsWith('**') && part.endsWith('**')) ||
-      (part.startsWith('__') && part.endsWith('__'))
+      (part.startsWith("**") && part.endsWith("**")) ||
+      (part.startsWith("__") && part.endsWith("__"))
     ) {
       return (
         <strong key={idx} className="font-semibold text-[#141414] dark:text-stone-50">
@@ -79,7 +74,7 @@ export function renderInlineMarkdown(text: string): React.ReactNode {
       );
     }
 
-    if (part.startsWith('<strong>') && part.endsWith('</strong>')) {
+    if (part.startsWith("<strong>") && part.endsWith("</strong>")) {
       return (
         <strong key={idx} className="font-semibold text-[#141414] dark:text-stone-50">
           {renderInlineMarkdown(part.slice(8, -9))}
@@ -87,7 +82,7 @@ export function renderInlineMarkdown(text: string): React.ReactNode {
       );
     }
 
-    if (part.startsWith('~~') && part.endsWith('~~')) {
+    if (part.startsWith("~~") && part.endsWith("~~")) {
       return (
         <del key={idx} className="line-through opacity-75">
           {part.slice(2, -2)}
@@ -95,17 +90,17 @@ export function renderInlineMarkdown(text: string): React.ReactNode {
       );
     }
 
-    if (part.startsWith('[') && part.includes('](') && part.endsWith(')')) {
-      const splitIdx = part.indexOf('](');
+    if (part.startsWith("[") && part.includes("](") && part.endsWith(")")) {
+      const splitIdx = part.indexOf("](");
       const label = part.slice(1, splitIdx);
       const href = part.slice(splitIdx + 2, -1);
-      const isHash = href.startsWith('#');
+      const isHash = href.startsWith("#");
       return (
         <a
           key={idx}
           href={href}
-          target={isHash ? undefined : '_blank'}
-          rel={isHash ? undefined : 'noopener noreferrer'}
+          target={isHash ? undefined : "_blank"}
+          rel={isHash ? undefined : "noopener noreferrer"}
           className="underline decoration-[#C60000]/65 underline-offset-4 hover:decoration-[#C60000] text-[#141414] dark:text-stone-100 transition-colors"
         >
           {renderInlineMarkdown(label)}
@@ -113,18 +108,18 @@ export function renderInlineMarkdown(text: string): React.ReactNode {
       );
     }
 
-    if (part.startsWith('<a ') && part.endsWith('</a>')) {
+    if (part.startsWith("<a ") && part.endsWith("</a>")) {
       const hrefMatch = part.match(/href=(?:"([^"]+)"|'([^']+)')/i);
       const labelMatch = part.match(/>([\s\S]*?)<\/a>$/i);
-      const href = hrefMatch?.[1] || hrefMatch?.[2] || '#';
+      const href = hrefMatch?.[1] || hrefMatch?.[2] || "#";
       const label = labelMatch?.[1] || href;
-      const isHash = href.startsWith('#');
+      const isHash = href.startsWith("#");
       return (
         <a
           key={idx}
           href={href}
-          target={isHash ? undefined : '_blank'}
-          rel={isHash ? undefined : 'noopener noreferrer'}
+          target={isHash ? undefined : "_blank"}
+          rel={isHash ? undefined : "noopener noreferrer"}
           className="underline decoration-[#C60000]/65 underline-offset-4 hover:decoration-[#C60000] text-[#141414] dark:text-stone-100 transition-colors"
         >
           {label}
@@ -132,7 +127,7 @@ export function renderInlineMarkdown(text: string): React.ReactNode {
       );
     }
 
-    if (part.startsWith('<em>') && part.endsWith('</em>')) {
+    if (part.startsWith("<em>") && part.endsWith("</em>")) {
       return (
         <em key={idx} className="italic">
           {renderInlineMarkdown(part.slice(4, -5))}
@@ -141,8 +136,8 @@ export function renderInlineMarkdown(text: string): React.ReactNode {
     }
 
     if (
-      (part.startsWith('_') && part.endsWith('_') && part.length > 2) ||
-      (part.startsWith('*') && part.endsWith('*') && part.length > 2)
+      (part.startsWith("_") && part.endsWith("_") && part.length > 2) ||
+      (part.startsWith("*") && part.endsWith("*") && part.length > 2)
     ) {
       return (
         <em key={idx} className="italic">
@@ -173,7 +168,7 @@ function MdxImageCarousel({ images, locale }: { images: MdxImageItem[]; locale: 
         <SmartImage
           src={current.src}
           alt={current.alt}
-          fallbackTitle={current.alt || 'Screenshot'}
+          fallbackTitle={current.alt || "Screenshot"}
           darkFallback
           className="w-full max-h-[500px] object-contain"
         />
@@ -183,7 +178,7 @@ function MdxImageCarousel({ images, locale }: { images: MdxImageItem[]; locale: 
         <button
           type="button"
           onClick={() => step(-1)}
-          aria-label={locale === 'pt' ? 'Slide anterior' : 'Previous slide'}
+          aria-label={locale === "pt" ? "Slide anterior" : "Previous slide"}
           className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/75 border border-stone-700 text-white hover:bg-[#C60000] transition-colors flex items-center justify-center cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -191,7 +186,7 @@ function MdxImageCarousel({ images, locale }: { images: MdxImageItem[]; locale: 
         <button
           type="button"
           onClick={() => step(1)}
-          aria-label={locale === 'pt' ? 'Próximo slide' : 'Next slide'}
+          aria-label={locale === "pt" ? "Próximo slide" : "Next slide"}
           className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/75 border border-stone-700 text-white hover:bg-[#C60000] transition-colors flex items-center justify-center cursor-pointer"
         >
           <ChevronRight className="w-4 h-4" />
@@ -210,8 +205,8 @@ function MdxImageCarousel({ images, locale }: { images: MdxImageItem[]; locale: 
               aria-label={`Slide ${i + 1}`}
               className={`h-1.5 rounded-full transition-all cursor-pointer ${
                 i === index
-                  ? 'w-5 bg-[#C60000]'
-                  : 'w-2 bg-stone-400 dark:bg-stone-600 hover:bg-stone-500'
+                  ? "w-5 bg-[#C60000]"
+                  : "w-2 bg-stone-400 dark:bg-stone-600 hover:bg-stone-500"
               }`}
             />
           ))}
@@ -222,17 +217,17 @@ function MdxImageCarousel({ images, locale }: { images: MdxImageItem[]; locale: 
 }
 
 const SCAFFOLD_TEMPLATES = [
-  { id: 'vike', label: 'Vike', flag: '--vike' },
-  { id: 'react-router', label: 'React Router', flag: '--react-router' },
-  { id: 'tanstack', label: 'TanStack Start', flag: '--tanstack' },
-  { id: 'next', label: 'Next.js', flag: '--next' },
+  { id: "vike", label: "Vike", flag: "--vike" },
+  { id: "react-router", label: "React Router", flag: "--react-router" },
+  { id: "tanstack", label: "TanStack Start", flag: "--tanstack" },
+  { id: "next", label: "Next.js", flag: "--next" },
 ];
 
 const SCAFFOLD_PMS = [
-  { id: 'bun', label: 'bun', cmd: (p: string, f: string) => `bun create @indago/app ${p} ${f}` },
-  { id: 'npm', label: 'npm', cmd: (p: string, f: string) => `npm create @indago/app ${p} -- ${f}` },
-  { id: 'pnpm', label: 'pnpm', cmd: (p: string, f: string) => `pnpm create @indago/app ${p} ${f}` },
-  { id: 'yarn', label: 'yarn', cmd: (p: string, f: string) => `yarn create @indago/app ${p} ${f}` },
+  { id: "bun", label: "bun", cmd: (p: string, f: string) => `bun create @indago/app ${p} ${f}` },
+  { id: "npm", label: "npm", cmd: (p: string, f: string) => `npm create @indago/app ${p} -- ${f}` },
+  { id: "pnpm", label: "pnpm", cmd: (p: string, f: string) => `pnpm create @indago/app ${p} ${f}` },
+  { id: "yarn", label: "yarn", cmd: (p: string, f: string) => `yarn create @indago/app ${p} ${f}` },
 ];
 
 function MdxScaffoldBox({ projectName }: { projectName: string }) {
@@ -267,8 +262,8 @@ function MdxScaffoldBox({ projectName }: { projectName: string }) {
             onClick={() => setTplId(t.id)}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
               tplId === t.id
-                ? 'bg-[#C60000] text-white'
-                : 'text-stone-400 hover:text-white hover:bg-stone-800'
+                ? "bg-[#C60000] text-white"
+                : "text-stone-400 hover:text-white hover:bg-stone-800"
             }`}
           >
             {t.label}
@@ -282,9 +277,7 @@ function MdxScaffoldBox({ projectName }: { projectName: string }) {
             type="button"
             onClick={() => setPmId(p.id)}
             className={`px-2.5 py-1 text-[11px] font-mono rounded transition-colors cursor-pointer ${
-              pmId === p.id
-                ? 'bg-stone-800 text-stone-100'
-                : 'text-stone-500 hover:text-stone-200'
+              pmId === p.id ? "bg-stone-800 text-stone-100" : "text-stone-500 hover:text-stone-200"
             }`}
           >
             {p.label}
@@ -307,19 +300,11 @@ function MdxScaffoldBox({ projectName }: { projectName: string }) {
   );
 }
 
-function MdxCodeBlock({
-  lang,
-  code,
-  locale,
-}: {
-  lang: string;
-  code: string;
-  locale: Locale;
-}) {
+function MdxCodeBlock({ lang, code, locale }: { lang: string; code: string; locale: Locale }) {
   const [copied, setCopied] = useState(false);
 
   const { html, displayLabel } = useMemo(() => highlightCode(code, lang), [code, lang]);
-  const lines = useMemo(() => code.split('\n'), [code]);
+  const lines = useMemo(() => code.split("\n"), [code]);
   const showLineNumbers = lines.length >= 3;
 
   const handleCopy = async () => {
@@ -342,14 +327,14 @@ function MdxCodeBlock({
         <button
           type="button"
           onClick={handleCopy}
-          aria-label={locale === 'pt' ? 'Copiar código' : 'Copy code'}
+          aria-label={locale === "pt" ? "Copiar código" : "Copy code"}
           className="inline-flex items-center gap-1.5 text-stone-400 hover:text-white transition-colors cursor-pointer"
         >
           {copied ? (
             <>
               <Check className="w-3.5 h-3.5 text-emerald-400" />
               <span className="text-[11px] text-emerald-400">
-                {locale === 'pt' ? 'Copiado' : 'Copied'}
+                {locale === "pt" ? "Copiado" : "Copied"}
               </span>
             </>
           ) : (
@@ -369,10 +354,7 @@ function MdxCodeBlock({
           </div>
         )}
         <pre className="p-4 flex-1 text-[13px] leading-6 font-mono text-stone-200 overflow-x-auto">
-          <code
-            className="hljs-editorial block"
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
+          <code className="hljs-editorial block" dangerouslySetInnerHTML={{ __html: html }} />
         </pre>
       </div>
     </div>
@@ -391,31 +373,31 @@ export function MarkdownRenderer({
   content,
   dropCap = false,
   dark,
-  locale = 'pt',
+  locale = "pt",
   theme,
 }: MarkdownRendererProps) {
   const blocks = parseMarkdownBlocks(content);
   let firstParagraphSeen = false;
   const forceDark = dark === true;
-  const diagramTheme: ThemeMode | undefined = forceDark ? 'dark' : theme;
+  const diagramTheme: ThemeMode | undefined = forceDark ? "dark" : theme;
 
   return (
     <div
       data-testid="mdx-content"
       className={`space-y-5 leading-relaxed ${
-        forceDark ? 'text-stone-300' : 'text-stone-700 dark:text-stone-300'
+        forceDark ? "text-stone-300" : "text-stone-700 dark:text-stone-300"
       }`}
     >
       {blocks.map((block, index) => {
-        if (block.type === 'h2') {
+        if (block.type === "h2") {
           return (
             <h2
               key={index}
               id={block.id}
               className={`scroll-mt-24 font-serif text-2xl sm:text-[1.7rem] font-medium tracking-tight pt-7 pb-1.5 border-b ${
                 forceDark
-                  ? 'text-stone-100 border-stone-800'
-                  : 'text-[#141414] dark:text-stone-100 border-stone-200 dark:border-stone-800'
+                  ? "text-stone-100 border-stone-800"
+                  : "text-[#141414] dark:text-stone-100 border-stone-200 dark:border-stone-800"
               }`}
             >
               {renderInlineMarkdown(block.text)}
@@ -423,13 +405,13 @@ export function MarkdownRenderer({
           );
         }
 
-        if (block.type === 'h3') {
+        if (block.type === "h3") {
           return (
             <h3
               key={index}
               id={block.id}
               className={`scroll-mt-24 font-serif text-xl font-medium pt-4 ${
-                forceDark ? 'text-stone-100' : 'text-[#141414] dark:text-stone-100'
+                forceDark ? "text-stone-100" : "text-[#141414] dark:text-stone-100"
               }`}
             >
               {renderInlineMarkdown(block.text)}
@@ -437,13 +419,13 @@ export function MarkdownRenderer({
           );
         }
 
-        if (block.type === 'h4') {
+        if (block.type === "h4") {
           return (
             <h4
               key={index}
               id={block.id}
               className={`scroll-mt-24 text-base font-semibold pt-2 ${
-                forceDark ? 'text-stone-200' : 'text-[#141414] dark:text-stone-200'
+                forceDark ? "text-stone-200" : "text-[#141414] dark:text-stone-200"
               }`}
             >
               {renderInlineMarkdown(block.text)}
@@ -451,7 +433,7 @@ export function MarkdownRenderer({
           );
         }
 
-        if (block.type === 'paragraph') {
+        if (block.type === "paragraph") {
           const applyDropCap = dropCap && !firstParagraphSeen;
           firstParagraphSeen = true;
           return (
@@ -459,8 +441,8 @@ export function MarkdownRenderer({
               key={index}
               className={`text-[15.5px] leading-[1.82] ${
                 applyDropCap
-                  ? 'first-letter:font-serif first-letter:text-5xl first-letter:font-semibold first-letter:float-left first-letter:mr-3 first-letter:leading-none first-letter:text-[#C60000] first-letter:mt-1'
-                  : ''
+                  ? "first-letter:font-serif first-letter:text-5xl first-letter:font-semibold first-letter:float-left first-letter:mr-3 first-letter:leading-none first-letter:text-[#C60000] first-letter:mt-1"
+                  : ""
               }`}
             >
               {renderInlineMarkdown(block.text)}
@@ -468,14 +450,14 @@ export function MarkdownRenderer({
           );
         }
 
-        if (block.type === 'quote') {
+        if (block.type === "quote") {
           return (
             <blockquote
               key={index}
               className={`my-6 py-5 px-6 border-y font-serif italic text-lg sm:text-xl leading-relaxed ${
                 forceDark
-                  ? 'border-stone-800 text-stone-200 bg-stone-900/50'
-                  : 'border-stone-300 dark:border-stone-800 text-[#141414] dark:text-stone-200 bg-stone-100/60 dark:bg-stone-900/60'
+                  ? "border-stone-800 text-stone-200 bg-stone-900/50"
+                  : "border-stone-300 dark:border-stone-800 text-[#141414] dark:text-stone-200 bg-stone-100/60 dark:bg-stone-900/60"
               }`}
             >
               {renderInlineMarkdown(block.text)}
@@ -483,22 +465,17 @@ export function MarkdownRenderer({
           );
         }
 
-        if (block.type === 'code') {
+        if (block.type === "code") {
           return <MdxCodeBlock key={index} lang={block.lang} code={block.code} locale={locale} />;
         }
 
-        if (block.type === 'mermaid') {
+        if (block.type === "mermaid") {
           return (
-            <MermaidDiagram
-              key={index}
-              chart={block.chart}
-              locale={locale}
-              theme={diagramTheme}
-            />
+            <MermaidDiagram key={index} chart={block.chart} locale={locale} theme={diagramTheme} />
           );
         }
 
-        if (block.type === 'table') {
+        if (block.type === "table") {
           return (
             <div
               key={index}
@@ -537,7 +514,7 @@ export function MarkdownRenderer({
           );
         }
 
-        if (block.type === 'image') {
+        if (block.type === "image") {
           return (
             <figure
               key={index}
@@ -547,7 +524,7 @@ export function MarkdownRenderer({
                 <SmartImage
                   src={block.src}
                   alt={block.alt}
-                  fallbackTitle={block.alt || 'Figura'}
+                  fallbackTitle={block.alt || "Figura"}
                   darkFallback
                   className="max-h-[460px] w-auto object-contain rounded-md"
                 />
@@ -561,11 +538,11 @@ export function MarkdownRenderer({
           );
         }
 
-        if (block.type === 'carousel') {
+        if (block.type === "carousel") {
           return <MdxImageCarousel key={index} images={block.images} locale={locale} />;
         }
 
-        if (block.type === 'updatelog') {
+        if (block.type === "updatelog") {
           return (
             <div
               key={index}
@@ -589,17 +566,17 @@ export function MarkdownRenderer({
           );
         }
 
-        if (block.type === 'scaffold') {
+        if (block.type === "scaffold") {
           return <MdxScaffoldBox key={index} projectName={block.projectName} />;
         }
 
-        if (block.type === 'list') {
-          const ListTag = block.ordered ? 'ol' : 'ul';
+        if (block.type === "list") {
+          const ListTag = block.ordered ? "ol" : "ul";
           return (
             <ListTag
               key={index}
               className={`space-y-2.5 pl-5 text-[15px] leading-relaxed ${
-                block.ordered ? 'list-decimal' : 'list-disc'
+                block.ordered ? "list-decimal" : "list-disc"
               } marker:text-[#C60000]`}
             >
               {block.items.map((item, i) => (
@@ -609,12 +586,12 @@ export function MarkdownRenderer({
           );
         }
 
-        if (block.type === 'hr') {
+        if (block.type === "hr") {
           return (
             <hr
               key={index}
               className={
-                forceDark ? 'border-stone-800 my-6' : 'border-stone-200 dark:border-stone-800 my-6'
+                forceDark ? "border-stone-800 my-6" : "border-stone-200 dark:border-stone-800 my-6"
               }
             />
           );

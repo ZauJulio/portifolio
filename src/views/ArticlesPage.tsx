@@ -1,24 +1,26 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, Eye, Search, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from "react";
+
+import { ArrowLeft, ArrowUpRight, Eye, Search, X } from "lucide-react";
+
+import type { RouteId, ThemeMode } from "@/components/design/Header";
+import { ZauLogo } from "@/components/design/Logo";
+import { MarkdownRenderer } from "@/components/design/MarkdownRenderer";
+import { SmartImage } from "@/components/design/SmartImage";
+import { useT } from "@/i18n/v2Translations";
 import {
   formatDateShort,
   type ArticleItem,
   type EditorialDeskId,
   type Locale,
   type ReviewItem,
-} from '@/lib/cmsAdapter';
-import { filterArticles, parseMarkdownBlocks } from '@/utils/portfolioLogic';
-import { SmartImage } from '@/components/design/SmartImage';
-import { MarkdownRenderer } from '@/components/design/MarkdownRenderer';
-import { ZauLogo } from '@/components/design/Logo';
-import type { RouteId, ThemeMode } from '@/components/design/Header';
-import { useT } from '@/i18n/v2Translations';
+} from "@/lib/cmsAdapter";
 import {
   formatCompactReadingTime,
   formatVisitCount,
   getPathVisitCount,
   usePathCount,
-} from '@/utils/editorialAnalytics';
+} from "@/utils/editorialAnalytics";
+import { filterArticles, parseMarkdownBlocks } from "@/utils/portfolioLogic";
 
 interface ArticlesPageProps {
   locale: Locale;
@@ -31,11 +33,11 @@ interface ArticlesPageProps {
 }
 
 const EDITORIAL_DESK_IDS: EditorialDeskId[] = [
-  'arquitetura',
-  'bastidores',
-  'ciencia',
-  'produto',
-  'guias',
+  "arquitetura",
+  "bastidores",
+  "ciencia",
+  "produto",
+  "guias",
 ];
 
 export function ArticlesPage({
@@ -48,7 +50,7 @@ export function ArticlesPage({
   onNavigate,
 }: ArticlesPageProps) {
   const t = useT(locale);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const [selectedDesk, setSelectedDesk] = useState<EditorialDeskId | null>(null);
   const [readProgress, setReadProgress] = useState(0);
 
@@ -57,9 +59,9 @@ export function ArticlesPage({
     : undefined;
 
   const selectedArticleReads = usePathCount(
-    selectedArticle ? `/articles/${selectedArticle.slug}` : '/articles',
+    selectedArticle ? `/articles/${selectedArticle.slug}` : "/articles",
     Boolean(selectedArticle),
-    'article'
+    "article",
   );
 
   useEffect(() => {
@@ -73,14 +75,14 @@ export function ArticlesPage({
       }
       setReadProgress(Math.min(100, Math.max(0, (window.scrollY / total) * 100)));
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
   }, [selectedArticle]);
 
   const filtered = useMemo(
     () => filterArticles(articles, query, selectedDesk),
-    [articles, query, selectedDesk]
+    [articles, query, selectedDesk],
   );
 
   const deskLabel = (id: EditorialDeskId) => t.articles.desks[id];
@@ -88,7 +90,7 @@ export function ArticlesPage({
   // Full Editorial Article Reader View
   if (selectedArticle) {
     const headings = parseMarkdownBlocks(selectedArticle.body).filter(
-      (b): b is { type: 'h2'; text: string; id: string } => b.type === 'h2'
+      (b): b is { type: "h2"; text: string; id: string } => b.type === "h2",
     );
     const currentIndex = articles.findIndex((a) => a.slug === selectedArticle.slug);
     const nextArticle = articles[(currentIndex + 1) % articles.length];
@@ -119,7 +121,7 @@ export function ArticlesPage({
               className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-stone-400 font-mono mb-4"
             >
               <span className="text-[#A30000] dark:text-[#E04F4F] font-semibold">
-                {deskLabel(selectedArticle.desks[0] || 'bastidores')}
+                {deskLabel(selectedArticle.desks[0] || "bastidores")}
               </span>
               <span aria-hidden="true">·</span>
               <span>{formatDateShort(selectedArticle.date, locale)}</span>
@@ -143,7 +145,7 @@ export function ArticlesPage({
             <div className="mt-6 pt-5 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-4 text-xs text-stone-500 dark:text-stone-400">
               <div className="flex items-center gap-3">
                 <ZauLogo
-                  variant={theme === 'dark' ? 'light' : 'dark'}
+                  variant={theme === "dark" ? "light" : "dark"}
                   withBackdrop
                   className="w-8 h-8 shrink-0"
                 />
@@ -151,7 +153,7 @@ export function ArticlesPage({
                   <p className="font-medium text-[#141414] dark:text-stone-200">
                     {selectedArticle.author}
                   </p>
-                  <p>{selectedArticle.desks.map(deskLabel).join(' · ')}</p>
+                  <p>{selectedArticle.desks.map(deskLabel).join(" · ")}</p>
                 </div>
               </div>
 
@@ -175,7 +177,7 @@ export function ArticlesPage({
               <SmartImage
                 src={selectedArticle.cover}
                 alt={selectedArticle.title}
-                darkFallback={theme === 'dark'}
+                darkFallback={theme === "dark"}
                 className="w-full h-full object-cover"
                 loading="eager"
               />
@@ -204,7 +206,7 @@ export function ArticlesPage({
                     type="button"
                     onClick={() => {
                       onSelectArticle(nextArticle.slug);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                      window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
                     className="group text-left cursor-pointer"
                   >
@@ -233,7 +235,7 @@ export function ArticlesPage({
                         className="text-stone-600 dark:text-stone-400 hover:text-[#A30000] dark:hover:text-[#F87171] transition-colors flex items-baseline gap-2"
                       >
                         <span className="font-mono text-[11px] text-stone-400 dark:text-stone-500 tabular-nums">
-                          {String(i + 1).padStart(2, '0')}
+                          {String(i + 1).padStart(2, "0")}
                         </span>
                         <span className="leading-snug">{h.text}</span>
                       </a>
@@ -283,7 +285,7 @@ export function ArticlesPage({
               {query && (
                 <button
                   type="button"
-                  onClick={() => setQuery('')}
+                  onClick={() => setQuery("")}
                   aria-label={t.articles.clearSearch}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-[#141414] dark:hover:text-white cursor-pointer"
                 >
@@ -300,8 +302,8 @@ export function ArticlesPage({
               onClick={() => setSelectedDesk(null)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 selectedDesk === null
-                  ? 'bg-[#141414] dark:bg-stone-100 text-white dark:text-[#141414]'
-                  : 'text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-[#141414] dark:hover:text-white'
+                  ? "bg-[#141414] dark:bg-stone-100 text-white dark:text-[#141414]"
+                  : "text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-[#141414] dark:hover:text-white"
               }`}
             >
               {t.articles.allDesks}
@@ -313,8 +315,8 @@ export function ArticlesPage({
                 onClick={() => setSelectedDesk(selectedDesk === deskId ? null : deskId)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   selectedDesk === deskId
-                    ? 'bg-[#C60000] text-white'
-                    : 'text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-[#141414] dark:hover:text-white'
+                    ? "bg-[#C60000] text-white"
+                    : "text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-[#141414] dark:hover:text-white"
                 }`}
               >
                 {deskLabel(deskId)}
@@ -334,7 +336,7 @@ export function ArticlesPage({
             <button
               type="button"
               onClick={() => {
-                setQuery('');
+                setQuery("");
                 setSelectedDesk(null);
               }}
               className="mt-4 px-4 py-2 text-xs font-medium bg-[#141414] dark:bg-stone-100 text-white dark:text-[#141414] rounded-lg cursor-pointer"
@@ -357,7 +359,7 @@ export function ArticlesPage({
                       <SmartImage
                         src={leadArticle.cover}
                         alt={leadArticle.title}
-                        darkFallback={theme === 'dark'}
+                        darkFallback={theme === "dark"}
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                         loading="eager"
                       />
@@ -367,7 +369,7 @@ export function ArticlesPage({
                       className="flex flex-wrap items-center gap-2 text-xs font-mono text-stone-500 dark:text-stone-400 mb-3"
                     >
                       <span className="text-[#A30000] dark:text-[#E04F4F] font-semibold">
-                        {deskLabel(leadArticle.desks[0] || 'bastidores')}
+                        {deskLabel(leadArticle.desks[0] || "bastidores")}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span>{formatDateShort(leadArticle.date, locale)}</span>
@@ -376,7 +378,10 @@ export function ArticlesPage({
                       <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1 tabular-nums">
                         <span>
-                          {formatVisitCount(getPathVisitCount(`/articles/${leadArticle.slug}`), locale)}
+                          {formatVisitCount(
+                            getPathVisitCount(`/articles/${leadArticle.slug}`),
+                            locale,
+                          )}
                         </span>
                         <Eye className="w-3.5 h-3.5" />
                       </span>
@@ -388,7 +393,7 @@ export function ArticlesPage({
                       {leadArticle.description}
                     </p>
                     <p className="mt-4 text-xs text-stone-500 dark:text-stone-500">
-                      {leadArticle.desks.map(deskLabel).join(' · ')}
+                      {leadArticle.desks.map(deskLabel).join(" · ")}
                     </p>
                   </button>
                 </article>
@@ -410,13 +415,13 @@ export function ArticlesPage({
                           <SmartImage
                             src={article.cover}
                             alt={article.title}
-                            darkFallback={theme === 'dark'}
+                            darkFallback={theme === "dark"}
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                           />
                         </div>
                         <div className="flex items-center gap-2 text-xs font-mono text-stone-500 dark:text-stone-400 mb-2">
                           <span className="text-[#A30000] dark:text-[#E04F4F]">
-                            {deskLabel(article.desks[0] || 'bastidores')}
+                            {deskLabel(article.desks[0] || "bastidores")}
                           </span>
                           <span aria-hidden="true">·</span>
                           <span>{formatDateShort(article.date, locale)}</span>
@@ -433,7 +438,10 @@ export function ArticlesPage({
                         <span aria-hidden="true">·</span>
                         <span className="inline-flex items-center gap-1">
                           <span>
-                            {formatVisitCount(getPathVisitCount(`/articles/${article.slug}`), locale)}
+                            {formatVisitCount(
+                              getPathVisitCount(`/articles/${article.slug}`),
+                              locale,
+                            )}
                           </span>
                           <Eye className="w-3.5 h-3.5" />
                         </span>
@@ -459,14 +467,15 @@ export function ArticlesPage({
                         className="group text-left flex items-start gap-4 w-full cursor-pointer"
                       >
                         <span className="font-serif text-2xl font-medium text-stone-300 dark:text-stone-700 group-hover:text-[#A30000] dark:group-hover:text-[#E04F4F] tabular-nums leading-none pt-0.5 transition-colors">
-                          {String(idx + 1).padStart(2, '0')}
+                          {String(idx + 1).padStart(2, "0")}
                         </span>
                         <div>
                           <h3 className="text-sm font-semibold leading-snug text-[#141414] dark:text-stone-200 group-hover:text-[#A30000] dark:group-hover:text-[#F87171] transition-colors">
                             {item.title}
                           </h3>
                           <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                            {formatDateShort(item.date, locale)} · {formatCompactReadingTime(item.readingTime)}
+                            {formatDateShort(item.date, locale)} ·{" "}
+                            {formatCompactReadingTime(item.readingTime)}
                           </p>
                         </div>
                       </button>
@@ -482,7 +491,7 @@ export function ArticlesPage({
                   </h2>
                   <button
                     type="button"
-                    onClick={() => onNavigate('reviews')}
+                    onClick={() => onNavigate("reviews")}
                     className="text-xs text-[#A30000] dark:text-[#E04F4F] hover:underline cursor-pointer"
                   >
                     {t.articles.viewAll}
@@ -493,15 +502,15 @@ export function ArticlesPage({
                     <button
                       key={rev.slug}
                       type="button"
-                      onClick={() => onNavigate('reviews', rev.slug)}
+                      onClick={() => onNavigate("reviews", rev.slug)}
                       className="py-4 text-left block w-full group cursor-pointer"
                     >
                       <p className="text-[11px] font-mono text-stone-500 dark:text-stone-400 mb-1">
-                        {rev.type === 'book'
+                        {rev.type === "book"
                           ? t.reviews.books
-                          : rev.type === 'movie'
+                          : rev.type === "movie"
                             ? t.reviews.movies
-                            : t.reviews.games}{' '}
+                            : t.reviews.games}{" "}
                         · {formatDateShort(rev.date, locale)}
                       </p>
                       <h3 className="font-serif text-base font-medium text-[#141414] dark:text-stone-200 group-hover:text-[#A30000] dark:group-hover:text-[#F87171] transition-colors">

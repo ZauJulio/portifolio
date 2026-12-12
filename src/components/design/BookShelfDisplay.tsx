@@ -1,24 +1,26 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
-import type { BookItem } from '@/lib/cmsAdapter';
-import {
-  deriveSpinePaletteFromColor,
-  extractAverageCoverColor,
-  PRECOMPUTED_BOOK_COVER_COLORS,
-} from '@/utils/coverColor';
-import { getBookLeatherStyle } from '@/utils/leatherTexture';
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import { ChevronDown, ChevronUp } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+
+import type { BookItem } from "@/lib/cmsAdapter";
 import {
   buildCylindricalSpineLightGradient,
   computeDirectionalCastShadow,
-} from '@/utils/bookLightPhysics';
-import { buildBookcaseTiers } from '@/utils/bookShelfLayout';
+} from "@/utils/bookLightPhysics";
+import { buildBookcaseTiers } from "@/utils/bookShelfLayout";
 import {
   DEFAULT_STUDIO_LIGHT,
   computeBookshelfShadowRig,
   studioLightToPercent,
   type StudioLightPosition,
-} from '@/utils/bookshelfMaterials';
+} from "@/utils/bookshelfMaterials";
+import {
+  deriveSpinePaletteFromColor,
+  extractAverageCoverColor,
+  PRECOMPUTED_BOOK_COVER_COLORS,
+} from "@/utils/coverColor";
+import { getBookLeatherStyle } from "@/utils/leatherTexture";
 
 interface SpineGeometry {
   shelfHeight: string;
@@ -26,31 +28,31 @@ interface SpineGeometry {
 }
 
 const EDITION_GEOMETRY: Record<string, SpineGeometry> = {
-  '1984': {
-    shelfHeight: 'h-[12.5rem] sm:h-[13.5rem]',
-    shelfWidth: 'w-[2.45rem] sm:w-[2.7rem]',
+  "1984": {
+    shelfHeight: "h-[12.5rem] sm:h-[13.5rem]",
+    shelfWidth: "w-[2.45rem] sm:w-[2.7rem]",
   },
   dracula: {
-    shelfHeight: 'h-[13.75rem] sm:h-[14.75rem]',
-    shelfWidth: 'w-[2.7rem] sm:w-[3rem]',
+    shelfHeight: "h-[13.75rem] sm:h-[14.75rem]",
+    shelfWidth: "w-[2.7rem] sm:w-[3rem]",
   },
-  'the-hunger-games': {
-    shelfHeight: 'h-[12rem] sm:h-[13rem]',
-    shelfWidth: 'w-[2.5rem] sm:w-[2.8rem]',
+  "the-hunger-games": {
+    shelfHeight: "h-[12rem] sm:h-[13rem]",
+    shelfWidth: "w-[2.5rem] sm:w-[2.8rem]",
   },
   divergent: {
-    shelfHeight: 'h-[13rem] sm:h-[14rem]',
-    shelfWidth: 'w-[2.55rem] sm:w-[2.85rem]',
+    shelfHeight: "h-[13rem] sm:h-[14rem]",
+    shelfWidth: "w-[2.55rem] sm:w-[2.85rem]",
   },
-  'harry-potter': {
-    shelfHeight: 'h-[14.25rem] sm:h-[15.25rem]',
-    shelfWidth: 'w-[2.8rem] sm:w-[3.1rem]',
+  "harry-potter": {
+    shelfHeight: "h-[14.25rem] sm:h-[15.25rem]",
+    shelfWidth: "w-[2.8rem] sm:w-[3.1rem]",
   },
 };
 
 const FALLBACK_GEOMETRY: SpineGeometry = {
-  shelfHeight: 'h-[13.25rem]',
-  shelfWidth: 'w-[2.65rem]',
+  shelfHeight: "h-[13.25rem]",
+  shelfWidth: "w-[2.65rem]",
 };
 
 interface BookShelfDisplayProps {
@@ -64,18 +66,14 @@ interface BookShelfDisplayProps {
  * Clean Minimalist Geometric Polygon Shelf Ledge.
  * Uses pure CSS polygons and subtle centered top-down studio sheen.
  */
-function GeometricShelfPlank({
-  specularPct,
-}: {
-  specularPct: number;
-}) {
+function GeometricShelfPlank({ specularPct }: { specularPct: number }) {
   return (
     <div aria-hidden="true" className="relative z-10 w-full">
       {/* Subtle Angled Top Polygon Plane (books rest directly on top of this surface) */}
       <div
         className="h-4 sm:h-5 w-full bg-stone-300/80 dark:bg-[#222227] border-t border-stone-300/90 dark:border-white/[0.08]"
         style={{
-          clipPath: 'polygon(1.6% 0%, 98.4% 0%, 100% 100%, 0% 100%)',
+          clipPath: "polygon(1.6% 0%, 98.4% 0%, 100% 100%, 0% 100%)",
           backgroundImage: `linear-gradient(90deg, rgba(0,0,0,0.08) 0%, rgba(255,255,255,0.16) ${specularPct}%, rgba(0,0,0,0.08) 100%)`,
         }}
       />
@@ -102,15 +100,12 @@ export function BookShelfDisplay({
 }: BookShelfDisplayProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [coverColors, setCoverColors] = useState<Record<string, string>>(
-    PRECOMPUTED_BOOK_COVER_COLORS
+    PRECOMPUTED_BOOK_COVER_COLORS,
   );
   const [canScrollUp, setCanScrollUp] = useState(false);
   const [canScrollDown, setCanScrollDown] = useState(false);
 
-  const tiers = useMemo(
-    () => buildBookcaseTiers(books, { maxPerTier: 10, minTiers: 1 }),
-    [books]
-  );
+  const tiers = useMemo(() => buildBookcaseTiers(books, { maxPerTier: 10, minTiers: 1 }), [books]);
 
   // Dynamically sample the true average RGB color from each book's cover/hero image
   useEffect(() => {
@@ -139,7 +134,7 @@ export function BookShelfDisplay({
   }, [tiers.length]);
 
   const scrollShelfBy = (deltaY: number) => {
-    scrollContainerRef.current?.scrollBy({ top: deltaY, behavior: 'smooth' });
+    scrollContainerRef.current?.scrollBy({ top: deltaY, behavior: "smooth" });
   };
 
   const lightPct = studioLightToPercent(studioLight);
@@ -232,16 +227,14 @@ export function BookShelfDisplay({
                   const globalIdx = bookIndexMap.get(book.id) ?? localIdx;
                   const geom = EDITION_GEOMETRY[book.id] || FALLBACK_GEOMETRY;
                   const avgColor =
-                    coverColors[book.id] || PRECOMPUTED_BOOK_COVER_COLORS[book.id] || '#232328';
+                    coverColors[book.id] || PRECOMPUTED_BOOK_COVER_COLORS[book.id] || "#232328";
                   const palette = deriveSpinePaletteFromColor(avgColor);
                   const leather = getBookLeatherStyle(book.id, globalIdx);
                   const isSelected = book.id === selectedBookId;
                   const itemNormX =
-                    tier.items.length > 1
-                      ? (localIdx / (tier.items.length - 1)) * 0.9 - 0.45
-                      : 0;
+                    tier.items.length > 1 ? (localIdx / (tier.items.length - 1)) * 0.9 - 0.45 : 0;
                   const spinePbrGradient = buildCylindricalSpineLightGradient({
-                    orientation: 'vertical',
+                    orientation: "vertical",
                     lightX: studioLight.x,
                     lightY: studioLight.y,
                     itemX: itemNormX,
@@ -279,9 +272,9 @@ export function BookShelfDisplay({
                         duration: 0.26,
                         ease: [0.16, 1, 0.3, 1],
                       }}
-                      style={{ transformOrigin: 'bottom center' }}
+                      style={{ transformOrigin: "bottom center" }}
                       className={`group relative ${geom.shelfHeight} ${geom.shelfWidth} shrink-0 flex flex-col items-stretch cursor-pointer focus-visible:z-30 ${
-                        isSelected ? 'z-20' : 'z-10'
+                        isSelected ? "z-20" : "z-10"
                       }`}
                     >
                       {/* Animated Crimson Silk Bookmark Ribbon on Selected Volume */}
@@ -293,7 +286,7 @@ export function BookShelfDisplay({
                             animate={{ scaleY: 1, opacity: 1 }}
                             exit={{ scaleY: 0, opacity: 0 }}
                             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                            style={{ transformOrigin: 'top center' }}
+                            style={{ transformOrigin: "top center" }}
                             className="pointer-events-none absolute -top-2.5 right-1.5 z-30 w-2 h-7 bg-[#C60000] shadow-md [clip-path:polygon(0_0,100%_0,100%_100%,50%_78%,0_100%)]"
                           />
                         )}
@@ -305,12 +298,12 @@ export function BookShelfDisplay({
                         className="mx-[3px] h-2 rounded-t-[2px] border-x border-t border-stone-400/45 dark:border-stone-600/50 relative overflow-hidden"
                         style={{
                           background:
-                            'repeating-linear-gradient(90deg, #ECE7DC 0px, #ECE7DC 1.5px, #D4CEC1 1.5px, #D4CEC1 3px)',
+                            "repeating-linear-gradient(90deg, #ECE7DC 0px, #ECE7DC 1.5px, #D4CEC1 1.5px, #D4CEC1 3px)",
                         }}
                       >
                         <span
                           className={`block h-[2px] w-full mt-[4px] ${
-                            isSelected ? 'bg-[#C60000]' : 'bg-stone-500/60'
+                            isSelected ? "bg-[#C60000]" : "bg-stone-500/60"
                           } transition-colors duration-200`}
                         />
                       </div>
@@ -326,7 +319,7 @@ export function BookShelfDisplay({
                             : `${castShadow.offsetX}px ${Math.max(2, Math.round(castShadow.offsetY * 0.45))}px ${castShadow.blur}px rgba(0,0,0,${castShadow.opacity})`,
                         }}
                         className={`relative flex-1 rounded-t-[4px] rounded-b-[1px] border-x border-t flex flex-col items-center justify-between py-3.5 px-1.5 overflow-hidden transition-[box-shadow,border-color] duration-150 ${
-                          isSelected ? 'ring-2 ring-[#C60000]' : ''
+                          isSelected ? "ring-2 ring-[#C60000]" : ""
                         }`}
                       >
                         {/* Smooth Fine-Grained Real Bookbinding Leather Texture */}
@@ -336,7 +329,7 @@ export function BookShelfDisplay({
                           style={{
                             backgroundImage: leather.textureUrl,
                             backgroundSize: leather.backgroundSize,
-                            mixBlendMode: palette.isLight ? 'multiply' : 'soft-light',
+                            mixBlendMode: palette.isLight ? "multiply" : "soft-light",
                             opacity: palette.isLight ? leather.lightOpacity : leather.darkOpacity,
                           }}
                         />
@@ -374,12 +367,12 @@ export function BookShelfDisplay({
                             className="block w-full h-[2.5px] rounded-full shadow-[0_1.5px_2px_rgba(0,0,0,0.35),inset_0_1px_0.5px_rgba(255,255,255,0.22)]"
                             style={{
                               background:
-                                'linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(0,0,0,0.06) 55%, rgba(0,0,0,0.28) 100%)',
+                                "linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(0,0,0,0.06) 55%, rgba(0,0,0,0.28) 100%)",
                             }}
                           />
                           <span
                             style={{
-                              backgroundColor: isSelected ? '#C60000' : palette.ruleColor,
+                              backgroundColor: isSelected ? "#C60000" : palette.ruleColor,
                             }}
                             className="block w-full h-[1px] transition-colors"
                           />
@@ -388,7 +381,7 @@ export function BookShelfDisplay({
                         {/* Vertical Foil-Stamped Editorial Title */}
                         <span
                           className="relative z-10 font-serif text-[11px] sm:text-xs font-medium tracking-wide whitespace-nowrap overflow-hidden text-ellipsis max-h-40 drop-shadow-[0_1px_1px_rgba(0,0,0,0.22)]"
-                          style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
+                          style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
                         >
                           {book.title}
                         </span>
@@ -397,7 +390,7 @@ export function BookShelfDisplay({
                         <div className="relative z-10 w-full flex flex-col items-center gap-1.5 px-0.5">
                           <span
                             style={{
-                              backgroundColor: isSelected ? '#C60000' : palette.ruleColor,
+                              backgroundColor: isSelected ? "#C60000" : palette.ruleColor,
                             }}
                             className="block w-full h-[1px]"
                           />
@@ -405,14 +398,14 @@ export function BookShelfDisplay({
                             style={{ color: palette.mutedText }}
                             className="font-mono text-[9px] tabular-nums"
                           >
-                            {String(globalIdx + 1).padStart(2, '0')}
+                            {String(globalIdx + 1).padStart(2, "0")}
                           </span>
                           <span
                             aria-hidden="true"
                             className="block w-full h-[2.5px] rounded-full shadow-[0_1.5px_2px_rgba(0,0,0,0.35),inset_0_1px_0.5px_rgba(255,255,255,0.22)]"
                             style={{
                               background:
-                                'linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(0,0,0,0.06) 55%, rgba(0,0,0,0.28) 100%)',
+                                "linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(0,0,0,0.06) 55%, rgba(0,0,0,0.28) 100%)",
                             }}
                           />
                         </div>
@@ -423,7 +416,7 @@ export function BookShelfDisplay({
                         aria-hidden="true"
                         style={{
                           transform: `translateX(${Math.round(shadowRig.bookSurfaceShadowOffsetX * 0.45)}px)`,
-                          filter: 'blur(2.5px)',
+                          filter: "blur(2.5px)",
                         }}
                         className="pointer-events-none absolute -bottom-[2px] -left-[4%] -right-[4%] h-1 rounded-full bg-black/65"
                       />

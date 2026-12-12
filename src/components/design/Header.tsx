@@ -1,25 +1,28 @@
-import { useState, useRef, useEffect } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
-import { ZauLogo } from './Logo';
-import type { Locale } from '@/lib/cmsAdapter';
-import { useT } from '@/i18n/v2Translations';
-import { PreferencesControls } from './PreferencesControls';
+import { useState, useRef, useEffect } from "react";
+
+import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+
+import { useT } from "@/i18n/v2Translations";
+import type { Locale } from "@/lib/cmsAdapter";
+
+import { ZauLogo } from "./Logo";
+import { PreferencesControls } from "./PreferencesControls";
 
 export type RouteId =
-  | 'home'
-  | 'articles'
-  | 'photography'
-  | 'cooking'
-  | 'music'
-  | 'books'
-  | 'games'
-  | 'movies'
-  | 'reviews'
-  | 'links'
-  | 'about';
+  | "home"
+  | "articles"
+  | "photography"
+  | "cooking"
+  | "music"
+  | "books"
+  | "games"
+  | "movies"
+  | "reviews"
+  | "links"
+  | "about";
 
-export type ThemeMode = 'dark' | 'light';
+export type ThemeMode = "dark" | "light";
 
 interface HeaderProps {
   currentRoute: RouteId;
@@ -43,19 +46,19 @@ export function Header({
   const [mobileOpen, setMobileOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const isCinemaOrGames = currentRoute === 'movies' || currentRoute === 'games';
-  const useLightLogo = theme === 'dark' || isCinemaOrGames;
-  const isArchiveActive = ['music', 'books', 'games', 'movies', 'reviews', 'about'].includes(
-    currentRoute
+  const isCinemaOrGames = currentRoute === "movies" || currentRoute === "games";
+  const useLightLogo = theme === "dark" || isCinemaOrGames;
+  const isArchiveActive = ["music", "books", "games", "movies", "reviews", "about"].includes(
+    currentRoute,
   );
 
   const archiveSpaces: { route: RouteId; label: string; desc: string }[] = [
-    { route: 'music', label: t.nav.music, desc: t.nav.musicDesc },
-    { route: 'books', label: t.nav.books, desc: t.nav.booksDesc },
-    { route: 'games', label: t.nav.games, desc: t.nav.gamesDesc },
-    { route: 'movies', label: t.nav.movies, desc: t.nav.moviesDesc },
-    { route: 'reviews', label: t.nav.reviews, desc: t.nav.reviewsDesc },
-    { route: 'about', label: t.nav.about, desc: t.nav.aboutDesc },
+    { route: "music", label: t.nav.music, desc: t.nav.musicDesc },
+    { route: "books", label: t.nav.books, desc: t.nav.booksDesc },
+    { route: "games", label: t.nav.games, desc: t.nav.gamesDesc },
+    { route: "movies", label: t.nav.movies, desc: t.nav.moviesDesc },
+    { route: "reviews", label: t.nav.reviews, desc: t.nav.reviewsDesc },
+    { route: "about", label: t.nav.about, desc: t.nav.aboutDesc },
   ];
 
   useEffect(() => {
@@ -65,27 +68,27 @@ export function Header({
       }
     }
     function handleKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         setArchiveOpen(false);
         setMobileOpen(false);
       }
     }
-    document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleKey);
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKey);
     return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleKey);
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
     };
   }, []);
 
   useEffect(() => {
     if (mobileOpen) {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = '';
+      document.body.style.overflow = "";
     }
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = "";
     };
   }, [mobileOpen]);
 
@@ -100,10 +103,10 @@ export function Header({
       isCinemaOrGames
         ? active
           ? 'text-white font-medium after:content-[""] after:absolute after:left-0 after:right-0 after:-bottom-1 after:h-[1px] after:bg-[#C60000]'
-          : 'text-stone-400 hover:text-stone-100'
+          : "text-stone-400 hover:text-stone-100"
         : active
           ? 'text-[#141414] dark:text-white font-medium after:content-[""] after:absolute after:left-0 after:right-0 after:-bottom-1 after:h-[1px] after:bg-[#C60000]'
-          : 'text-stone-500 dark:text-stone-400 hover:text-[#141414] dark:hover:text-stone-100'
+          : "text-stone-500 dark:text-stone-400 hover:text-[#141414] dark:hover:text-stone-100"
     }`;
 
   return (
@@ -111,20 +114,20 @@ export function Header({
       <header
         className={`sticky top-0 z-50 border-b transition-colors duration-200 ${
           isCinemaOrGames
-            ? 'bg-[#0B0B0D]/82 border-white/[0.06] text-white backdrop-blur-xl'
-            : 'bg-[#F9F8F6]/82 dark:bg-[#0D0D0E]/82 border-stone-200/70 dark:border-white/[0.06] text-[#141414] dark:text-stone-100 backdrop-blur-xl'
+            ? "bg-[#0B0B0D]/82 border-white/[0.06] text-white backdrop-blur-xl"
+            : "bg-[#F9F8F6]/82 dark:bg-[#0D0D0E]/82 border-stone-200/70 dark:border-white/[0.06] text-[#141414] dark:text-stone-100 backdrop-blur-xl"
         }`}
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-8">
           {/* Zone 1: Preserved Zau Logo + refined single-line wordmark */}
           <button
             type="button"
-            onClick={() => go('home')}
+            onClick={() => go("home")}
             className="flex items-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer group"
             aria-label={t.nav.goHome}
           >
             <ZauLogo
-              variant={useLightLogo ? 'light' : 'dark'}
+              variant={useLightLogo ? "light" : "dark"}
               className="w-[26px] h-[26px] transition-transform duration-200 group-hover:scale-105"
             />
             <span className="font-serif text-[16px] font-medium tracking-tight">Zaú Júlio</span>
@@ -134,29 +137,29 @@ export function Header({
           <nav aria-label={t.nav.primaryNav} className="hidden md:flex items-center gap-7">
             <button
               type="button"
-              onClick={() => go('home')}
-              className={navLinkClass(currentRoute === 'home')}
+              onClick={() => go("home")}
+              className={navLinkClass(currentRoute === "home")}
             >
               {t.nav.home}
             </button>
             <button
               type="button"
-              onClick={() => go('articles')}
-              className={navLinkClass(currentRoute === 'articles')}
+              onClick={() => go("articles")}
+              className={navLinkClass(currentRoute === "articles")}
             >
               {t.nav.articles}
             </button>
             <button
               type="button"
-              onClick={() => go('photography')}
-              className={navLinkClass(currentRoute === 'photography')}
+              onClick={() => go("photography")}
+              className={navLinkClass(currentRoute === "photography")}
             >
               {t.nav.photography}
             </button>
             <button
               type="button"
-              onClick={() => go('cooking')}
-              className={navLinkClass(currentRoute === 'cooking')}
+              onClick={() => go("cooking")}
+              className={navLinkClass(currentRoute === "cooking")}
             >
               {t.nav.cooking}
             </button>
@@ -172,7 +175,7 @@ export function Header({
                 <span>{t.nav.archive}</span>
                 <ChevronDown
                   className={`w-3 h-3 opacity-65 transition-transform duration-150 ${
-                    archiveOpen ? 'rotate-180' : ''
+                    archiveOpen ? "rotate-180" : ""
                   }`}
                 />
               </button>
@@ -182,8 +185,8 @@ export function Header({
                   role="menu"
                   className={`absolute right-0 mt-3 w-64 rounded-lg border p-1.5 shadow-xl backdrop-blur-xl ${
                     isCinemaOrGames
-                      ? 'bg-[#141416]/95 border-stone-800 text-stone-100'
-                      : 'bg-[#FFFFFF]/95 dark:bg-[#141416]/95 border-stone-200/90 dark:border-stone-800 text-[#141414] dark:text-stone-100'
+                      ? "bg-[#141416]/95 border-stone-800 text-stone-100"
+                      : "bg-[#FFFFFF]/95 dark:bg-[#141416]/95 border-stone-200/90 dark:border-stone-800 text-[#141414] dark:text-stone-100"
                   }`}
                 >
                   {archiveSpaces.map((space) => {
@@ -197,19 +200,19 @@ export function Header({
                         className={`w-full text-left px-3 py-2 rounded-md transition-colors flex flex-col cursor-pointer ${
                           active
                             ? isCinemaOrGames
-                              ? 'bg-white/[0.08] text-white'
-                              : 'bg-stone-100 dark:bg-white/[0.07] text-[#A30000] dark:text-[#F87171]'
+                              ? "bg-white/[0.08] text-white"
+                              : "bg-stone-100 dark:bg-white/[0.07] text-[#A30000] dark:text-[#F87171]"
                             : isCinemaOrGames
-                              ? 'hover:bg-white/[0.05]'
-                              : 'hover:bg-stone-100/70 dark:hover:bg-white/[0.05]'
+                              ? "hover:bg-white/[0.05]"
+                              : "hover:bg-stone-100/70 dark:hover:bg-white/[0.05]"
                         }`}
                       >
                         <span className="text-[13px] font-medium">{space.label}</span>
                         <span
                           className={`text-[11px] ${
                             isCinemaOrGames
-                              ? 'text-stone-400'
-                              : 'text-stone-500 dark:text-stone-400'
+                              ? "text-stone-400"
+                              : "text-stone-500 dark:text-stone-400"
                           }`}
                         >
                           {space.desc}
@@ -239,19 +242,19 @@ export function Header({
             <span
               aria-hidden="true"
               className={`hidden md:block w-px h-3.5 mx-1 ${
-                isCinemaOrGames ? 'bg-stone-800' : 'bg-stone-300/80 dark:bg-stone-800'
+                isCinemaOrGames ? "bg-stone-800" : "bg-stone-300/80 dark:bg-stone-800"
               }`}
             />
 
             <button
               type="button"
-              onClick={() => go('links')}
+              onClick={() => go("links")}
               className={`hidden md:inline-flex items-center gap-1 py-1 text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                currentRoute === 'links'
-                  ? 'text-[#A30000] dark:text-[#F87171]'
+                currentRoute === "links"
+                  ? "text-[#A30000] dark:text-[#F87171]"
                   : isCinemaOrGames
-                    ? 'text-stone-200 hover:text-white'
-                    : 'text-[#141414] dark:text-stone-200 hover:text-[#A30000] dark:hover:text-[#F87171]'
+                    ? "text-stone-200 hover:text-white"
+                    : "text-[#141414] dark:text-stone-200 hover:text-[#A30000] dark:hover:text-[#F87171]"
               }`}
             >
               <span>{t.nav.contact}</span>
@@ -265,8 +268,8 @@ export function Header({
               aria-expanded={mobileOpen}
               className={`md:hidden inline-flex items-center justify-center w-10 h-10 -mr-2 rounded-lg transition-colors cursor-pointer ${
                 isCinemaOrGames
-                  ? 'text-stone-200 hover:text-white hover:bg-white/[0.06]'
-                  : 'text-[#141414] dark:text-stone-200 hover:bg-stone-200/50 dark:hover:bg-white/[0.06]'
+                  ? "text-stone-200 hover:text-white hover:bg-white/[0.06]"
+                  : "text-[#141414] dark:text-stone-200 hover:bg-stone-200/50 dark:hover:bg-white/[0.06]"
               }`}
             >
               <Menu className="w-5 h-5" />
@@ -295,9 +298,9 @@ export function Header({
               role="dialog"
               aria-modal="true"
               aria-label={t.nav.primaryNav}
-              initial={{ x: '100%' }}
+              initial={{ x: "100%" }}
               animate={{ x: 0 }}
-              exit={{ x: '100%' }}
+              exit={{ x: "100%" }}
               transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
               className="fixed top-0 right-0 bottom-0 w-[82vw] max-w-xs bg-[#F9F8F6] dark:bg-[#0E0E10] text-[#141414] dark:text-stone-100 border-l border-stone-200/80 dark:border-stone-800/90 shadow-2xl flex flex-col justify-between overflow-hidden"
             >
@@ -305,10 +308,10 @@ export function Header({
               <div className="px-6 h-14 border-b border-stone-200/70 dark:border-stone-800/80 flex items-center justify-between shrink-0">
                 <button
                   type="button"
-                  onClick={() => go('home')}
+                  onClick={() => go("home")}
                   className="flex items-center gap-2 cursor-pointer"
                 >
-                  <ZauLogo variant={theme === 'dark' ? 'light' : 'dark'} className="w-6 h-6" />
+                  <ZauLogo variant={theme === "dark" ? "light" : "dark"} className="w-6 h-6" />
                   <span className="font-serif text-[15px] font-medium">Zaú Júlio</span>
                 </button>
                 <button
@@ -329,9 +332,9 @@ export function Header({
                   </p>
                   <div className="divide-y divide-stone-200/60 dark:divide-stone-800/70">
                     {[
-                      { route: 'home' as RouteId, label: t.nav.home },
-                      { route: 'articles' as RouteId, label: t.nav.articles },
-                      { route: 'reviews' as RouteId, label: t.nav.reviews },
+                      { route: "home" as RouteId, label: t.nav.home },
+                      { route: "articles" as RouteId, label: t.nav.articles },
+                      { route: "reviews" as RouteId, label: t.nav.reviews },
                     ].map((item) => {
                       const active = currentRoute === item.route;
                       return (
@@ -341,8 +344,8 @@ export function Header({
                           onClick={() => go(item.route)}
                           className={`w-full min-h-[44px] py-2 flex items-center justify-between text-left transition-colors cursor-pointer ${
                             active
-                              ? 'text-[#A30000] dark:text-[#F87171]'
-                              : 'text-[#141414] dark:text-stone-200 hover:text-[#A30000] dark:hover:text-white'
+                              ? "text-[#A30000] dark:text-[#F87171]"
+                              : "text-[#141414] dark:text-stone-200 hover:text-[#A30000] dark:hover:text-white"
                           }`}
                         >
                           <span className="font-serif text-lg font-medium">{item.label}</span>
@@ -359,12 +362,20 @@ export function Header({
                   </p>
                   <div className="divide-y divide-stone-200/60 dark:divide-stone-800/70">
                     {[
-                      { route: 'photography' as RouteId, label: t.nav.photography, desc: t.nav.photographyDesc },
-                      { route: 'cooking' as RouteId, label: t.nav.cooking, desc: t.nav.cookingDesc },
-                      { route: 'music' as RouteId, label: t.nav.music, desc: t.nav.musicDesc },
-                      { route: 'books' as RouteId, label: t.nav.books, desc: t.nav.booksDesc },
-                      { route: 'games' as RouteId, label: t.nav.games, desc: t.nav.gamesDesc },
-                      { route: 'movies' as RouteId, label: t.nav.movies, desc: t.nav.moviesDesc },
+                      {
+                        route: "photography" as RouteId,
+                        label: t.nav.photography,
+                        desc: t.nav.photographyDesc,
+                      },
+                      {
+                        route: "cooking" as RouteId,
+                        label: t.nav.cooking,
+                        desc: t.nav.cookingDesc,
+                      },
+                      { route: "music" as RouteId, label: t.nav.music, desc: t.nav.musicDesc },
+                      { route: "books" as RouteId, label: t.nav.books, desc: t.nav.booksDesc },
+                      { route: "games" as RouteId, label: t.nav.games, desc: t.nav.gamesDesc },
+                      { route: "movies" as RouteId, label: t.nav.movies, desc: t.nav.moviesDesc },
                     ].map((space) => {
                       const active = currentRoute === space.route;
                       return (
@@ -374,8 +385,8 @@ export function Header({
                           onClick={() => go(space.route)}
                           className={`w-full min-h-[44px] py-2.5 flex items-baseline justify-between gap-4 text-left transition-colors cursor-pointer ${
                             active
-                              ? 'text-[#A30000] dark:text-[#F87171]'
-                              : 'text-[#141414] dark:text-stone-200 hover:text-[#A30000] dark:hover:text-white'
+                              ? "text-[#A30000] dark:text-[#F87171]"
+                              : "text-[#141414] dark:text-stone-200 hover:text-[#A30000] dark:hover:text-white"
                           }`}
                         >
                           <span className="text-sm font-medium shrink-0">{space.label}</span>
@@ -391,11 +402,11 @@ export function Header({
                 <div className="pt-1 flex items-center gap-5 text-sm">
                   <button
                     type="button"
-                    onClick={() => go('links')}
+                    onClick={() => go("links")}
                     className={`min-h-[44px] inline-flex items-center gap-1 font-medium cursor-pointer ${
-                      currentRoute === 'links'
-                        ? 'text-[#A30000] dark:text-[#F87171]'
-                        : 'text-[#141414] dark:text-stone-200'
+                      currentRoute === "links"
+                        ? "text-[#A30000] dark:text-[#F87171]"
+                        : "text-[#141414] dark:text-stone-200"
                     }`}
                   >
                     <span>{t.nav.contact}</span>
@@ -403,11 +414,11 @@ export function Header({
                   </button>
                   <button
                     type="button"
-                    onClick={() => go('about')}
+                    onClick={() => go("about")}
                     className={`min-h-[44px] inline-flex items-center font-medium cursor-pointer ${
-                      currentRoute === 'about'
-                        ? 'text-[#A30000] dark:text-[#F87171]'
-                        : 'text-stone-500 dark:text-stone-400'
+                      currentRoute === "about"
+                        ? "text-[#A30000] dark:text-[#F87171]"
+                        : "text-stone-500 dark:text-stone-400"
                     }`}
                   >
                     {t.nav.about}

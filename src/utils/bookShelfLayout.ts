@@ -12,7 +12,7 @@ export interface BookcaseTier<T> {
  */
 export function buildBookcaseTiers<T>(
   items: readonly T[],
-  options?: { maxPerTier?: number; minTiers?: number }
+  options?: { maxPerTier?: number; minTiers?: number },
 ): BookcaseTier<T>[] {
   const maxPerTier = Math.max(1, options?.maxPerTier ?? 10);
   const minTiers = Math.max(1, options?.minTiers ?? 1);
@@ -23,7 +23,7 @@ export function buildBookcaseTiers<T>(
     const start = i * maxPerTier;
     tiers.push({
       tierIndex: i,
-      label: `N${String(i + 1).padStart(2, '0')}`,
+      label: `N${String(i + 1).padStart(2, "0")}`,
       items: items.slice(start, start + maxPerTier),
       hasRearOakApron: i === 0 || i % 2 === 1,
     });

@@ -1,7 +1,7 @@
-import { getAccessibilityInfo, getSiteAbout, type Locale } from '@/lib/cmsAdapter';
-import { ZauLogo } from '@/components/design/Logo';
-import type { ThemeMode } from '@/components/design/Header';
-import { useT } from '@/i18n/v2Translations';
+import type { ThemeMode } from "@/components/design/Header";
+import { ZauLogo } from "@/components/design/Logo";
+import { useT } from "@/i18n/v2Translations";
+import { getAccessibilityInfo, getSiteAbout, type Locale } from "@/lib/cmsAdapter";
 
 interface AboutPageProps {
   locale: Locale;
@@ -17,7 +17,7 @@ export function AboutPage({ locale, theme }: AboutPageProps) {
     <div className="bg-[#F9F8F6] dark:bg-[#0D0D0E] text-[#141414] dark:text-stone-100 min-h-screen py-14 sm:py-20 px-5 sm:px-8 transition-colors">
       <div className="max-w-3xl mx-auto">
         <div className="flex items-center gap-3 mb-6">
-          <ZauLogo variant={theme === 'dark' ? 'light' : 'dark'} className="w-9 h-9" />
+          <ZauLogo variant={theme === "dark" ? "light" : "dark"} className="w-9 h-9" />
           <span className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F]">
             {t.about.colophon}
           </span>

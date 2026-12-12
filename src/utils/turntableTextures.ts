@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from "three";
 
 /**
  * Generates rich American Dark Walnut wood grain albedo + bump + roughness textures
@@ -11,21 +11,21 @@ export function createWalnutWoodTextures(anisotropy = 4): {
   const w = 512;
   const h = 512;
 
-  const albedoCanvas = document.createElement('canvas');
+  const albedoCanvas = document.createElement("canvas");
   albedoCanvas.width = w;
   albedoCanvas.height = h;
-  const actx = albedoCanvas.getContext('2d')!;
+  const actx = albedoCanvas.getContext("2d")!;
 
-  const bumpCanvas = document.createElement('canvas');
+  const bumpCanvas = document.createElement("canvas");
   bumpCanvas.width = w;
   bumpCanvas.height = h;
-  const bctx = bumpCanvas.getContext('2d')!;
+  const bctx = bumpCanvas.getContext("2d")!;
 
   // Balanced satin American walnut base (+30% warmth/saturation from muted smoked tone)
-  actx.fillStyle = '#3F2E23';
+  actx.fillStyle = "#3F2E23";
   actx.fillRect(0, 0, w, h);
 
-  bctx.fillStyle = '#808080';
+  bctx.fillStyle = "#808080";
   bctx.fillRect(0, 0, w, h);
 
   // Subtle organic cathedral walnut heartwood tonal drift (balanced warm-muted walnut)
@@ -68,11 +68,11 @@ export function createWalnutWoodTextures(anisotropy = 4): {
         bctx.lineTo(x, yy);
       }
     }
-    actx.strokeStyle = dark ? 'rgba(17, 11, 8, 0.21)' : 'rgba(128, 96, 74, 0.14)';
+    actx.strokeStyle = dark ? "rgba(17, 11, 8, 0.21)" : "rgba(128, 96, 74, 0.14)";
     actx.lineWidth = dark ? 2.8 : 2.0;
     actx.stroke();
 
-    bctx.strokeStyle = dark ? 'rgba(72, 72, 72, 0.22)' : 'rgba(156, 156, 156, 0.16)';
+    bctx.strokeStyle = dark ? "rgba(72, 72, 72, 0.22)" : "rgba(156, 156, 156, 0.16)";
     bctx.lineWidth = 1.6;
     bctx.stroke();
   }
@@ -82,9 +82,9 @@ export function createWalnutWoodTextures(anisotropy = 4): {
     const px = (i * 73) % w;
     const py = (i * 197 + Math.floor(i / 7) * 13) % h;
     const len = 10 + (i % 24);
-    actx.fillStyle = 'rgba(15, 10, 7, 0.22)';
+    actx.fillStyle = "rgba(15, 10, 7, 0.22)";
     actx.fillRect(px, py, len, 1);
-    bctx.fillStyle = 'rgba(56, 56, 56, 0.30)';
+    bctx.fillStyle = "rgba(56, 56, 56, 0.30)";
     bctx.fillRect(px, py, len, 1);
   }
 
@@ -115,27 +115,27 @@ export function createControlPlateTextures(anisotropy = 4): {
   const w = 1024;
   const h = 192;
 
-  const albedoCanvas = document.createElement('canvas');
+  const albedoCanvas = document.createElement("canvas");
   albedoCanvas.width = w;
   albedoCanvas.height = h;
-  const actx = albedoCanvas.getContext('2d')!;
+  const actx = albedoCanvas.getContext("2d")!;
 
-  const bumpCanvas = document.createElement('canvas');
+  const bumpCanvas = document.createElement("canvas");
   bumpCanvas.width = w;
   bumpCanvas.height = h;
-  const bctx = bumpCanvas.getContext('2d')!;
+  const bctx = bumpCanvas.getContext("2d")!;
 
   // Soft satin brushed silver anodized aluminum base
   const grad = actx.createLinearGradient(0, 0, w, 0);
-  grad.addColorStop(0, '#C5C9CF');
-  grad.addColorStop(0.24, '#D9DCE2');
-  grad.addColorStop(0.54, '#CBCFD5');
-  grad.addColorStop(0.82, '#DDE0E6');
-  grad.addColorStop(1, '#BFC3CA');
+  grad.addColorStop(0, "#C5C9CF");
+  grad.addColorStop(0.24, "#D9DCE2");
+  grad.addColorStop(0.54, "#CBCFD5");
+  grad.addColorStop(0.82, "#DDE0E6");
+  grad.addColorStop(1, "#BFC3CA");
   actx.fillStyle = grad;
   actx.fillRect(0, 0, w, h);
 
-  bctx.fillStyle = '#808080';
+  bctx.fillStyle = "#808080";
   bctx.fillRect(0, 0, w, h);
 
   // Soft, clearly legible horizontal micro-brushed aluminum grain
@@ -153,26 +153,26 @@ export function createControlPlateTextures(anisotropy = 4): {
   }
 
   // Subtle machined border seam line
-  actx.strokeStyle = 'rgba(20,22,26,0.35)';
+  actx.strokeStyle = "rgba(20,22,26,0.35)";
   actx.lineWidth = 2.5;
   actx.strokeRect(3, 3, w - 6, h - 6);
 
   // Crisp vintage silkscreen markings aligned with the 3D switches & dials
-  actx.fillStyle = '#1C1E22';
-  actx.textAlign = 'center';
-  actx.textBaseline = 'middle';
-  actx.font = '700 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+  actx.fillStyle = "#1C1E22";
+  actx.textAlign = "center";
+  actx.textBaseline = "middle";
+  actx.font = "700 18px ui-monospace, SFMono-Regular, Menlo, monospace";
 
-  actx.fillText('POWER', w * 0.107, h * 0.8);
-  actx.font = '700 13px ui-monospace, SFMono-Regular, Menlo, monospace';
-  actx.fillText('33 / 45', w * 0.107, h * 0.22);
+  actx.fillText("POWER", w * 0.107, h * 0.8);
+  actx.font = "700 13px ui-monospace, SFMono-Regular, Menlo, monospace";
+  actx.fillText("33 / 45", w * 0.107, h * 0.22);
 
-  actx.font = '700 16px ui-monospace, SFMono-Regular, Menlo, monospace';
-  actx.fillText('33 1/3', w * 0.634, h * 0.8);
-  actx.fillText('ON / OFF', w * 0.719, h * 0.8);
+  actx.font = "700 16px ui-monospace, SFMono-Regular, Menlo, monospace";
+  actx.fillText("33 1/3", w * 0.634, h * 0.8);
+  actx.fillText("ON / OFF", w * 0.719, h * 0.8);
 
-  actx.font = '700 17px ui-monospace, SFMono-Regular, Menlo, monospace';
-  actx.fillText('SPEED', w * 0.868, h * 0.83);
+  actx.font = "700 17px ui-monospace, SFMono-Regular, Menlo, monospace";
+  actx.fillText("SPEED", w * 0.868, h * 0.83);
 
   const dialCx = w * 0.868;
   const dialCy = h * 0.44;
@@ -182,7 +182,7 @@ export function createControlPlateTextures(anisotropy = 4): {
     const ty = dialCy + Math.sin(a) * 45;
     actx.beginPath();
     actx.arc(tx, ty, i === 0 ? 2.8 : 1.9, 0, Math.PI * 2);
-    actx.fillStyle = i === 0 ? '#7C2E31' : '#26282C';
+    actx.fillStyle = i === 0 ? "#7C2E31" : "#26282C";
     actx.fill();
   }
 
@@ -215,35 +215,32 @@ export function createHiFiVinylTextures(anisotropy = 4): {
   const half = size / 2;
 
   // 1. Deep achromatic matte-satin virgin black PVC vinyl albedo & realistic roughness canvases
-  const albedoCanvas = document.createElement('canvas');
+  const albedoCanvas = document.createElement("canvas");
   albedoCanvas.width = size;
   albedoCanvas.height = size;
-  const actx = albedoCanvas.getContext('2d')!;
-  actx.fillStyle = '#0A0A0A';
+  const actx = albedoCanvas.getContext("2d")!;
+  actx.fillStyle = "#0A0A0A";
   actx.fillRect(0, 0, size, size);
 
-  const roughCanvas = document.createElement('canvas');
+  const roughCanvas = document.createElement("canvas");
   roughCanvas.width = size;
   roughCanvas.height = size;
-  const rctx = roughCanvas.getContext('2d')!;
-  rctx.fillStyle = '#747474'; // ~0.45 muted satin PVC roughness across grooves
+  const rctx = roughCanvas.getContext("2d")!;
+  rctx.fillStyle = "#747474"; // ~0.45 muted satin PVC roughness across grooves
   rctx.fillRect(0, 0, size, size);
 
   // Label occupies up to ~46.9% of vinyl radius (r ≈ 240px); dead-wax spans 240..274px
   for (let r = 236; r < 508; r += 1) {
     const isDeadWax = r < 274;
-    const isTrackGap =
-      (r >= 342 && r <= 348) ||
-      (r >= 406 && r <= 412) ||
-      (r >= 462 && r <= 468);
+    const isTrackGap = (r >= 342 && r <= 348) || (r >= 406 && r <= 412) || (r >= 462 && r <= 468);
     const isLip = r >= 501;
 
     actx.beginPath();
     actx.arc(half, half, r, 0, Math.PI * 2);
     if (isDeadWax || isTrackGap) {
-      actx.strokeStyle = '#060606';
+      actx.strokeStyle = "#060606";
     } else if (isLip) {
-      actx.strokeStyle = '#141414';
+      actx.strokeStyle = "#141414";
     } else {
       // Pure neutral grayscale pressed-vinyl micro-grooves (zero color saturation)
       const mod = Math.sin(r * 0.92) * 0.5 + 0.5;
@@ -257,7 +254,7 @@ export function createHiFiVinylTextures(anisotropy = 4): {
     rctx.beginPath();
     rctx.arc(half, half, r, 0, Math.PI * 2);
     if (isDeadWax || isTrackGap || isLip) {
-      rctx.strokeStyle = '#303030'; // smooth satin-gloss (~0.19) on silent dividers & dead wax
+      rctx.strokeStyle = "#303030"; // smooth satin-gloss (~0.19) on silent dividers & dead wax
     } else {
       const grooveRough = Math.round(100 + (Math.sin(r * 0.92) * 0.5 + 0.5) * 28); // ~0.39..0.50
       rctx.strokeStyle = `rgb(${grooveRough},${grooveRough},${grooveRough})`;
@@ -296,7 +293,7 @@ export function createHiFiVinylTextures(anisotropy = 4): {
         const grooveSlope =
           isDeadWax || isTrackGap || isLip
             ? 0.0
-            : (Math.sin(dist * 0.96) * 0.13 + Math.sin(dist * 0.48) * 0.04);
+            : Math.sin(dist * 0.96) * 0.13 + Math.sin(dist * 0.48) * 0.04;
         const nx = rx * grooveSlope;
         const ny = -ry * grooveSlope;
         const nz = Math.sqrt(Math.max(0.01, 1 - nx * nx - ny * ny));
@@ -357,17 +354,17 @@ export function createHiFiVinylTextures(anisotropy = 4): {
  * Procedural fine knurling bump texture for the side barrel of the aluminum SPEED dial & counterweight.
  */
 export function createKnurledMetalBumpTexture(anisotropy = 4): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = 256;
   canvas.height = 64;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#808080';
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#808080";
   ctx.fillRect(0, 0, 256, 64);
 
   for (let x = 0; x < 256; x += 4) {
-    ctx.fillStyle = '#E6E6E6';
+    ctx.fillStyle = "#E6E6E6";
     ctx.fillRect(x, 0, 2, 64);
-    ctx.fillStyle = '#262626';
+    ctx.fillStyle = "#262626";
     ctx.fillRect(x + 2, 0, 2, 64);
   }
 
@@ -388,19 +385,19 @@ export function drawVintageRecordLabel(
   canvas: HTMLCanvasElement,
   title: string,
   artist: string,
-  coverImage?: HTMLImageElement | null
+  coverImage?: HTMLImageElement | null,
 ): void {
   const size = canvas.width;
   const half = size / 2;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext("2d")!;
 
   ctx.clearRect(0, 0, size, size);
 
   // Subtle warm-burgundy outer rim (+30% richness) framing the vivid center album cover artwork
   const bgGrad = ctx.createRadialGradient(half, half, 12, half, half, half);
-  bgGrad.addColorStop(0, '#7E2428');
-  bgGrad.addColorStop(0.75, '#681C20');
-  bgGrad.addColorStop(1, '#501417');
+  bgGrad.addColorStop(0, "#7E2428");
+  bgGrad.addColorStop(0.75, "#681C20");
+  bgGrad.addColorStop(1, "#501417");
   ctx.fillStyle = bgGrad;
   ctx.beginPath();
   ctx.arc(half, half, half, 0, Math.PI * 2);
@@ -420,50 +417,50 @@ export function drawVintageRecordLabel(
     const sx = (iw - side) / 2;
     const sy = (ih - side) / 2;
     const dest = half * 1.82;
-    ctx.filter = 'saturate(1.42) contrast(1.06)';
+    ctx.filter = "saturate(1.42) contrast(1.06)";
     ctx.drawImage(coverImage, sx, sy, side, side, half - dest / 2, half - dest / 2, dest, dest);
-    ctx.filter = 'none';
+    ctx.filter = "none";
 
     // Very light edge vignette so the saturated cover photo stays crisp and luminous
     const vig = ctx.createRadialGradient(half, half, half * 0.62, half, half, half * 0.92);
-    vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(8,8,10,0.09)');
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, "rgba(8,8,10,0.09)");
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, size, size);
     ctx.restore();
   } else {
     // Typographic Vintage Hi-Fi fallback if artwork is still loading or blocked
-    ctx.fillStyle = '#E6DFD2';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '700 22px Georgia, serif';
-    ctx.fillText('VINTAGE HI-FI', half, half - 92);
-    ctx.font = '600 26px Georgia, serif';
+    ctx.fillStyle = "#E6DFD2";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "700 22px Georgia, serif";
+    ctx.fillText("VINTAGE HI-FI", half, half - 92);
+    ctx.font = "600 26px Georgia, serif";
     ctx.fillText(title.slice(0, 18), half, half + 74);
-    ctx.font = '500 18px ui-monospace, monospace';
-    ctx.fillStyle = 'rgba(230,223,210,0.84)';
+    ctx.font = "500 18px ui-monospace, monospace";
+    ctx.fillStyle = "rgba(230,223,210,0.84)";
     ctx.fillText(artist.slice(0, 22), half, half + 112);
   }
 
   // Refined soft champagne-gold hairline rings framing the saturated album cover
-  ctx.strokeStyle = '#CBB99B';
+  ctx.strokeStyle = "#CBB99B";
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.arc(half, half, half * 0.96, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.strokeStyle = 'rgba(203,185,155,0.78)';
+  ctx.strokeStyle = "rgba(203,185,155,0.78)";
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(half, half, half * 0.912, 0, Math.PI * 2);
   ctx.stroke();
 
   // Compact center spindle hole ring
-  ctx.fillStyle = '#141414';
+  ctx.fillStyle = "#141414";
   ctx.beginPath();
   ctx.arc(half, half, 15, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = '#D6D9DE';
+  ctx.strokeStyle = "#D6D9DE";
   ctx.lineWidth = 2.5;
   ctx.stroke();
 }

@@ -1,11 +1,13 @@
-import { useEffect, useRef } from 'react';
-import type { ThemeMode } from './Header';
+import { useEffect, useRef } from "react";
+
 import {
   evaluateRibbonY,
   fuseGyroAndAccelToTarget,
   shouldTriggerMotionRipple,
   type WaveRippleInput,
-} from '@/utils/linksWavePhysics';
+} from "@/utils/linksWavePhysics";
+
+import type { ThemeMode } from "./Header";
 
 interface InteractiveLinksBackdropProps {
   theme: ThemeMode;
@@ -26,10 +28,7 @@ interface AcousticRipple {
  * deflection, batched into 2 canvas stroke passes (neutral + crimson accent) with zero
  * per-frame heap allocations, plus a GPU-composited translate3d ambient aura layer.
  */
-export function InteractiveLinksBackdrop({
-  theme,
-  focusedY,
-}: InteractiveLinksBackdropProps) {
+export function InteractiveLinksBackdrop({ theme, focusedY }: InteractiveLinksBackdropProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const auraRef = useRef<HTMLDivElement>(null);
   const focusedYRef = useRef<number | null>(focusedY);
@@ -38,12 +37,12 @@ export function InteractiveLinksBackdrop({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d', { alpha: true });
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
     const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
     let width = window.innerWidth;
     let height = window.innerHeight;
@@ -58,13 +57,13 @@ export function InteractiveLinksBackdrop({
       canvas.width = Math.max(1, Math.round(width * dpr));
       canvas.height = Math.max(1, Math.round(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
     };
 
     resize();
 
-    const isDark = theme === 'dark';
+    const isDark = theme === "dark";
 
     // Smoothly damped pointer state for organic magnetic deflection
     const pointer = {
@@ -115,7 +114,7 @@ export function InteractiveLinksBackdrop({
       pointer.targetX = targetX;
       pointer.targetY = targetY;
       pointer.active = true;
-      syncAuraElement(targetX, targetY, '0.95');
+      syncAuraElement(targetX, targetY, "0.95");
     };
 
     const onDeviceOrientation = (e: DeviceOrientationEvent) => {
@@ -136,7 +135,7 @@ export function InteractiveLinksBackdrop({
       motion.beta += (b - motion.beta) * 0.25;
       if (!motion.active) {
         motion.active = true;
-        canvas.setAttribute('data-motion-sensors', 'active');
+        canvas.setAttribute("data-motion-sensors", "active");
       }
       applyMobileMotionTarget();
     };
@@ -154,7 +153,7 @@ export function InteractiveLinksBackdrop({
 
       if (!motion.active && (Math.abs(rawX) > 0.15 || Math.abs(rawY) > 0.15)) {
         motion.active = true;
-        canvas.setAttribute('data-motion-sensors', 'active');
+        canvas.setAttribute("data-motion-sensors", "active");
       }
 
       if (motion.active) {
@@ -183,15 +182,15 @@ export function InteractiveLinksBackdrop({
       if (motion.permissionRequested) return;
       motion.permissionRequested = true;
       const orientationCtor = DeviceOrientationEvent as unknown as {
-        requestPermission?: () => Promise<'granted' | 'denied'>;
+        requestPermission?: () => Promise<"granted" | "denied">;
       };
       const motionCtor = DeviceMotionEvent as unknown as {
-        requestPermission?: () => Promise<'granted' | 'denied'>;
+        requestPermission?: () => Promise<"granted" | "denied">;
       };
-      if (typeof orientationCtor?.requestPermission === 'function') {
+      if (typeof orientationCtor?.requestPermission === "function") {
         void orientationCtor.requestPermission().catch(() => undefined);
       }
-      if (typeof motionCtor?.requestPermission === 'function') {
+      if (typeof motionCtor?.requestPermission === "function") {
         void motionCtor.requestPermission().catch(() => undefined);
       }
     };
@@ -201,13 +200,13 @@ export function InteractiveLinksBackdrop({
       pointer.targetX = e.clientX - rect.left;
       pointer.targetY = e.clientY - rect.top;
       pointer.active = true;
-      syncAuraElement(pointer.targetX, pointer.targetY, '1');
+      syncAuraElement(pointer.targetX, pointer.targetY, "1");
     };
 
     const onPointerLeave = () => {
       if (motion.active) return;
       pointer.active = false;
-      syncAuraElement(width * 0.5, height * 0.38, '0.72');
+      syncAuraElement(width * 0.5, height * 0.38, "0.72");
     };
 
     const onPointerDown = (e: PointerEvent) => {
@@ -227,12 +226,12 @@ export function InteractiveLinksBackdrop({
       }
     };
 
-    window.addEventListener('resize', resize);
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerleave', onPointerLeave, { passive: true });
-    window.addEventListener('pointerdown', onPointerDown, { passive: true });
-    window.addEventListener('deviceorientation', onDeviceOrientation, { passive: true });
-    window.addEventListener('devicemotion', onDeviceMotion, { passive: true });
+    window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerleave", onPointerLeave, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    window.addEventListener("deviceorientation", onDeviceOrientation, { passive: true });
+    window.addEventListener("devicemotion", onDeviceMotion, { passive: true });
 
     const LINE_COUNT = 15;
     const SEGMENTS = 48;
@@ -264,37 +263,33 @@ export function InteractiveLinksBackdrop({
       accentGrad = ctx.createLinearGradient(0, 0, width, 0);
 
       if (isDark) {
-        neutralGrad.addColorStop(0, 'rgba(245, 245, 244, 0.035)');
-        neutralGrad.addColorStop(leftStop, 'rgba(245, 245, 244, 0.12)');
-        neutralGrad.addColorStop(focusCenter, 'rgba(255, 244, 232, 0.24)');
-        neutralGrad.addColorStop(rightStop, 'rgba(245, 245, 244, 0.12)');
-        neutralGrad.addColorStop(1, 'rgba(245, 245, 244, 0.035)');
+        neutralGrad.addColorStop(0, "rgba(245, 245, 244, 0.035)");
+        neutralGrad.addColorStop(leftStop, "rgba(245, 245, 244, 0.12)");
+        neutralGrad.addColorStop(focusCenter, "rgba(255, 244, 232, 0.24)");
+        neutralGrad.addColorStop(rightStop, "rgba(245, 245, 244, 0.12)");
+        neutralGrad.addColorStop(1, "rgba(245, 245, 244, 0.035)");
 
-        accentGrad.addColorStop(0, 'rgba(245, 245, 244, 0.05)');
-        accentGrad.addColorStop(leftStop, 'rgba(245, 245, 244, 0.20)');
-        accentGrad.addColorStop(focusCenter, 'rgba(226, 52, 52, 0.56)');
-        accentGrad.addColorStop(rightStop, 'rgba(245, 245, 244, 0.20)');
-        accentGrad.addColorStop(1, 'rgba(245, 245, 244, 0.05)');
+        accentGrad.addColorStop(0, "rgba(245, 245, 244, 0.05)");
+        accentGrad.addColorStop(leftStop, "rgba(245, 245, 244, 0.20)");
+        accentGrad.addColorStop(focusCenter, "rgba(226, 52, 52, 0.56)");
+        accentGrad.addColorStop(rightStop, "rgba(245, 245, 244, 0.20)");
+        accentGrad.addColorStop(1, "rgba(245, 245, 244, 0.05)");
       } else {
-        neutralGrad.addColorStop(0, 'rgba(20, 20, 20, 0.03)');
-        neutralGrad.addColorStop(leftStop, 'rgba(20, 20, 20, 0.11)');
-        neutralGrad.addColorStop(focusCenter, 'rgba(41, 37, 36, 0.22)');
-        neutralGrad.addColorStop(rightStop, 'rgba(20, 20, 20, 0.11)');
-        neutralGrad.addColorStop(1, 'rgba(20, 20, 20, 0.03)');
+        neutralGrad.addColorStop(0, "rgba(20, 20, 20, 0.03)");
+        neutralGrad.addColorStop(leftStop, "rgba(20, 20, 20, 0.11)");
+        neutralGrad.addColorStop(focusCenter, "rgba(41, 37, 36, 0.22)");
+        neutralGrad.addColorStop(rightStop, "rgba(20, 20, 20, 0.11)");
+        neutralGrad.addColorStop(1, "rgba(20, 20, 20, 0.03)");
 
-        accentGrad.addColorStop(0, 'rgba(20, 20, 20, 0.05)');
-        accentGrad.addColorStop(leftStop, 'rgba(20, 20, 20, 0.17)');
-        accentGrad.addColorStop(focusCenter, 'rgba(163, 0, 0, 0.48)');
-        accentGrad.addColorStop(rightStop, 'rgba(20, 20, 20, 0.17)');
-        accentGrad.addColorStop(1, 'rgba(20, 20, 20, 0.05)');
+        accentGrad.addColorStop(0, "rgba(20, 20, 20, 0.05)");
+        accentGrad.addColorStop(leftStop, "rgba(20, 20, 20, 0.17)");
+        accentGrad.addColorStop(focusCenter, "rgba(163, 0, 0, 0.48)");
+        accentGrad.addColorStop(rightStop, "rgba(20, 20, 20, 0.17)");
+        accentGrad.addColorStop(1, "rgba(20, 20, 20, 0.05)");
       }
     };
 
-    const appendSmoothRibbonSubpath = (
-      lineIdx: number,
-      t: number,
-      activeCardY: number | null
-    ) => {
+    const appendSmoothRibbonSubpath = (lineIdx: number, t: number, activeCardY: number | null) => {
       const normLine = lineIdx / (LINE_COUNT - 1);
       const baseY = height * (0.1 + normLine * 0.8);
       const phaseOffset = lineIdx * 0.48;
@@ -383,7 +378,9 @@ export function InteractiveLinksBackdrop({
         const baseY = height * (0.1 + normLine * 0.8);
         const pointerProx = pointer.strength * Math.max(0, 1 - Math.abs(baseY - pointer.y) / 200);
         const cardProx =
-          activeCardY !== null ? Math.max(0, 1 - Math.abs(baseY - activeCardY) / (height * 0.14)) : 0;
+          activeCardY !== null
+            ? Math.max(0, 1 - Math.abs(baseY - activeCardY) / (height * 0.14))
+            : 0;
         const isAccent =
           lineIdx === 4 || lineIdx === 7 || lineIdx === 10 || pointerProx + cardProx > 0.42;
         if (!isAccent) {
@@ -401,7 +398,9 @@ export function InteractiveLinksBackdrop({
         const baseY = height * (0.1 + normLine * 0.8);
         const pointerProx = pointer.strength * Math.max(0, 1 - Math.abs(baseY - pointer.y) / 200);
         const cardProx =
-          activeCardY !== null ? Math.max(0, 1 - Math.abs(baseY - activeCardY) / (height * 0.14)) : 0;
+          activeCardY !== null
+            ? Math.max(0, 1 - Math.abs(baseY - activeCardY) / (height * 0.14))
+            : 0;
         const isAccent =
           lineIdx === 4 || lineIdx === 7 || lineIdx === 10 || pointerProx + cardProx > 0.42;
         if (isAccent) {
@@ -415,7 +414,7 @@ export function InteractiveLinksBackdrop({
       // 5. Subtle expanding acoustic ripple rings on click
       if (activeRipples.length > 0) {
         ctx.lineWidth = 1.1;
-        ctx.strokeStyle = isDark ? 'rgb(224, 79, 79)' : 'rgb(163, 0, 0)';
+        ctx.strokeStyle = isDark ? "rgb(224, 79, 79)" : "rgb(163, 0, 0)";
         for (let r = 0; r < activeRipples.length; r++) {
           const rp = activeRipples[r];
           const radius = rp.age * rp.maxRadius;
@@ -437,16 +436,16 @@ export function InteractiveLinksBackdrop({
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerleave', onPointerLeave);
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('deviceorientation', onDeviceOrientation);
-      window.removeEventListener('devicemotion', onDeviceMotion);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("deviceorientation", onDeviceOrientation);
+      window.removeEventListener("devicemotion", onDeviceMotion);
     };
   }, [theme]);
 
-  const isDark = theme === 'dark';
+  const isDark = theme === "dark";
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
@@ -455,10 +454,10 @@ export function InteractiveLinksBackdrop({
         ref={auraRef}
         className="absolute top-0 left-0 w-[680px] h-[680px] rounded-full will-change-transform transition-[transform,opacity] duration-300 ease-out"
         style={{
-          transform: 'translate3d(50vw, 40vh, 0) translate(-50%, -50%)',
+          transform: "translate3d(50vw, 40vh, 0) translate(-50%, -50%)",
           background: isDark
-            ? 'radial-gradient(circle, rgba(198,0,0,0.16) 0%, rgba(255,226,200,0.045) 45%, rgba(13,13,14,0) 72%)'
-            : 'radial-gradient(circle, rgba(163,0,0,0.11) 0%, rgba(120,113,108,0.045) 48%, rgba(249,248,246,0) 72%)',
+            ? "radial-gradient(circle, rgba(198,0,0,0.16) 0%, rgba(255,226,200,0.045) 45%, rgba(13,13,14,0) 72%)"
+            : "radial-gradient(circle, rgba(163,0,0,0.11) 0%, rgba(120,113,108,0.045) 48%, rgba(249,248,246,0) 72%)",
         }}
       />
       <canvas
