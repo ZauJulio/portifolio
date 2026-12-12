@@ -9,6 +9,7 @@ import { SmartImage } from "@/components/design/SmartImage";
 import { ZauLogo } from "@/components/icons/Logo";
 import { AnimatedHeroFallback } from "@/components/ilustrations/AnimatedHeroFallback";
 import { mdxComponents } from "@/components/mdx/mdx-components";
+import { ZoomableImage } from "@/components/mdx/ZoomableImage";
 import type { Locale } from "@/i18n";
 import { getArticleContent } from "@/pages/articles/data";
 import {
@@ -192,11 +193,11 @@ export function ArticlesPage({
           <figure className="mt-8 mb-12 max-w-4xl">
             {selectedCover ? (
               <div className="aspect-[16/9] rounded-xl overflow-hidden bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-                <SmartImage
+                <ZoomableImage
                   src={selectedCover}
                   alt={selectedArticle.title}
-                  darkFallback={theme === "dark"}
-                  className="w-full h-full object-cover"
+                  caption={selectedArticle.title}
+                  fill
                   loading="eager"
                 />
               </div>

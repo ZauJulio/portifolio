@@ -3,19 +3,19 @@ import { useTranslation } from "react-i18next";
 
 import enGamesJson from "@content/games/en/games.json";
 import ptBRGamesJson from "@content/games/pt-BR/games.json";
-import { MdxRender, type ReviewMeta } from "@indago/hyper-down";
-import { ArrowUpRight, BookOpen, LayoutGrid, Play, Square, Star, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, LayoutGrid, Play, Square, Star } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 import { SmartImage } from "@/components/design/SmartImage";
 import { PlatformBrandLogo, type PlatformBrandId } from "@/components/icons/PlatformBrandLogos";
-import { mdxComponents } from "@/components/mdx/mdx-components";
+import { Link } from "@/components/navigation/Link";
 import type { Locale } from "@/i18n";
-import { getReviewContent } from "@/pages/reviews/data";
 import { formatPlatformLabel } from "@/utils/dateFormat";
+import { trackPathVisit } from "@/utils/editorialAnalytics";
 import { getThumbnailSrc } from "@/utils/thumbnailUrl";
 import { extractYouTubeVideoId, getYouTubePosterUrl } from "@/utils/youtube";
 
+import type { ReviewMeta } from "@indago/hyper-down";
 import type { Game } from "@indago/hyper-json";
 
 interface GamesPageProps {
@@ -74,14 +74,12 @@ const PLATFORM_BRANDS: PlatformBrandConfig[] = [
 
 export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProps) {
   const { t } = useTranslation();
-  const canonical = locale === "pt" ? "pt-BR" : "en";
   const games: Game[] = useMemo(
     () => (locale === "pt" ? ptBRGamesJson.items : enGamesJson.items),
     [locale],
   );
   const [activeSelection, setActiveSelection] = useState<"all" | PlatformBrandId>("all");
   const [selectedId, setSelectedId] = useState<string>(initialGameId || "undertale");
-  const [reviewOpen, setReviewOpen] = useState(false);
   const [playingTrailerId, setPlayingTrailerId] = useState<string | null>(null);
 
   const isFullRoom = activeSelection === "all";
@@ -102,10 +100,17 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
   const opticalDiscs = filtered.filter((g) => g.platform === "Xbox" || g.platform === "PS2");
   const cartridges = filtered.filter((g) => g.platform === "PC");
 
-  const linkedReview = useMemo(
-    () => reviews.find((r) => r.type === "game" && r.subjectId === selectedGame.id),
-    [reviews, selectedGame.id],
-  );
+  const reviewBySubjectId = useMemo(() => {
+    const map = new Map<string, ReviewMeta>();
+    for (const review of reviews) {
+      if (review.type === "game" && review.subjectId) {
+        map.set(review.subjectId, review);
+      }
+    }
+    return map;
+  }, [reviews]);
+
+  const linkedReview = reviewBySubjectId.get(selectedGame.id);
 
   const trailerLink = useMemo(
     () => selectedGame.links?.find((link) => link.platform === "youtube") ?? null,
@@ -295,14 +300,21 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
 
                 <div className="mt-8 pt-5 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center gap-2.5">
                   {linkedReview && (
-                    <button
-                      type="button"
-                      onClick={() => setReviewOpen(true)}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#C60000] hover:bg-[#A30000] text-white text-xs font-medium transition-colors cursor-pointer"
+                    <Link
+                      to={`/reviews/${linkedReview.slug}`}
+                      data-testid="game-review-link"
+                      onClick={() => {
+                        trackPathVisit(`/reviews/${linkedReview.slug}`, {
+                          category: "review",
+                          title: linkedReview.title,
+                        });
+                      }}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#C60000] hover:bg-[#A30000] text-white text-xs font-medium transition-colors no-underline shadow-xs"
                     >
                       <BookOpen className="w-4 h-4" />
                       <span>{t(($) => $.games.readReview)}</span>
-                    </button>
+                      <ArrowUpRight className="w-3.5 h-3.5 opacity-85" />
+                    </Link>
                   )}
 
                   {selectedGame.links?.map((link) => (
@@ -570,9 +582,17 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                       />
                     </div>
                     <div className="col-span-8 p-3.5">
-                      <p className="text-[10px] font-mono text-[#A30000] dark:text-[#E04F4F]">
-                        {game.genre}
-                      </p>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[10px] font-mono text-[#A30000] dark:text-[#E04F4F] truncate">
+                          {game.genre}
+                        </p>
+                        {reviewBySubjectId.has(game.id) && (
+                          <BookOpen
+                            aria-label={t(($) => $.games.readReview)}
+                            className="w-3.5 h-3.5 text-[#A30000] dark:text-[#F87171] shrink-0"
+                          />
+                        )}
+                      </div>
                       <h3 className="font-serif text-base font-medium text-[#141414] dark:text-white line-clamp-1 mt-0.5">
                         {game.title}
                       </h3>
@@ -587,55 +607,6 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
           </div>
         </section>
       )}
-
-      {/* Full Game Review Modal */}
-      <AnimatePresence>
-        {reviewOpen && linkedReview && (
-          <motion.dialog
-            open
-            aria-modal="true"
-            aria-label={linkedReview.title}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 m-0 max-w-none max-h-none w-full h-full border-0 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 sm:p-8"
-            onClick={() => setReviewOpen(false)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.97 }}
-              className="max-w-2xl w-full max-h-[85vh] overflow-y-auto rounded-2xl bg-[#FFFFFF] dark:bg-[#18181A] border border-stone-200 dark:border-stone-700 p-6 sm:p-10 shadow-2xl text-[#141414] dark:text-stone-200"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-start justify-between gap-4 pb-5 border-b border-stone-200 dark:border-stone-800">
-                <div>
-                  <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F]">
-                    {t(($) => $.games.reviewHeader)}
-                  </p>
-                  <h2 className="mt-1 font-serif text-2xl sm:text-3xl font-medium text-[#141414] dark:text-white">
-                    {linkedReview.title}
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setReviewOpen(false)}
-                  aria-label={t(($) => $.games.closeReview)}
-                  className="w-9 h-9 rounded-lg border border-stone-300 dark:border-stone-700 flex items-center justify-center text-stone-500 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white cursor-pointer shrink-0"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="mt-6 max-w-none">
-                <MdxRender
-                  content={getReviewContent(linkedReview.slug, canonical)}
-                  components={[mdxComponents]}
-                />
-              </div>
-            </motion.div>
-          </motion.dialog>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

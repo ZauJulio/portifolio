@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   extractTracksFromAtomFeed,
+  extractTracksFromBrowseData,
   extractTracksFromInitialData,
   isValidPlaylistId,
 } from "@/server/youtubePlaylist";
@@ -105,6 +106,93 @@ describe("youtubePlaylist helpers", () => {
       artist: "Fujii Kaze",
       cover: "https://i4.ytimg.com/vi/3zh9Wb1KuW8/hqdefault.jpg",
       url: `https://music.youtube.com/watch?v=3zh9Wb1KuW8&list=${playlistId}`,
+    });
+  });
+
+  it("extracts tracks from modern YouTube InnerTube lockupViewModel payloads", () => {
+    const playlistId = "PLmodern123456";
+    const mockBrowse = {
+      contents: {
+        twoColumnBrowseResultsRenderer: {
+          tabs: [
+            {
+              tabRenderer: {
+                content: {
+                  sectionListRenderer: {
+                    contents: [
+                      {
+                        lockupViewModel: {
+                          contentId: "mkYjdfWz0aU",
+                          contentImage: {
+                            thumbnailViewModel: {
+                              image: {
+                                sources: [
+                                  {
+                                    url: "https://i.ytimg.com/vi/mkYjdfWz0aU/hqdefault.jpg",
+                                    width: 336,
+                                  },
+                                ],
+                              },
+                              overlays: [
+                                {
+                                  thumbnailBottomOverlayViewModel: {
+                                    badges: [
+                                      {
+                                        thumbnailBadgeViewModel: {
+                                          text: "3:18",
+                                        },
+                                      },
+                                    ],
+                                  },
+                                },
+                              ],
+                            },
+                          },
+                          metadata: {
+                            lockupMetadataViewModel: {
+                              title: { content: "Fukutsu ni Hana" },
+                              metadata: {
+                                contentMetadataViewModel: {
+                                  metadataRows: [
+                                    {
+                                      metadataParts: [{ text: { content: "jo0ji - Topic" } }],
+                                    },
+                                  ],
+                                },
+                              },
+                            },
+                          },
+                        },
+                      },
+                      {
+                        lockupViewModel: {
+                          contentId: "deleted123",
+                          metadata: {
+                            lockupMetadataViewModel: {
+                              title: { content: "[Deleted video]" },
+                            },
+                          },
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
+            },
+          ],
+        },
+      },
+    };
+
+    const tracks = extractTracksFromBrowseData(mockBrowse, playlistId);
+    expect(tracks).toHaveLength(1);
+    expect(tracks[0]).toEqual({
+      id: "mkYjdfWz0aU",
+      title: "Fukutsu ni Hana",
+      artist: "jo0ji",
+      cover: "https://i.ytimg.com/vi/mkYjdfWz0aU/hqdefault.jpg",
+      duration: "3:18",
+      url: `https://music.youtube.com/watch?v=mkYjdfWz0aU&list=${playlistId}`,
     });
   });
 });

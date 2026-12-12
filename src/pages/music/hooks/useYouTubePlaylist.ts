@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export interface YouTubeTrack {
   id: string;
@@ -15,15 +15,24 @@ interface PlaylistFetchState {
   error: Error | null;
 }
 
-export function useYouTubePlaylist(playlistId?: string) {
+export function useYouTubePlaylist(playlistId?: string, initialTracks?: YouTubeTrack[]) {
+  const hasInitial = Boolean(initialTracks && initialTracks.length > 0);
+  const [reloadNonce, setReloadNonce] = useState(0);
   const [state, setState] = useState<PlaylistFetchState>({
     playlistId: null,
     tracks: [],
     error: null,
   });
 
+  const reload = useCallback(() => {
+    setState({ playlistId: null, tracks: [], error: null });
+    setReloadNonce((n) => n + 1);
+  }, []);
+
   useEffect(() => {
     if (!playlistId) return;
+    // If SSR/SSG already delivered the playlist's tracks and no manual retry was requested, skip redundant fetch
+    if (hasInitial && reloadNonce === 0) return;
 
     const controller = new AbortController();
     let isMounted = true;
@@ -62,10 +71,24 @@ export function useYouTubePlaylist(playlistId?: string) {
       isMounted = false;
       controller.abort();
     };
-  }, [playlistId]);
+  }, [playlistId, hasInitial, reloadNonce]);
 
   if (!playlistId) {
-    return { tracks: [] as YouTubeTrack[], loading: false, error: null as Error | null };
+    return {
+      tracks: [] as YouTubeTrack[],
+      loading: false,
+      error: null as Error | null,
+      reload,
+    };
+  }
+
+  if (hasInitial && reloadNonce === 0) {
+    return {
+      tracks: initialTracks ?? ([] as YouTubeTrack[]),
+      loading: false,
+      error: null as Error | null,
+      reload,
+    };
   }
 
   const isCurrent = state.playlistId === playlistId;
@@ -73,5 +96,6 @@ export function useYouTubePlaylist(playlistId?: string) {
     tracks: isCurrent ? state.tracks : ([] as YouTubeTrack[]),
     loading: !isCurrent,
     error: isCurrent ? state.error : null,
+    reload,
   };
 }

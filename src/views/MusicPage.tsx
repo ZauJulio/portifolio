@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -8,6 +8,8 @@ import {
   Loader2,
   Pause,
   Play,
+  RotateCcw,
+  Search,
   SkipBack,
   SkipForward,
   Volume2,
@@ -37,6 +39,7 @@ import type { Channel, Favorite, Playlist } from "@indago/hyper-json";
 
 interface MusicPageProps {
   locale: Locale;
+  initialPlaylistTracks?: Record<string, YouTubeTrack[]>;
 }
 
 function YouTubeMark({ className = "w-4 h-4" }: { className?: string }) {
@@ -58,7 +61,7 @@ function YouTubeMusicIcon({ className = "w-5 h-5" }: { className?: string }) {
   );
 }
 
-export function MusicPage({ locale }: MusicPageProps) {
+export function MusicPage({ locale, initialPlaylistTracks }: MusicPageProps) {
   const { t } = useTranslation();
   const favorites: Favorite[] = enFavorites;
   const playlists: Playlist[] = useMemo(
@@ -73,8 +76,10 @@ export function MusicPage({ locale }: MusicPageProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [customTrack, setCustomTrack] = useState<Favorite | null>(null);
   const [expandedPlaylistId, setExpandedPlaylistId] = useState<string | null>(null);
+  const [trackFilter, setTrackFilter] = useState("");
   const [isSpinning, setIsSpinning] = useState(true);
   const [showEmbed, setShowEmbed] = useState(false);
+  const tracklistRef = useRef<HTMLDivElement>(null);
 
   // Close Liquid Glass preview modal on Escape and prevent background scroll while open
   useEffect(() => {
@@ -102,11 +107,32 @@ export function MusicPage({ locale }: MusicPageProps) {
     [playlists, expandedPlaylistId],
   );
 
+  const expandedInitialTracks = expandedPlaylist?.youtubeId
+    ? initialPlaylistTracks?.[expandedPlaylist.youtubeId]
+    : undefined;
+
   const {
     tracks: livePlaylistTracks,
     loading: loadingPlaylistTracks,
     error: playlistError,
-  } = useYouTubePlaylist(expandedPlaylist?.youtubeId);
+    reload: reloadPlaylistTracks,
+  } = useYouTubePlaylist(expandedPlaylist?.youtubeId, expandedInitialTracks);
+
+  const filteredPlaylistTracks = useMemo(() => {
+    const q = trackFilter.trim().toLowerCase();
+    if (!q) return livePlaylistTracks;
+    return livePlaylistTracks.filter(
+      (tr) => tr.title.toLowerCase().includes(q) || tr.artist.toLowerCase().includes(q),
+    );
+  }, [livePlaylistTracks, trackFilter]);
+
+  useEffect(() => {
+    if (!expandedPlaylistId) return;
+    const raf = window.requestAnimationFrame(() => {
+      tracklistRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [expandedPlaylistId]);
 
   const selectTrack = (idx: number) => {
     const track = favorites[idx];
@@ -122,7 +148,7 @@ export function MusicPage({ locale }: MusicPageProps) {
     }
   };
 
-  const selectPlaylistTrack = (pl: Playlist, tr: YouTubeTrack) => {
+  const selectPlaylistTrack = (pl: Playlist, tr: YouTubeTrack, openPlayer = false) => {
     setCustomTrack({
       id: tr.id,
       title: tr.title,
@@ -132,16 +158,19 @@ export function MusicPage({ locale }: MusicPageProps) {
       youtubeId: tr.id,
     });
     setIsSpinning(true);
-    setShowEmbed(false);
+    setShowEmbed(openPlayer);
     trackPathVisit(`/music/track/${tr.id}`, {
       category: "music_track",
       title: `${tr.title} — ${tr.artist}`,
       forceIncrement: true,
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!openPlayer) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   const togglePlaylist = (pl: Playlist) => {
+    setTrackFilter("");
     setExpandedPlaylistId((prev) => {
       const next = prev === pl.id ? null : pl.id;
       if (next) {
@@ -408,6 +437,8 @@ export function MusicPage({ locale }: MusicPageProps) {
           {playlists.map((pl, idx) => {
             const discoveries = getPathVisitCount(`/music/playlist/${pl.id}`);
             const isExpanded = expandedPlaylistId === pl.id;
+            const resolvedTrackCount =
+              (pl.youtubeId ? initialPlaylistTracks?.[pl.youtubeId]?.length : 0) || pl.trackCount;
             return (
               <button
                 key={pl.id}
@@ -461,7 +492,9 @@ export function MusicPage({ locale }: MusicPageProps) {
                   </div>
                   <div className="mt-4 pt-3 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 tabular-nums">
                     <span>
-                      {pl.trackCount ? `${pl.trackCount} ${t(($) => $.music.tracksUnit)} · ` : ""}
+                      {resolvedTrackCount
+                        ? `${resolvedTrackCount} ${t(($) => $.music.tracksUnit)} · `
+                        : ""}
                       {formatVisitCount(discoveries, locale)}{" "}
                       {discoveries === 1
                         ? t(($) => $.analytics.discoverySingle)
@@ -484,11 +517,12 @@ export function MusicPage({ locale }: MusicPageProps) {
           })}
         </div>
 
-        {/* Expanded Playlist Tracklist Panel (Live YouTube API or Embedded Playlist Player) */}
+        {/* Expanded Playlist Tracklist Panel */}
         {expandedPlaylist && (
           <div
+            ref={tracklistRef}
             data-testid="expanded-playlist-tracks"
-            className="mt-6 rounded-2xl border border-stone-300/90 dark:border-stone-800 bg-[#FFFFFF] dark:bg-[#161618] shadow-sm overflow-hidden"
+            className="mt-6 scroll-mt-24 rounded-2xl border border-stone-300/90 dark:border-stone-800 bg-[#FFFFFF] dark:bg-[#161618] shadow-sm overflow-hidden"
           >
             <div className="flex flex-wrap items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-stone-200 dark:border-stone-800 bg-[#FAF8F4] dark:bg-[#1A1A1E]">
               <div className="flex items-center gap-3.5 min-w-0">
@@ -517,7 +551,30 @@ export function MusicPage({ locale }: MusicPageProps) {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
+                {livePlaylistTracks.length > 8 && (
+                  <div className="relative flex-1 sm:w-52">
+                    <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={trackFilter}
+                      onChange={(e) => setTrackFilter(e.target.value)}
+                      placeholder={t(($) => $.music.searchPlaceholder)}
+                      aria-label={t(($) => $.music.searchPlaceholder)}
+                      className="w-full h-9 pl-8 pr-7 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#121215] text-xs text-[#141414] dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:border-[#A30000] dark:focus:border-[#F87171]"
+                    />
+                    {trackFilter && (
+                      <button
+                        type="button"
+                        onClick={() => setTrackFilter("")}
+                        aria-label={t(($) => $.common.close)}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#141414] dark:hover:text-white cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                )}
                 <a
                   href={`https://music.youtube.com/playlist?list=${expandedPlaylist.youtubeId}`}
                   target="_blank"
@@ -525,7 +582,7 @@ export function MusicPage({ locale }: MusicPageProps) {
                   aria-label={t(($) => $.music.openPlaylist)}
                   title={t(($) => $.music.openPlaylist)}
                   data-testid="open-youtube-music-icon"
-                  className="w-9 h-9 rounded-lg border border-stone-300 dark:border-stone-700 hover:border-stone-500 inline-flex items-center justify-center transition-colors"
+                  className="w-9 h-9 rounded-lg border border-stone-300 dark:border-stone-700 hover:border-stone-500 inline-flex items-center justify-center transition-colors shrink-0"
                 >
                   <YouTubeMusicIcon className="w-5 h-5" />
                 </a>
@@ -534,7 +591,7 @@ export function MusicPage({ locale }: MusicPageProps) {
                   onClick={() => setExpandedPlaylistId(null)}
                   aria-label={t(($) => $.music.hideTracks)}
                   title={t(($) => $.music.hideTracks)}
-                  className="w-9 h-9 rounded-lg border border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white hover:border-stone-500 inline-flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-9 h-9 rounded-lg border border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white hover:border-stone-500 inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -547,76 +604,103 @@ export function MusicPage({ locale }: MusicPageProps) {
                 <span>{t(($) => $.common.loading)}</span>
               </div>
             ) : livePlaylistTracks.length > 0 ? (
-              <div className="p-4 sm:p-5 max-h-[540px] overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-2">
-                {livePlaylistTracks.map((tr, trIdx) => {
-                  const isCurrent = activeTrack.youtubeId === tr.id;
-                  return (
-                    <div
-                      key={tr.id}
-                      data-testid={`playlist-track-${tr.id}`}
-                      className={`group flex items-center gap-2 p-2 rounded-xl border transition-colors ${
-                        isCurrent
-                          ? "border-[#C60000]/50 bg-[#C60000]/6 dark:bg-[#C60000]/12"
-                          : "border-transparent hover:border-stone-200 dark:hover:border-stone-800 hover:bg-[#F7F5F0] dark:hover:bg-[#1E1E22]"
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => selectPlaylistTrack(expandedPlaylist, tr)}
-                        className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
+              filteredPlaylistTracks.length > 0 ? (
+                <div className="p-4 sm:p-5 max-h-[540px] overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-2">
+                  {filteredPlaylistTracks.map((tr, trIdx) => {
+                    const isCurrent = activeTrack.youtubeId === tr.id;
+                    return (
+                      <div
+                        key={tr.id}
+                        data-testid={`playlist-track-${tr.id}`}
+                        className={`group flex items-center gap-2 p-2 rounded-xl border transition-colors ${
+                          isCurrent
+                            ? "border-[#C60000]/50 bg-[#C60000]/6 dark:bg-[#C60000]/12"
+                            : "border-transparent hover:border-stone-200 dark:hover:border-stone-800 hover:bg-[#F7F5F0] dark:hover:bg-[#1E1E22]"
+                        }`}
                       >
-                        <span
-                          className={`w-7 text-right text-xs font-mono tabular-nums shrink-0 ${
-                            isCurrent
-                              ? "text-[#A30000] dark:text-[#F87171] font-semibold"
-                              : "text-stone-400 dark:text-stone-500"
-                          }`}
+                        <button
+                          type="button"
+                          onClick={() => selectPlaylistTrack(expandedPlaylist, tr, false)}
+                          className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
                         >
-                          {String(trIdx + 1).padStart(2, "0")}
-                        </span>
-                        <div className="w-10 h-10 rounded-md overflow-hidden border border-stone-200/80 dark:border-stone-700 bg-stone-900 shrink-0">
-                          <SmartImage
-                            src={tr.cover}
-                            alt={tr.title}
-                            fallbackTitle={tr.title}
-                            darkFallback
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p
-                            className={`text-sm font-medium leading-snug truncate ${
+                          <span
+                            className={`w-7 text-right text-xs font-mono tabular-nums shrink-0 ${
                               isCurrent
-                                ? "text-[#A30000] dark:text-[#F87171]"
-                                : "text-[#141414] dark:text-stone-100 group-hover:text-[#A30000] dark:group-hover:text-[#F87171]"
+                                ? "text-[#A30000] dark:text-[#F87171] font-semibold"
+                                : "text-stone-400 dark:text-stone-500"
                             }`}
                           >
-                            {tr.title}
-                          </p>
-                          <p className="text-xs text-stone-500 dark:text-stone-400 truncate mt-0.5">
-                            {tr.artist}
-                            {tr.duration ? ` · ${tr.duration}` : ""}
-                          </p>
-                        </div>
-                      </button>
+                            {String(trIdx + 1).padStart(2, "0")}
+                          </span>
+                          <div className="w-10 h-10 rounded-md overflow-hidden border border-stone-200/80 dark:border-stone-700 bg-stone-900 shrink-0">
+                            <SmartImage
+                              src={tr.cover}
+                              alt={tr.title}
+                              fallbackTitle={tr.title}
+                              darkFallback
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p
+                              className={`text-sm font-medium leading-snug truncate ${
+                                isCurrent
+                                  ? "text-[#A30000] dark:text-[#F87171]"
+                                  : "text-[#141414] dark:text-stone-100 group-hover:text-[#A30000] dark:group-hover:text-[#F87171]"
+                              }`}
+                            >
+                              {tr.title}
+                            </p>
+                            <p className="text-xs text-stone-500 dark:text-stone-400 truncate mt-0.5 tabular-nums">
+                              {tr.artist}
+                              {tr.duration ? ` · ${tr.duration}` : ""}
+                            </p>
+                          </div>
+                        </button>
 
-                      <a
-                        href={tr.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${tr.title} — YouTube Music`}
-                        title={tr.title}
-                        className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-stone-400 hover:text-[#A30000] dark:hover:text-[#F87171] hover:bg-stone-200/60 dark:hover:bg-stone-800 transition-colors shrink-0"
-                      >
-                        <ArrowUpRight className="w-4 h-4" />
-                      </a>
-                    </div>
-                  );
-                })}
-              </div>
+                        <button
+                          type="button"
+                          onClick={() => selectPlaylistTrack(expandedPlaylist, tr, true)}
+                          aria-label={`${t(($) => $.music.listenPreview)}: ${tr.title}`}
+                          title={t(($) => $.music.listenPreview)}
+                          data-testid={`playlist-track-play-${tr.id}`}
+                          className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-stone-500 dark:text-stone-400 hover:text-white hover:bg-[#C60000] transition-colors shrink-0 cursor-pointer"
+                        >
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                        </button>
+
+                        <a
+                          href={tr.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${tr.title} — YouTube Music`}
+                          title={tr.title}
+                          className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-stone-400 hover:text-[#A30000] dark:hover:text-[#F87171] hover:bg-stone-200/60 dark:hover:bg-stone-800 transition-colors shrink-0"
+                        >
+                          <ArrowUpRight className="w-4 h-4" />
+                        </a>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="p-8 text-center text-sm text-stone-500 dark:text-stone-400">
+                  {t(($) => $.music.noResults)}
+                </div>
+              )
             ) : (
-              <div className="p-5 sm:p-6">
-                {playlistError && <output className="sr-only">{playlistError.message}</output>}
+              <div className="p-5 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-stone-500 dark:text-stone-400">
+                  <span>{playlistError?.message || t(($) => $.music.openPlaylist)}</span>
+                  <button
+                    type="button"
+                    onClick={reloadPlaylistTracks}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 text-[#141414] dark:text-stone-200 hover:border-[#A30000] hover:text-[#A30000] dark:hover:text-[#F87171] transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>{locale === "pt" ? "Tentar novamente" : "Retry"}</span>
+                  </button>
+                </div>
                 <div className="aspect-[16/9] max-h-[380px] w-full rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-black">
                   <iframe
                     src={`https://www.youtube.com/embed/videoseries?list=${expandedPlaylist.youtubeId}`}

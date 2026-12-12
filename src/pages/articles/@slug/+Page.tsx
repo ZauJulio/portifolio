@@ -7,12 +7,12 @@ import { useData } from "vike-react/useData";
 
 import { RelatedContent } from "@/components/content/RelatedContent";
 import { ShareButton } from "@/components/content/ShareButton";
-import { SmartImage } from "@/components/design/SmartImage";
 import { AnimatedHeroFallback } from "@/components/ilustrations/AnimatedHeroFallback";
 import { mdxComponents } from "@/components/mdx/mdx-components";
+import { ZoomableImage } from "@/components/mdx/ZoomableImage";
+import { ArticleToc } from "@/components/navigation/ArticleToc";
 import { Link } from "@/components/navigation/Link";
 import { SeriesNav } from "@/components/navigation/SeriesNav";
-import { TutorialSidebar } from "@/components/navigation/TutorialSidebar";
 import { useHashScroll } from "@/hooks/use-hash-scroll";
 import { useReadingState } from "@/hooks/use-reading-state";
 import { useLocale } from "@/i18n";
@@ -76,8 +76,7 @@ export default function ArticlePage() {
 
   const Content = getArticleContent(article.slug, article.locale);
   const sections = article.sections ?? [];
-  const isTutorial = article.tags?.some((tag) => tag.toLowerCase() === "tutorial") ?? false;
-  const hasSidebar = isTutorial && sections.length > 0;
+  const hasSidebar = sections.length > 0;
   const primaryTag = article.tags?.[0];
 
   return (
@@ -150,17 +149,16 @@ export default function ArticlePage() {
           )}
         </header>
 
-        {/* Cover Photograph or Animated Editorial Fallback */}
+        {/* Cover Photograph (Zoomable) or Animated Editorial Fallback */}
         <div className="mt-8">
           {article.cover ? (
             <div className="aspect-[16/9] max-h-[440px] w-full rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-stone-900 shadow-xs">
-              <SmartImage
+              <ZoomableImage
                 src={article.cover}
                 alt={article.title}
-                fallbackTitle={article.title}
-                darkFallback
+                caption={article.title}
+                fill
                 loading="eager"
-                className="w-full h-full object-cover"
               />
             </div>
           ) : (
@@ -173,13 +171,13 @@ export default function ArticlePage() {
         </div>
       </div>
 
-      {/* Article Body + Optional Tutorial Tree Sidebar */}
+      {/* Article Body + Editorial Table of Contents */}
       <div
         className={`relative mx-auto mt-10 px-5 sm:px-8 ${
           hasSidebar ? "max-w-6xl lg:flex lg:items-start lg:gap-10" : "max-w-4xl"
         }`}
       >
-        {hasSidebar && <TutorialSidebar sections={sections} />}
+        {hasSidebar && <ArticleToc sections={sections} readProgress={readProgress} />}
 
         <div className="min-w-0 flex-1">
           <article

@@ -5,6 +5,7 @@ import { defaultMdxComponents } from "@indago/hyper-down";
 import { ImageCarousel } from "./ImageCarousel";
 import { ScaffoldBox } from "./ScaffoldBox";
 import { Update, UpdateLog } from "./UpdateLog";
+import { ZoomableImage } from "./ZoomableImage";
 import { ZoomableMermaid } from "./ZoomableMermaid";
 
 type CodeProps = ComponentPropsWithoutRef<"code"> & { children?: ReactNode };
@@ -191,14 +192,18 @@ export const mdxComponents = {
     );
   },
 
-  img: ({ className = "", alt = "", ...props }: ComponentPropsWithoutRef<"img">) => (
-    <img
-      {...props}
-      alt={alt}
-      loading="lazy"
-      className={`my-6 rounded-xl border border-stone-200 dark:border-stone-800 max-w-full h-auto mx-auto shadow-xs ${className}`}
-    />
-  ),
+  img: ({ className = "", alt = "", src = "", title }: ComponentPropsWithoutRef<"img">) => {
+    if (!src) return null;
+    return (
+      <ZoomableImage
+        src={src}
+        alt={alt}
+        caption={title || alt}
+        showCaption={Boolean(title || alt)}
+        imgClassName={className}
+      />
+    );
+  },
 
   ImageCarousel,
   ScaffoldBox,

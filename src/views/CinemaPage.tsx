@@ -3,19 +3,18 @@ import { useTranslation } from "react-i18next";
 
 import enMoviesJson from "@content/movies/en/movies.json";
 import ptBRMoviesJson from "@content/movies/pt-BR/movies.json";
-import { MdxRender, type ReviewMeta } from "@indago/hyper-down";
 import { ArrowUpRight, BookOpen, Play, Search, Star, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 import { SmartImage } from "@/components/design/SmartImage";
-import { mdxComponents } from "@/components/mdx/mdx-components";
+import { Link } from "@/components/navigation/Link";
 import type { Locale } from "@/i18n";
-import { getReviewContent } from "@/pages/reviews/data";
 import { formatPlatformLabel } from "@/utils/dateFormat";
 import { trackPathVisit } from "@/utils/editorialAnalytics";
 import { preloadImages } from "@/utils/imagePreloader";
 import { getThumbnailSrc } from "@/utils/thumbnailUrl";
 
+import type { ReviewMeta } from "@indago/hyper-down";
 import type { Movie } from "@indago/hyper-json";
 
 interface CinemaPageProps {
@@ -26,7 +25,6 @@ interface CinemaPageProps {
 
 export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageProps) {
   const { t } = useTranslation();
-  const canonical = locale === "pt" ? "pt-BR" : "en";
   const movies: Movie[] = useMemo(
     () => (locale === "pt" ? ptBRMoviesJson.items : enMoviesJson.items),
     [locale],
@@ -34,7 +32,6 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
   const [kindFilter, setKindFilter] = useState<"all" | Movie["kind"]>("all");
   const [query, setQuery] = useState("");
   const [featuredId, setFeaturedId] = useState<string>(initialMovieId || "interstellar");
-  const [reviewOpen, setReviewOpen] = useState(false);
 
   const featured: Movie = movies.find((m) => m.id === featuredId) || movies[0];
 
@@ -46,10 +43,17 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
     );
   }, [movies]);
 
-  const linkedReview = useMemo(
-    () => reviews.find((r) => r.type === "movie" && r.subjectId === featured.id),
-    [reviews, featured.id],
-  );
+  const reviewBySubjectId = useMemo(() => {
+    const map = new Map<string, ReviewMeta>();
+    for (const review of reviews) {
+      if (review.type === "movie" && review.subjectId) {
+        map.set(review.subjectId, review);
+      }
+    }
+    return map;
+  }, [reviews]);
+
+  const linkedReview = reviewBySubjectId.get(featured.id);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -193,20 +197,21 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
               )}
 
               {linkedReview && (
-                <button
-                  type="button"
+                <Link
+                  to={`/reviews/${linkedReview.slug}`}
+                  data-testid="cinema-review-link"
                   onClick={() => {
-                    setReviewOpen(true);
                     trackPathVisit(`/reviews/${linkedReview.slug}`, {
                       category: "review",
                       title: linkedReview.title,
                     });
                   }}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#C60000] hover:bg-[#A30000] text-white text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#C60000] hover:bg-[#A30000] text-white text-sm font-medium transition-colors whitespace-nowrap no-underline shadow-xs"
                 >
                   <BookOpen className="w-4 h-4" />
                   <span>{t(($) => $.movies.readReview)}</span>
-                </button>
+                  <ArrowUpRight className="w-3.5 h-3.5 opacity-85" />
+                </Link>
               )}
 
               {watchLinks.map((link) => (
@@ -367,11 +372,17 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
                           loading="eager"
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                         />
-                        <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/90 via-black/45 to-transparent">
-                          <p className="text-[11px] font-mono text-stone-200 tabular-nums">
+                        <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/90 via-black/45 to-transparent flex items-center justify-between gap-2">
+                          <p className="text-[11px] font-mono text-stone-200 tabular-nums truncate">
                             {item.year ? `${item.year} · ` : ""}
                             {item.rating ? `${item.rating.toFixed(1)} ★` : item.genre}
                           </p>
+                          {reviewBySubjectId.has(item.id) && (
+                            <BookOpen
+                              aria-label={t(($) => $.movies.readReview)}
+                              className="w-3.5 h-3.5 text-[#F87171] shrink-0"
+                            />
+                          )}
                         </div>
                       </div>
                       <h3
@@ -392,55 +403,6 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
           ))
         )}
       </div>
-
-      {/* Review Modal (e.g. Interestelar) */}
-      <AnimatePresence>
-        {reviewOpen && linkedReview && (
-          <motion.dialog
-            open
-            aria-modal="true"
-            aria-label={linkedReview.title}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 m-0 max-w-none max-h-none w-full h-full border-0 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 sm:p-8"
-            onClick={() => setReviewOpen(false)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.97 }}
-              className="max-w-2xl w-full max-h-[85vh] overflow-y-auto rounded-2xl bg-[#FFFFFF] dark:bg-[#161618] border border-stone-200 dark:border-stone-700 p-6 sm:p-10 shadow-2xl text-[#141414] dark:text-stone-200"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-start justify-between gap-4 pb-5 border-b border-stone-200 dark:border-stone-800">
-                <div>
-                  <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F]">
-                    {t(($) => $.movies.reviewHeader)}
-                  </p>
-                  <h2 className="mt-1 font-serif text-2xl sm:text-3xl font-medium text-[#141414] dark:text-white">
-                    {linkedReview.title}
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setReviewOpen(false)}
-                  aria-label={t(($) => $.movies.closeReview)}
-                  className="w-9 h-9 rounded-lg border border-stone-300 dark:border-stone-700 flex items-center justify-center text-stone-500 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white cursor-pointer shrink-0"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="mt-6 max-w-none">
-                <MdxRender
-                  content={getReviewContent(linkedReview.slug, canonical)}
-                  components={[mdxComponents]}
-                />
-              </div>
-            </motion.div>
-          </motion.dialog>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

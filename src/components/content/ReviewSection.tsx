@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next";
 
 import { MdxRender } from "@indago/hyper-down";
-import { MessageSquareIcon } from "lucide-react";
+import { ArrowUpRight, MessageSquareIcon } from "lucide-react";
 
 import { mdxComponents } from "@/components/mdx/mdx-components";
+import { Link } from "@/components/navigation/Link";
 import { useLocale } from "@/i18n";
 import { getReviewContent } from "@/pages/reviews/data";
 
@@ -20,20 +21,30 @@ export function ReviewSection({ review }: { review?: ReviewMeta }) {
 
   return (
     <div className="mt-10 pt-8 border-t border-stone-200 dark:border-stone-800">
-      <div className="flex items-center gap-2 mb-4 text-sm text-stone-500 dark:text-stone-400">
-        <MessageSquareIcon className="size-4 text-[#A30000] dark:text-[#F87171]" />
-        <span>{t(($) => $.reviews.kind[review.kind as NonNullable<typeof review.kind>])}</span>
-        {review.date && (
-          <span suppressHydrationWarning>
-            &bull;{" "}
-            {new Date(review.date).toLocaleDateString(displayLocale, {
-              timeZone: "UTC",
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            })}
-          </span>
-        )}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 text-sm text-stone-500 dark:text-stone-400">
+        <div className="flex items-center gap-2">
+          <MessageSquareIcon className="size-4 text-[#A30000] dark:text-[#F87171]" />
+          <span>{t(($) => $.reviews.kind[review.kind as NonNullable<typeof review.kind>])}</span>
+          {review.date && (
+            <span suppressHydrationWarning>
+              &bull;{" "}
+              {new Date(review.date).toLocaleDateString(displayLocale, {
+                timeZone: "UTC",
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              })}
+            </span>
+          )}
+        </div>
+
+        <Link
+          to={`/reviews/${review.slug}`}
+          className="inline-flex items-center gap-1 text-xs font-mono text-[#A30000] dark:text-[#F87171] hover:underline no-underline"
+        >
+          <span>{t(($) => $.movies.readReview)}</span>
+          <ArrowUpRight className="w-3.5 h-3.5" />
+        </Link>
       </div>
 
       <div className="prose dark:prose-invert max-w-none">

@@ -15,7 +15,7 @@ import type { Data } from "./+data";
 export default function PlaylistPage() {
   const { t } = useTranslation();
   const playlist = useData<Data>();
-  const { tracks, loading, error } = useYouTubePlaylist(playlist.youtubeId);
+  const { tracks, loading, error } = useYouTubePlaylist(playlist.youtubeId, playlist.initialTracks);
 
   const ytLink = playlist.youtubeId
     ? `https://music.youtube.com/playlist?list=${playlist.youtubeId}`

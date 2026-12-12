@@ -7,7 +7,7 @@ export type Data = Awaited<ReturnType<typeof data>>;
 export async function data({ canonical: locale }: PageContextServer) {
   const { results } = await reviewRepository.search({
     locale,
-    filters: { kind: "movie" },
+    filters: { type: "movie" },
     pagination: { page: 1, pageSize: 50 },
   });
   return { reviews: results };

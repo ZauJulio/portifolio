@@ -3,19 +3,19 @@ import { useTranslation } from "react-i18next";
 
 import enBooksJson from "@content/books/en/books.json";
 import ptBRBooksJson from "@content/books/pt-BR/books.json";
-import { MdxRender, type ReviewMeta } from "@indago/hyper-down";
-import { ArrowUpRight, BookOpen, Star, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, Star } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 import { Book3DExhibitionStage } from "@/components/3d/BookExhibitionStage";
 import { getBookLeatherStyle } from "@/components/3d/BookExhibitionStage/leather";
 import { DEFAULT_STUDIO_LIGHT } from "@/components/3d/BookExhibitionStage/materials";
 import { BookShelfDisplay } from "@/components/design/BookShelfDisplay";
-import { mdxComponents } from "@/components/mdx/mdx-components";
+import { Link } from "@/components/navigation/Link";
 import type { Locale } from "@/i18n";
-import { getReviewContent } from "@/pages/reviews/data";
 import { formatPlatformLabel } from "@/utils/dateFormat";
+import { trackPathVisit } from "@/utils/editorialAnalytics";
 
+import type { ReviewMeta } from "@indago/hyper-down";
 import type { Book } from "@indago/hyper-json";
 
 interface BooksPageProps {
@@ -26,14 +26,12 @@ interface BooksPageProps {
 
 export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProps) {
   const { t } = useTranslation();
-  const canonical = locale === "pt" ? "pt-BR" : "en";
   const books: Book[] = useMemo(
     () => (locale === "pt" ? ptBRBooksJson.items : enBooksJson.items),
     [locale],
   );
   const [statusFilter, setStatusFilter] = useState<"all" | "finished" | "want-to-read">("all");
   const [selectedId, setSelectedId] = useState<string>(initialBookId || "1984");
-  const [reviewOpen, setReviewOpen] = useState(false);
 
   const filteredBooks = useMemo(() => {
     if (statusFilter === "all") return books;
@@ -209,14 +207,21 @@ export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProp
             <div className="mt-8 pt-6 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-3">
                 {linkedReview && (
-                  <button
-                    type="button"
-                    onClick={() => setReviewOpen(true)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#141414] dark:bg-[#C60000] text-white text-xs font-medium hover:bg-[#A30000] transition-colors cursor-pointer"
+                  <Link
+                    to={`/reviews/${linkedReview.slug}`}
+                    data-testid="book-review-link"
+                    onClick={() => {
+                      trackPathVisit(`/reviews/${linkedReview.slug}`, {
+                        category: "review",
+                        title: linkedReview.title,
+                      });
+                    }}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#C60000] hover:bg-[#A30000] text-white text-xs font-medium transition-colors no-underline shadow-xs"
                   >
                     <BookOpen className="w-4 h-4" />
                     <span>{t(($) => $.books.readReview)}</span>
-                  </button>
+                    <ArrowUpRight className="w-3.5 h-3.5 opacity-85" />
+                  </Link>
                 )}
 
                 {selectedBook.links?.map((link) => (
@@ -255,55 +260,6 @@ export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProp
           studioLight={DEFAULT_STUDIO_LIGHT}
         />
       </section>
-
-      {/* Full Book Review Modal */}
-      <AnimatePresence>
-        {reviewOpen && linkedReview && (
-          <motion.dialog
-            open
-            aria-modal="true"
-            aria-label={linkedReview.title}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 m-0 max-w-none max-h-none w-full h-full border-0 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 sm:p-8"
-            onClick={() => setReviewOpen(false)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.97 }}
-              className="max-w-2xl w-full max-h-[85vh] overflow-y-auto rounded-2xl bg-[#F9F8F6] dark:bg-[#161618] border border-stone-300 dark:border-stone-800 p-6 sm:p-10 shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-start justify-between gap-4 pb-5 border-b border-stone-200 dark:border-stone-800">
-                <div>
-                  <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F]">
-                    {t(($) => $.books.reviewHeader)}
-                  </p>
-                  <h2 className="mt-1 font-serif text-2xl sm:text-3xl font-medium text-[#141414] dark:text-white">
-                    {linkedReview.title}
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setReviewOpen(false)}
-                  aria-label={t(($) => $.books.closeReview)}
-                  className="w-9 h-9 rounded-lg border border-stone-300 dark:border-stone-700 flex items-center justify-center text-stone-600 dark:text-stone-300 hover:text-[#141414] dark:hover:text-white cursor-pointer shrink-0"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="mt-6 prose dark:prose-invert max-w-none">
-                <MdxRender
-                  content={getReviewContent(linkedReview.slug, canonical)}
-                  components={[mdxComponents]}
-                />
-              </div>
-            </motion.div>
-          </motion.dialog>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

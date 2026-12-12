@@ -1,9 +1,29 @@
-import { Children, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Children, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
-/* eslint-disable jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-to-interactive-role, react/no-array-index-key */
-import { ChevronLeftIcon, ChevronRightIcon, XIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+
+import { ImageLightbox, type LightboxImageItem } from "./ZoomableImage";
+
+function extractImagesFromChildren(children: ReactNode): LightboxImageItem[] {
+  const result: LightboxImageItem[] = [];
+  const counts = new Map<string, number>();
+  for (const child of Children.toArray(children)) {
+    if (child && typeof child === "object" && "props" in child) {
+      const props = child.props as Record<string, unknown>;
+      const src = typeof props.src === "string" ? props.src : undefined;
+      const alt = typeof props.alt === "string" ? props.alt : undefined;
+      if (src) {
+        const seen = counts.get(src) ?? 0;
+        counts.set(src, seen + 1);
+        result.push({ id: seen === 0 ? src : `${src}#${seen}`, src, alt });
+      }
+    }
+  }
+  return result;
+}
 
 export function ImageCarousel({
   children,
@@ -12,25 +32,12 @@ export function ImageCarousel({
   children: ReactNode;
   className?: string;
 }) {
+  const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const items = useMemo(() => Children.toArray(children), [children]);
-  const count = items.length;
+  const images = useMemo(() => extractImagesFromChildren(children), [children]);
+  const count = images.length;
   const [active, setActive] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const [scale, setScale] = useState(1);
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-  const isDraggingRef = useRef(false);
-  const lastPointerRef = useRef({ x: 0, y: 0 });
-  const didMoveRef = useRef(false);
-
-  const srcs = items.map((child) => {
-    if (child && typeof child === "object" && "props" in child) {
-      return (child.props as Record<string, unknown>).src as string | undefined;
-    }
-
-    return undefined;
-  });
 
   const scrollTo = (index: number) => {
     const el = scrollRef.current;
@@ -59,70 +66,38 @@ export function ImageCarousel({
     return () => observer.disconnect();
   }, [count]);
 
-  const resetZoom = () => {
-    setScale(1);
-    setOffset({ x: 0, y: 0 });
-  };
-
-  const goLightbox = useCallback(
-    (delta: number) => {
-      setLightboxIndex((prev) => {
-        if (prev === null) return null;
-        return (((prev + delta) % count) + count) % count;
-      });
-
-      resetZoom();
-    },
-    [count],
-  );
-
-  useEffect(() => {
-    if (lightboxIndex === null) return undefined;
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setLightboxIndex(null);
-      if (event.key === "ArrowLeft") goLightbox(-1);
-      if (event.key === "ArrowRight") goLightbox(1);
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [lightboxIndex, count, goLightbox]);
-
-  const handleSlideClick = (index: number) => {
-    setLightboxIndex(index);
-    resetZoom();
-  };
-
-  const lightboxSrc = lightboxIndex !== null ? srcs[lightboxIndex] : null;
+  if (count === 0) return null;
 
   return (
     <>
-      <div className={cn("relative mx-auto max-w-3xl select-none", className)}>
+      <div className={cn("relative my-7 mx-auto max-w-3xl select-none", className)}>
         <div
           ref={scrollRef}
-          className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
-          {items.map((child, i) => (
-            <div
-              key={i}
+          {images.map((item, i) => (
+            <button
+              key={item.id ?? item.src}
+              type="button"
               data-idx={i}
-              role="button"
-              tabIndex={0}
-              onClick={() => handleSlideClick(i)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") handleSlideClick(i);
-              }}
-              className="flex w-full shrink-0 snap-center items-center justify-center cursor-zoom-in"
+              data-testid="zoomable-image-trigger"
+              onClick={() => setLightboxIndex(i)}
+              aria-label={`${t(($) => $.photography.zoomIn)}: ${item.alt || `${i + 1} / ${count}`}`}
+              className="group relative flex w-full shrink-0 snap-center items-center justify-center cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C60000]"
             >
-              {child}
-            </div>
+              <img
+                src={item.src}
+                alt={item.alt ?? ""}
+                loading="lazy"
+                className="w-full h-auto max-h-[540px] object-contain"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 bottom-3 w-8 h-8 rounded-lg bg-black/65 text-white/90 border border-white/15 backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 shadow-md"
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+              </span>
+            </button>
           ))}
         </div>
 
@@ -130,31 +105,33 @@ export function ImageCarousel({
           <>
             <button
               type="button"
-              aria-label="Previous"
+              aria-label={t(($) => $.photography.prevPhoto)}
               onClick={() => scrollTo(active - 1)}
-              className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/40 p-2 text-white backdrop-blur-sm transition hover:bg-black/60"
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl bg-black/55 hover:bg-black/80 text-white border border-white/15 backdrop-blur-md inline-flex items-center justify-center transition-colors cursor-pointer"
             >
-              <ChevronLeftIcon className="size-5" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               type="button"
-              aria-label="Next"
+              aria-label={t(($) => $.photography.nextPhoto)}
               onClick={() => scrollTo(active + 1)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/40 p-2 text-white backdrop-blur-sm transition hover:bg-black/60"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl bg-black/55 hover:bg-black/80 text-white border border-white/15 backdrop-blur-md inline-flex items-center justify-center transition-colors cursor-pointer"
             >
-              <ChevronRightIcon className="size-5" />
+              <ChevronRight className="w-4 h-4" />
             </button>
 
-            <div className="mt-3 flex justify-center gap-2">
-              {Array.from({ length: count }, (_, i) => (
+            <div className="mt-3 flex items-center justify-center gap-2">
+              {images.map((item, i) => (
                 <button
-                  key={i}
+                  key={`${item.id ?? item.src}-dot`}
                   type="button"
-                  aria-label={`Go to slide ${i + 1}`}
+                  aria-label={`${i + 1} / ${count}`}
                   onClick={() => scrollTo(i)}
                   className={cn(
-                    "h-2 rounded-full transition-all",
-                    i === active ? "w-6 bg-current opacity-80" : "w-2 bg-current opacity-30",
+                    "h-1.5 rounded-full transition-all cursor-pointer",
+                    i === active
+                      ? "w-6 bg-[#C60000] dark:bg-[#F87171]"
+                      : "w-1.5 bg-stone-400/50 dark:bg-stone-600 hover:bg-stone-500",
                   )}
                 />
               ))}
@@ -163,165 +140,13 @@ export function ImageCarousel({
         )}
       </div>
 
-      {lightboxSrc && lightboxIndex !== null && (
-        <div
-          role="button"
-          tabIndex={0}
-          aria-label="Close lightbox"
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") setLightboxIndex(null);
-          }}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-6 cursor-default"
-          onClick={() => setLightboxIndex(null)}
-        >
-          {/* Lightbox arrows — only for multi-image carousels */}
-          {count > 1 && (
-            <>
-              <button
-                type="button"
-                aria-label="Previous image"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  goLightbox(-1);
-                }}
-                className="absolute left-4 top-1/2 -translate-y-1/2 z-[60] rounded-full bg-black/50 p-2.5 text-white backdrop-blur-sm transition hover:bg-black/70"
-              >
-                <ChevronLeftIcon className="size-6" />
-              </button>
-              <button
-                type="button"
-                aria-label="Next image"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  goLightbox(1);
-                }}
-                className="absolute right-4 top-1/2 -translate-y-1/2 z-[60] rounded-full bg-black/50 p-2.5 text-white backdrop-blur-sm transition hover:bg-black/70"
-              >
-                <ChevronRightIcon className="size-6" />
-              </button>
-            </>
-          )}
-
-          <div
-            role="presentation"
-            className="relative max-w-[90vw] max-h-[85vh]"
-            onClick={(event) => event.stopPropagation()}
-            onKeyDown={(event) => event.stopPropagation()}
-          >
-            <div className="absolute -top-12 right-0 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setScale((s) => (s > 1 ? 1 : 2));
-                  setOffset({ x: 0, y: 0 });
-                }}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-gray-700 bg-black/70 px-3 py-1 text-xs text-gray-200 hover:text-white"
-              >
-                {scale > 1 ? <ZoomOutIcon className="size-4" /> : <ZoomInIcon className="size-4" />}
-                {scale > 1 ? "Zoom out" : "Zoom in"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setLightboxIndex(null)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-gray-700 bg-black/70 px-3 py-1 text-xs text-gray-200 hover:text-white"
-                aria-label="Close image"
-              >
-                <XIcon className="size-4" />
-                Close
-              </button>
-            </div>
-
-            <div
-              className="max-w-[90vw] max-h-[85vh] overflow-hidden"
-              onWheel={(event) => {
-                event.preventDefault();
-                const delta = event.deltaY * -0.001;
-                setScale((s) => {
-                  const next = Math.min(4, Math.max(1, s + delta));
-                  if (next === 1) setOffset({ x: 0, y: 0 });
-                  return next;
-                });
-              }}
-              onPointerDown={(event) => {
-                if (scale <= 1) return;
-                isDraggingRef.current = true;
-                setIsDragging(true);
-                didMoveRef.current = false;
-                lastPointerRef.current = { x: event.clientX, y: event.clientY };
-              }}
-              onPointerMove={(event) => {
-                if (!isDraggingRef.current || scale <= 1) return;
-                const dx = event.clientX - lastPointerRef.current.x;
-                const dy = event.clientY - lastPointerRef.current.y;
-                lastPointerRef.current = { x: event.clientX, y: event.clientY };
-                if (Math.abs(dx) > 2 || Math.abs(dy) > 2) didMoveRef.current = true;
-                setOffset((o) => ({ x: o.x + dx, y: o.y + dy }));
-              }}
-              onPointerUp={() => {
-                isDraggingRef.current = false;
-                setIsDragging(false);
-              }}
-              onPointerLeave={() => {
-                isDraggingRef.current = false;
-                setIsDragging(false);
-              }}
-            >
-              <img
-                role="button"
-                tabIndex={0}
-                src={lightboxSrc}
-                alt=""
-                aria-label="Toggle zoom"
-                className={`max-w-[90vw] max-h-[85vh] object-contain transition-transform duration-200 ${
-                  scale > 1 ? (isDragging ? "cursor-grabbing" : "cursor-grab") : "cursor-zoom-in"
-                }`}
-                style={{
-                  transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,
-                  userSelect: "none",
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    if (didMoveRef.current) return;
-                    setScale((s) => (s > 1 ? 1 : 2));
-                    setOffset({ x: 0, y: 0 });
-                  }
-                }}
-                onClick={() => {
-                  if (didMoveRef.current) return;
-                  setScale((s) => (s > 1 ? 1 : 2));
-                  setOffset({ x: 0, y: 0 });
-                }}
-                onPointerDown={(event) => {
-                  if (scale <= 1) return;
-                  event.currentTarget.setPointerCapture(event.pointerId);
-                }}
-                onDragStart={(event) => event.preventDefault()}
-              />
-            </div>
-
-            {/* Lightbox page indicators */}
-            {count > 1 && (
-              <div className="flex justify-center gap-2 mt-4">
-                {Array.from({ length: count }, (_, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    aria-label={`Go to image ${i + 1}`}
-                    onClick={() => {
-                      setLightboxIndex(i);
-                      resetZoom();
-                    }}
-                    className={cn(
-                      "h-2 rounded-full transition-all",
-                      i === lightboxIndex ? "w-6 bg-white/80" : "w-2 bg-white/30",
-                    )}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+      {lightboxIndex !== null && (
+        <ImageLightbox
+          images={images}
+          activeIndex={lightboxIndex}
+          onChangeIndex={setLightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+        />
       )}
     </>
   );
