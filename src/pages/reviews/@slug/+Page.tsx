@@ -42,7 +42,7 @@ export default function ReviewPage() {
   const Content = getReviewContent(review.slug, review.locale);
 
   return (
-    <div className="min-h-screen bg-black text-white font-sans">
+    <div className="min-h-screen bg-[#F9F8F6] dark:bg-[#0D0D0E] text-[#141414] dark:text-stone-100 font-sans transition-colors">
       <PageHeader backToUrl={`${import.meta.env.BASE_URL}reviews`} />
 
       <div className="max-w-4xl mx-auto px-6">
@@ -58,7 +58,7 @@ export default function ReviewPage() {
       {review.cover ? (
         <CoverImage src={review.cover} alt={review.title} />
       ) : (
-        <div className="w-full max-h-100 overflow-hidden rounded-xl bg-black/40">
+        <div className="w-full max-h-100 overflow-hidden rounded-xl bg-stone-900/40">
           <img
             src={`${import.meta.env.BASE_URL}covers/article-fallback.svg`}
             alt=""
@@ -69,16 +69,20 @@ export default function ReviewPage() {
       )}
 
       <div className="py-4">
-        <article className="bg-[#101010]/35 border border-[#101010] rounded-2xl max-w-4xl mx-auto px-6 py-12">
+        <article className="bg-white dark:bg-[#131315] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-4xl mx-auto px-6 sm:px-10 py-12">
           <div className="mb-8">
             <div className="flex items-start justify-between gap-4">
-              <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">{review.title}</h1>
+              <h1 className="font-serif text-3xl md:text-4xl font-medium text-[#141414] dark:text-white mb-4">
+                {review.title}
+              </h1>
               <ShareButton title={`Zau Julio | ${review.title}`} description={review.description} />
             </div>
 
-            <p className="text-lg text-gray-400 leading-relaxed mb-6">{review.description}</p>
+            <p className="text-lg text-stone-600 dark:text-stone-400 leading-relaxed mb-6">
+              {review.description}
+            </p>
 
-            <div className="flex flex-wrap items-center gap-6 text-sm text-gray-500 pb-6 border-b border-gray-800">
+            <div className="flex flex-wrap items-center gap-6 text-sm text-stone-500 dark:text-stone-400 pb-6 border-b border-stone-200 dark:border-stone-800">
               {review.date && (
                 <span className="inline-flex items-center gap-1.5" suppressHydrationWarning>
                   <CalendarIcon className="size-4" />
@@ -101,13 +105,13 @@ export default function ReviewPage() {
 
           {review.subject && <SubjectCard subject={review.subject} />}
 
-          <div className="prose prose-invert prose-ul:list-disc prose-ol:list-decimal prose-li:marker:text-brand-400 max-w-none">
+          <div className="prose dark:prose-invert prose-ul:list-disc prose-ol:list-decimal prose-li:marker:text-[#C60000] max-w-none">
             <MdxRender
               content={Content}
               components={[mdxComponents]}
               fallback={<ContentSkeleton />}
               empty={
-                <div className="text-gray-400">
+                <div className="text-stone-400">
                   {t(($) => $.reviews.contentNotFound) || "Content not available"}
                 </div>
               }

@@ -62,7 +62,7 @@ export default function ArticlePage() {
   const isTutorial = Boolean(article.tags?.includes("tutorial") && article.sections?.length);
 
   return (
-    <div className="min-h-screen bg-black text-white font-sans">
+    <div className="min-h-screen bg-[#F9F8F6] dark:bg-[#0D0D0E] text-[#141414] dark:text-stone-100 font-sans transition-colors">
       {/* Header — the article search lives in the top bar (all articles). */}
       <PageHeader
         backToUrl={`${import.meta.env.BASE_URL}articles`}
@@ -84,7 +84,7 @@ export default function ArticlePage() {
       {article.cover ? (
         <CoverImage src={article.cover} alt={article.title} />
       ) : (
-        <div className="w-full max-h-100 overflow-hidden rounded-xl bg-black/40">
+        <div className="w-full max-h-100 overflow-hidden rounded-xl bg-stone-900/40">
           <img
             src={`${import.meta.env.BASE_URL}covers/article-fallback.svg`}
             alt=""
@@ -111,24 +111,28 @@ export default function ArticlePage() {
           {/* Article Content */}
           <article
             ref={articleRef}
-            className={`bg-[#101010]/35 border border-[#101010] rounded-2xl ${isTutorial ? "py-12 px-6" : "max-w-4xl mx-auto px-6 py-12"} [&_:where(h1,h2,h3,h4,h5,h6)]:scroll-mt-24`}
+            className={`bg-white dark:bg-[#131315] border border-stone-200 dark:border-stone-800/80 rounded-2xl ${isTutorial ? "py-12 px-6" : "max-w-4xl mx-auto px-6 sm:px-10 py-12"} [&_:where(h1,h2,h3,h4,h5,h6)]:scroll-mt-24 shadow-xs`}
           >
             {/* Meta Header */}
             <div className="mb-8">
               <div className="flex items-start justify-between gap-4">
-                <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">{article.title}</h1>
+                <h1 className="font-serif text-3xl md:text-4xl font-medium tracking-tight text-[#141414] dark:text-stone-100 mb-4">
+                  {article.title}
+                </h1>
                 <ShareButton
                   title={`Zau Julio | ${article.title}`}
                   description={article.description}
                 />
               </div>
 
-              <p className="text-lg text-gray-400 leading-relaxed mb-6">{article.description}</p>
+              <p className="text-lg text-stone-600 dark:text-stone-400 leading-relaxed mb-6">
+                {article.description}
+              </p>
 
-              <div className="flex flex-wrap items-center gap-6 text-sm text-gray-500 pb-6 border-b border-gray-800">
+              <div className="flex flex-wrap items-center gap-6 text-sm text-stone-500 dark:text-stone-400 pb-6 border-b border-stone-200 dark:border-stone-800">
                 {article.author && (
-                  <span className="text-gray-400">
-                    by <strong className="text-white">{article.author}</strong>
+                  <span>
+                    by <strong className="text-[#141414] dark:text-white">{article.author}</strong>
                   </span>
                 )}
                 {article.date && (
@@ -151,7 +155,7 @@ export default function ArticlePage() {
                     href={article.canonical}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-brand-300 hover:text-brand-500 transition-colors no-underline"
+                    className="inline-flex items-center gap-1.5 text-[#A30000] dark:text-[#E04F4F] hover:underline transition-colors no-underline"
                   >
                     <ExternalLinkIcon className="size-4" />
                     {t(($) => $.articles.originallyPublished)}
@@ -166,13 +170,13 @@ export default function ArticlePage() {
                 href={article.repo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 mb-8 px-4 py-3 rounded-xl border border-brand-500/20 bg-brand-500/5 hover:bg-brand-500/10 transition-colors no-underline group"
+                className="flex items-center gap-3 mb-8 px-4 py-3 rounded-xl border border-[#C60000]/25 bg-[#C60000]/5 hover:bg-[#C60000]/10 transition-colors no-underline group"
               >
-                <GitBranchIcon className="size-5 text-brand-400 shrink-0" />
-                <span className="flex-1 text-sm text-gray-300">
+                <GitBranchIcon className="size-5 text-[#A30000] dark:text-[#E04F4F] shrink-0" />
+                <span className="flex-1 text-sm text-stone-700 dark:text-stone-300">
                   {t(($) => $.articles.viewSourceCode)}
                 </span>
-                <span className="text-xs font-medium text-brand-400 group-hover:text-brand-300 transition-colors flex items-center gap-1">
+                <span className="text-xs font-medium text-[#A30000] dark:text-[#E04F4F] transition-colors flex items-center gap-1">
                   {t(($) => $.articles.viewRepo)}
                   <ExternalLinkIcon className="size-3.5" />
                 </span>
@@ -180,13 +184,13 @@ export default function ArticlePage() {
             )}
 
             {/* MDX Body */}
-            <div className="prose prose-invert prose-ul:list-disc prose-ol:list-decimal prose-li:marker:text-brand-400 max-w-none">
+            <div className="prose dark:prose-invert prose-ul:list-disc prose-ol:list-decimal prose-li:marker:text-[#C60000] max-w-none">
               <MdxRender
                 content={Content}
                 components={[mdxComponents]}
                 fallback={<ContentSkeleton />}
                 empty={
-                  <div className="text-gray-400">
+                  <div className="text-stone-400">
                     {t(($) => $.articles.contentNotFound) || "Content not available"}
                   </div>
                 }

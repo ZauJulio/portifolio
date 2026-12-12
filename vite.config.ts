@@ -30,6 +30,12 @@ export default defineConfig(({ mode }) => ({
   base: "/",
   // App code in src/, static files in public/, JSON/MDX content in ./content.
   publicDir: "public",
+  server: {
+    host: "0.0.0.0",
+    port: 3000,
+    allowedHosts: true,
+    hmr: process.env.DISABLE_HMR !== "true",
+  },
   resolve: {
     alias: {
       "@": r("./src"),
@@ -116,21 +122,13 @@ export default defineConfig(({ mode }) => ({
     },
   },
   optimizeDeps: {
+    holdUntilCrawlEnd: false,
     exclude: ["pino-pretty", "pino-abstract-transport", "sonic-boom", "split2"],
-    // Force pre-bundling for runtime-loaded Mermaid modules. React entry points
-    // + the client-facing `@indago/hyper-down` browser components are force-
-    // included so they are pre-bundled against the SAME shared React copy.
-    //
-    // Previously `@indago/hyper-down` sat in `exclude` (to keep its SSR-only
-    // virtual-module transforms out of the optimizer): excluded deps are served
-    // as raw source, so its bare `import "react"` / `"react/jsx-runtime"` was
-    // NOT rewritten to the optimized `deps/react.js` the app code uses — two
-    // React instances on the client → intermittent "more than one copy of
-    // React" / null-dispatcher hook crash on client-side nav to any page that
-    // renders a lib component (MdxRender), gone on F5. Including it collapses
-    // both onto one React. SSR bundling is governed separately by `ssr.*`.
+    // React entry points + the client-facing `@indago/hyper-down` browser
+    // components are force-included so they are pre-bundled against the SAME
+    // shared React copy. Mermaid is loaded lazily on diagram pages only so it
+    // does not stall cold dev server startup.
     include: [
-      "mermaid",
       "react",
       "react-dom",
       "react-dom/client",
