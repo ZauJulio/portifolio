@@ -92,29 +92,57 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
   };
 
   return (
-    <div className="bg-[#0B0B0D] text-stone-100 min-h-screen pb-20">
+    <div className="bg-[#F6F4EF] dark:bg-[#0B0B0D] text-[#141414] dark:text-stone-100 min-h-screen pb-20 transition-colors duration-200">
       {/* Cinematic Streaming Hero Spotlight */}
       <section
         data-testid="streaming-hero-spotlight"
-        className="relative overflow-hidden border-b border-stone-800/80"
+        className="relative overflow-hidden border-b border-stone-200 dark:border-stone-800/80"
       >
-        {/* Blurred Atmospheric Backdrop */}
-        <div className="absolute inset-0">
+        {/* Mobile Top-Half Cover Backdrop with Smooth Vertical Fade Into Background */}
+        <div
+          data-testid="cinema-mobile-backdrop"
+          className="lg:hidden absolute inset-x-0 top-0 h-[360px] sm:h-[400px] pointer-events-none select-none overflow-hidden"
+        >
           <SmartImage
             src={getThumbnailSrc(featured.cover)}
             alt=""
             darkFallback
+            liquidGlass={false}
             loading="eager"
-            className="w-full h-full object-cover opacity-30 scale-105 blur-md"
+            className="w-full h-full object-cover object-top"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0B0B0D] via-[#0B0B0D]/85 to-[#0B0B0D]/40" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-transparent to-[#0B0B0D]/40" />
+          {/* Smooth dissolve from upper half down into the page canvas */}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-[#F6F4EF]/70 via-52% to-[#F6F4EF] dark:from-black/15 dark:via-[#0B0B0D]/72 dark:via-52% dark:to-[#0B0B0D]" />
+          <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#F6F4EF] via-[#F6F4EF]/95 to-transparent dark:from-[#0B0B0D] dark:via-[#0B0B0D]/95 dark:to-transparent" />
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-5 sm:px-8 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        {/* Desktop Atmospheric Blurred Backdrop */}
+        <div className="hidden lg:block absolute inset-0 pointer-events-none select-none">
+          <SmartImage
+            src={getThumbnailSrc(featured.cover)}
+            alt=""
+            darkFallback
+            liquidGlass={false}
+            loading="eager"
+            className="w-full h-full object-cover opacity-20 dark:opacity-30 scale-105 blur-md"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#F6F4EF] via-[#F6F4EF]/88 to-[#F6F4EF]/48 dark:from-[#0B0B0D] dark:via-[#0B0B0D]/85 dark:to-[#0B0B0D]/40" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#F6F4EF] via-transparent to-[#F6F4EF]/40 dark:from-[#0B0B0D] dark:via-transparent dark:to-[#0B0B0D]/40" />
+        </div>
+
+        {/* Generous mobile pt-64/sm:pt-72 gives the top cover room to breathe before the metadata & title */}
+        <div
+          data-testid="cinema-hero-content"
+          className="relative max-w-7xl mx-auto px-5 sm:px-8 pt-64 pb-10 sm:pt-72 sm:pb-14 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center"
+        >
           <div className="lg:col-span-8">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-stone-300 mb-3">
-              <span className="text-[#E04F4F] font-semibold">{kindLabel(featured.kind)}</span>
+            <div
+              data-testid="cinema-hero-meta"
+              className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs font-mono text-stone-700 dark:text-stone-300 mb-4"
+            >
+              <span className="text-[#A30000] dark:text-[#E04F4F] font-semibold">
+                {kindLabel(featured.kind)}
+              </span>
               {featured.year && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -126,7 +154,7 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
               {featured.rating && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1 text-white font-semibold tabular-nums">
+                  <span className="inline-flex items-center gap-1 text-[#141414] dark:text-white font-semibold tabular-nums">
                     <Star className="w-3.5 h-3.5 fill-[#C60000] text-[#C60000]" />
                     {featured.rating.toFixed(1)} / 5.0
                   </span>
@@ -135,16 +163,18 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
               {featured.status === "watching" && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="text-stone-200">{t(($) => $.movies.watchingNow)}</span>
+                  <span className="text-[#141414] dark:text-stone-200 font-medium">
+                    {t(($) => $.movies.watchingNow)}
+                  </span>
                 </>
               )}
             </div>
 
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] font-medium tracking-tight text-white leading-[1.08]">
+            <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] font-medium tracking-tight text-[#141414] dark:text-white leading-[1.08]">
               {featured.title}
             </h1>
 
-            <p className="mt-5 text-base sm:text-lg leading-relaxed text-stone-300 max-w-2xl">
+            <p className="mt-5 text-base sm:text-lg leading-relaxed text-stone-700 dark:text-stone-300 max-w-2xl">
               {featured.description}
             </p>
 
@@ -155,7 +185,7 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
                   href={trailerLink.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#FFFFFF] text-[#141414] hover:bg-stone-200 text-sm font-semibold transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#141414] dark:bg-[#FFFFFF] text-white dark:text-[#141414] hover:bg-[#A30000] dark:hover:bg-stone-200 text-sm font-semibold transition-colors whitespace-nowrap shadow-xs"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   <span>{t(($) => $.movies.watchTrailer)}</span>
@@ -185,7 +215,7 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-3 rounded-lg border border-stone-700 bg-white/5 hover:border-stone-400 text-xs font-medium text-stone-200 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-4 py-3 rounded-lg border border-stone-300 dark:border-stone-700 bg-white/80 dark:bg-white/5 hover:border-[#141414] dark:hover:border-stone-400 text-xs font-medium text-[#141414] dark:text-stone-200 transition-colors whitespace-nowrap"
                 >
                   <span>{formatPlatformLabel(link.platform, locale)}</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -194,7 +224,7 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
             </div>
           </div>
 
-          {/* Right Poster Key Art */}
+          {/* Right Poster Key Art (Desktop) */}
           <div className="hidden lg:flex lg:col-span-4 justify-end">
             <AnimatePresence mode="wait">
               <motion.div
@@ -203,7 +233,7 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ duration: 0.22 }}
-                className="w-60 aspect-[2/3] rounded-xl overflow-hidden border border-white/15 shadow-2xl bg-stone-900"
+                className="w-60 aspect-[2/3] rounded-xl overflow-hidden border border-stone-300/80 dark:border-white/15 shadow-2xl bg-stone-900"
               >
                 <SmartImage
                   src={getThumbnailSrc(featured.cover)}
@@ -220,8 +250,8 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
 
       {/* Catalog Filter & Search Strip */}
       <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-800/80">
-          <div className="flex items-center gap-1.5 p-1 bg-stone-900 border border-stone-800 rounded-xl w-fit">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200 dark:border-stone-800/80">
+          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#EAE6DE] dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl w-fit">
             {(
               [
                 { id: "all", label: `${t(($) => $.movies.filterAll)} (${movies.length})` },
@@ -236,8 +266,8 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
                 onClick={() => setKindFilter(tab.id)}
                 className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                   kindFilter === tab.id
-                    ? "bg-white text-[#141414]"
-                    : "text-stone-400 hover:text-white"
+                    ? "bg-[#FFFFFF] dark:bg-white text-[#141414] shadow-xs"
+                    : "text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white"
                 }`}
               >
                 {tab.label}
@@ -256,14 +286,14 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t(($) => $.movies.searchPlaceholder)}
-              className="w-full pl-10 pr-8 py-2 text-sm bg-stone-900 border border-stone-800 rounded-lg text-stone-100 placeholder:text-stone-500 focus:outline-none focus:border-stone-500"
+              className="w-full pl-10 pr-8 py-2 text-sm bg-[#FFFFFF] dark:bg-stone-900 border border-stone-300 dark:border-stone-800 rounded-lg text-[#141414] dark:text-stone-100 placeholder:text-stone-500 focus:outline-none focus:border-[#141414] dark:focus:border-stone-500"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label={t(($) => $.movies.clearSearch)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-white cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -275,15 +305,17 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
       {/* Curated Streaming Rows */}
       <div className="max-w-7xl mx-auto px-5 sm:px-8 mt-8 space-y-12">
         {rails.length === 0 ? (
-          <div className="py-16 text-center border border-stone-800 rounded-2xl bg-stone-900/40">
-            <p className="font-serif text-xl text-stone-200">{t(($) => $.movies.empty)}</p>
+          <div className="py-16 text-center border border-stone-200 dark:border-stone-800 rounded-2xl bg-white/70 dark:bg-stone-900/40">
+            <p className="font-serif text-xl text-[#141414] dark:text-stone-200">
+              {t(($) => $.movies.empty)}
+            </p>
             <button
               type="button"
               onClick={() => {
                 setKindFilter("all");
                 setQuery("");
               }}
-              className="mt-4 px-4 py-2 text-xs font-medium bg-white text-[#141414] rounded-lg cursor-pointer"
+              className="mt-4 px-4 py-2 text-xs font-medium bg-[#141414] dark:bg-white text-white dark:text-[#141414] rounded-lg cursor-pointer"
             >
               {t(($) => $.movies.showAll)}
             </button>
@@ -292,7 +324,9 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
           rails.map((rail) => (
             <section key={rail.kind}>
               <div className="flex items-baseline justify-between mb-4">
-                <h2 className="font-serif text-2xl font-medium text-white">{rail.title}</h2>
+                <h2 className="font-serif text-2xl font-medium text-[#141414] dark:text-white">
+                  {rail.title}
+                </h2>
                 <span className="text-xs font-mono text-stone-500 tabular-nums">
                   {rail.items.length}{" "}
                   {rail.items.length === 1
@@ -310,6 +344,7 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
                     <button
                       key={item.id}
                       type="button"
+                      data-testid={`cinema-card-${item.id}`}
                       onClick={() => {
                         setFeaturedId(item.id);
                         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -318,10 +353,10 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
                       className="group text-left flex flex-col cursor-pointer"
                     >
                       <div
-                        className={`relative aspect-[2/3] rounded-xl overflow-hidden bg-stone-900 border transition-all duration-200 ${
+                        className={`relative aspect-[2/3] rounded-xl overflow-hidden bg-stone-900 border transition-all duration-200 shadow-xs ${
                           selected
                             ? "border-[#C60000] ring-2 ring-[#C60000]/50 scale-[1.01]"
-                            : "border-stone-800 group-hover:border-stone-500 group-hover:-translate-y-1"
+                            : "border-stone-200 dark:border-stone-800 group-hover:border-stone-400 dark:group-hover:border-stone-500 group-hover:-translate-y-1"
                         }`}
                       >
                         <SmartImage
@@ -333,7 +368,7 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                         />
                         <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/90 via-black/45 to-transparent">
-                          <p className="text-[11px] font-mono text-stone-300 tabular-nums">
+                          <p className="text-[11px] font-mono text-stone-200 tabular-nums">
                             {item.year ? `${item.year} · ` : ""}
                             {item.rating ? `${item.rating.toFixed(1)} ★` : item.genre}
                           </p>
@@ -341,7 +376,9 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
                       </div>
                       <h3
                         className={`mt-2.5 text-sm font-medium leading-snug line-clamp-1 transition-colors ${
-                          selected ? "text-white" : "text-stone-300 group-hover:text-white"
+                          selected
+                            ? "text-[#A30000] dark:text-white"
+                            : "text-[#141414] dark:text-stone-300 group-hover:text-[#A30000] dark:group-hover:text-white"
                         }`}
                       >
                         {item.title}
@@ -366,22 +403,22 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 m-0 max-w-none max-h-none w-full h-full border-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 sm:p-8"
+            className="fixed inset-0 z-50 m-0 max-w-none max-h-none w-full h-full border-0 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 sm:p-8"
             onClick={() => setReviewOpen(false)}
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.97 }}
-              className="max-w-2xl w-full max-h-[85vh] overflow-y-auto rounded-2xl bg-[#161618] border border-stone-700 p-6 sm:p-10 shadow-2xl text-stone-200"
+              className="max-w-2xl w-full max-h-[85vh] overflow-y-auto rounded-2xl bg-[#FFFFFF] dark:bg-[#161618] border border-stone-200 dark:border-stone-700 p-6 sm:p-10 shadow-2xl text-[#141414] dark:text-stone-200"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-start justify-between gap-4 pb-5 border-b border-stone-800">
+              <div className="flex items-start justify-between gap-4 pb-5 border-b border-stone-200 dark:border-stone-800">
                 <div>
-                  <p className="text-xs font-mono text-[#E04F4F]">
+                  <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F]">
                     {t(($) => $.movies.reviewHeader)}
                   </p>
-                  <h2 className="mt-1 font-serif text-2xl sm:text-3xl font-medium text-white">
+                  <h2 className="mt-1 font-serif text-2xl sm:text-3xl font-medium text-[#141414] dark:text-white">
                     {linkedReview.title}
                   </h2>
                 </div>
@@ -389,12 +426,12 @@ export function CinemaPage({ locale, reviews = [], initialMovieId }: CinemaPageP
                   type="button"
                   onClick={() => setReviewOpen(false)}
                   aria-label={t(($) => $.movies.closeReview)}
-                  className="w-9 h-9 rounded-lg border border-stone-700 flex items-center justify-center text-stone-400 hover:text-white cursor-pointer shrink-0"
+                  className="w-9 h-9 rounded-lg border border-stone-300 dark:border-stone-700 flex items-center justify-center text-stone-500 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="mt-6 prose prose-invert max-w-none">
+              <div className="mt-6 max-w-none">
                 <MdxRender
                   content={getReviewContent(linkedReview.slug, canonical)}
                   components={[mdxComponents]}

@@ -38,7 +38,9 @@ export default function HeadDefault() {
     <>
       <meta name="author" content="Zau Julio" />
       <meta name="robots" content={isNoIndex ? "noindex, follow" : "index, follow"} />
-      <meta name="theme-color" content="#000000" />
+      <meta name="darkreader-lock" />
+      <meta name="color-scheme" content="light dark" />
+      <meta name="theme-color" content="#0D0D0F" />
       <meta property="og:type" content="website" />
       <meta property="og:url" content={canonical} />
       <meta property="og:description" content={SITE_DESCRIPTION} />
@@ -58,7 +60,7 @@ export default function HeadDefault() {
       <script
         // biome-ignore lint: theme initialization before paint
         dangerouslySetInnerHTML={{
-          __html: `(function(){try{var t=localStorage.getItem('zau-theme');if(t!=='light'){document.documentElement.classList.add('dark');}}catch(e){document.documentElement.classList.add('dark');}})();`,
+          __html: `(function(){try{var t=localStorage.getItem('zau-theme');var isDark=t!=='light';document.documentElement.classList.toggle('dark',isDark);document.documentElement.style.colorScheme=isDark?'dark':'light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',isDark?'#0D0D0F':'#F6F4EF');}catch(e){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}})();`,
         }}
       />
 

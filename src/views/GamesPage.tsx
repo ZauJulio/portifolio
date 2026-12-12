@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import enGamesJson from "@content/games/en/games.json";
 import ptBRGamesJson from "@content/games/pt-BR/games.json";
 import { MdxRender, type ReviewMeta } from "@indago/hyper-down";
-import { ArrowUpRight, BookOpen, Play, Square, Star, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, LayoutGrid, Play, Square, Star, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 import { SmartImage } from "@/components/design/SmartImage";
@@ -27,34 +27,48 @@ interface GamesPageProps {
 interface PlatformBrandConfig {
   id: PlatformBrandId;
   name: string;
+  shortName: string;
   filterPlatform: "PS2" | "Xbox" | "PC" | "all";
-  activeLogoClass: string;
+  activeIconClass: string;
+  activePillClass: string;
 }
 
 const PLATFORM_BRANDS: PlatformBrandConfig[] = [
   {
     id: "sony",
-    name: "Sony",
+    name: "PlayStation",
+    shortName: "PlayStation",
     filterPlatform: "PS2",
-    activeLogoClass: "text-sky-400",
+    activeIconClass: "text-blue-600 dark:text-sky-400",
+    activePillClass:
+      "bg-white dark:bg-[#1E2028] text-[#141414] dark:text-white border-blue-500/45 shadow-sm",
   },
   {
     id: "xbox",
     name: "Xbox",
+    shortName: "Xbox",
     filterPlatform: "Xbox",
-    activeLogoClass: "text-emerald-400",
+    activeIconClass: "text-emerald-600 dark:text-emerald-400",
+    activePillClass:
+      "bg-white dark:bg-[#1A2420] text-[#141414] dark:text-white border-emerald-500/45 shadow-sm",
   },
   {
     id: "nintendo",
     name: "Nintendo",
+    shortName: "Nintendo",
     filterPlatform: "all",
-    activeLogoClass: "text-[#FF4552]",
+    activeIconClass: "text-[#C60000] dark:text-[#FF4552]",
+    activePillClass:
+      "bg-white dark:bg-[#261A1C] text-[#141414] dark:text-white border-[#C60000]/45 shadow-sm",
   },
   {
     id: "pc",
     name: "PC",
+    shortName: "PC",
     filterPlatform: "PC",
-    activeLogoClass: "text-amber-300",
+    activeIconClass: "text-amber-600 dark:text-amber-300",
+    activePillClass:
+      "bg-white dark:bg-[#242018] text-[#141414] dark:text-white border-amber-500/45 shadow-sm",
   },
 ];
 
@@ -126,83 +140,92 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
   };
 
   return (
-    <div className="bg-[#101011] text-stone-100 min-h-screen pb-20">
-      {/* Game Room Header + Compact Platform Segmented Switch */}
-      <section className="border-b border-stone-800/90 bg-[#141416]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-9 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+    <div className="bg-[#F6F4EF] dark:bg-[#101011] text-[#141414] dark:text-stone-100 min-h-screen pb-20 transition-colors duration-200">
+      {/* Game Room Header + Responsive Platform Switcher */}
+      <section className="border-b border-stone-200/90 dark:border-stone-800/90 bg-[#FFFFFF] dark:bg-[#141416]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-8 sm:py-9 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
-            <p className="text-xs font-mono text-[#E04F4F] mb-2">{t(($) => $.games.kicker)}</p>
-            <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-white">
+            <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F] mb-2">
+              {t(($) => $.games.kicker)}
+            </p>
+            <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-[#141414] dark:text-white">
               {t(($) => $.games.title)}
             </h1>
           </div>
 
-          {/* Simple Segmented Platform Switch (All + Console Brand Logos) */}
+          {/* Ground-Up Responsive Platform Switcher (2-row tactile grid on mobile, sleek segmented rail on desktop) */}
           <fieldset
             aria-label={t(($) => $.games.filterAria)}
             data-testid="platform-logos-panel"
             data-full-room={isFullRoom ? "true" : "false"}
-            className="m-0 inline-flex flex-wrap items-center gap-1 p-1.5 rounded-xl bg-[#0C0C0F] border border-stone-800 w-fit"
+            className="m-0 w-full lg:w-auto p-1.5 rounded-2xl bg-[#EFECE5] dark:bg-[#0B0B0D] border border-stone-200/90 dark:border-stone-800"
           >
-            <button
-              type="button"
-              data-testid="platform-full-room"
-              aria-pressed={isFullRoom}
-              onClick={() => setActiveSelection("all")}
-              className={`h-9 px-3.5 rounded-lg text-xs font-mono font-medium tracking-wide transition-colors cursor-pointer ${
-                isFullRoom
-                  ? "bg-[#C60000] text-white shadow-[0_4px_14px_rgba(198,0,0,0.28)]"
-                  : "text-stone-400 hover:text-white hover:bg-stone-800/70"
-              }`}
-            >
-              {t(($) => $.common.all)}
-            </button>
+            <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5">
+              <button
+                type="button"
+                data-testid="platform-full-room"
+                aria-pressed={isFullRoom}
+                onClick={() => setActiveSelection("all")}
+                className={`col-span-2 sm:col-span-1 min-h-[44px] sm:min-h-[40px] px-4 rounded-xl inline-flex items-center justify-center gap-2 text-xs font-medium tracking-wide border transition-all cursor-pointer ${
+                  isFullRoom
+                    ? "bg-[#C60000] border-[#C60000] text-white shadow-[0_6px_18px_-4px_rgba(198,0,0,0.45)]"
+                    : "bg-transparent border-transparent text-stone-600 dark:text-stone-400 hover:bg-white/70 dark:hover:bg-stone-800/70 hover:text-[#141414] dark:hover:text-white"
+                }`}
+              >
+                <LayoutGrid className="w-4 h-4 shrink-0" />
+                <span>{t(($) => $.common.all)}</span>
+              </button>
 
-            <span aria-hidden="true" className="w-px h-5 bg-stone-800 mx-0.5" />
+              <span
+                aria-hidden="true"
+                className="hidden sm:block w-px h-5 bg-stone-300 dark:bg-stone-800 mx-0.5 shrink-0"
+              />
 
-            {PLATFORM_BRANDS.map((brand) => {
-              const isSelected = activeSelection === brand.id;
-              return (
-                <button
-                  key={brand.id}
-                  type="button"
-                  data-testid={`platform-logo-${brand.id}`}
-                  data-colored={isFullRoom || isSelected ? "true" : "false"}
-                  aria-pressed={isSelected}
-                  aria-label={brand.name}
-                  title={brand.name}
-                  onClick={() => activateBrand(brand)}
-                  className={`h-9 px-3 rounded-lg inline-flex items-center justify-center transition-colors cursor-pointer ${
-                    isSelected
-                      ? "bg-[#1C1C22] ring-1 ring-stone-600/80 shadow-xs"
-                      : "hover:bg-stone-800/60"
-                  }`}
-                >
-                  <PlatformBrandLogo
-                    brand={brand.id}
-                    className={`h-4 w-auto max-w-[4.5rem] transition-colors ${
-                      isSelected ? brand.activeLogoClass : "text-stone-400 hover:text-stone-200"
+              {PLATFORM_BRANDS.map((brand) => {
+                const isSelected = activeSelection === brand.id;
+                return (
+                  <button
+                    key={brand.id}
+                    type="button"
+                    data-testid={`platform-logo-${brand.id}`}
+                    data-colored={isFullRoom || isSelected ? "true" : "false"}
+                    aria-pressed={isSelected}
+                    aria-label={brand.name}
+                    title={brand.name}
+                    onClick={() => activateBrand(brand)}
+                    className={`min-h-[44px] sm:min-h-[40px] px-3.5 rounded-xl inline-flex items-center justify-center gap-2 text-xs font-medium border transition-all cursor-pointer ${
+                      isSelected
+                        ? brand.activePillClass
+                        : "bg-transparent border-transparent text-stone-600 dark:text-stone-400 hover:bg-white/70 dark:hover:bg-stone-800/70 hover:text-[#141414] dark:hover:text-stone-100"
                     }`}
-                  />
-                </button>
-              );
-            })}
+                  >
+                    <PlatformBrandLogo
+                      brand={brand.id}
+                      className={`w-[18px] h-[18px] shrink-0 transition-colors ${
+                        isSelected ? brand.activeIconClass : "text-stone-500 dark:text-stone-400"
+                      }`}
+                    />
+                    <span className="truncate">{brand.shortName}</span>
+                  </button>
+                );
+              })}
+            </div>
           </fieldset>
         </div>
       </section>
 
       {/* Main Console Bench: Studio CRT Monitor (8 cols) + YouTube Trailer Mini-Player (4 cols) */}
-      <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-10">
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-8 sm:pt-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
           {/* Left: Expanded Focused Game Display (8 columns) */}
           <div
             data-testid="game-room-monitor"
-            className="lg:col-span-8 rounded-2xl bg-[#19191B] border border-stone-800 p-6 sm:p-8 lg:p-9 flex flex-col justify-between"
+            className="lg:col-span-8 rounded-2xl bg-[#FFFFFF] dark:bg-[#19191B] border border-stone-200 dark:border-stone-800 p-6 sm:p-8 lg:p-9 flex flex-col justify-between shadow-xs dark:shadow-none"
           >
             <div className="grid grid-cols-1 md:grid-cols-12 gap-7 items-center">
               {/* Larger PVM Bezel Frame */}
               <div className="md:col-span-5">
-                <div className="rounded-xl bg-[#0B0B0C] p-3.5 border-2 border-stone-700/80 shadow-2xl">
+                <div className="rounded-xl bg-[#18181B] dark:bg-[#0B0B0C] p-3.5 border-2 border-stone-300 dark:border-stone-700/80 shadow-xl">
                   <div className="aspect-[3/4] rounded-md overflow-hidden relative bg-black">
                     <AnimatePresence mode="wait">
                       <motion.div
@@ -232,9 +255,9 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                       }}
                     />
                   </div>
-                  <div className="mt-2.5 flex items-center justify-between text-[10px] font-mono text-stone-400 px-1">
+                  <div className="mt-2.5 flex items-center justify-between text-[10px] font-mono text-stone-300 dark:text-stone-400 px-1">
                     <span>CH-01 · {selectedGame.platform.toUpperCase()}</span>
-                    <span className="text-[#E04F4F]">RGB IN</span>
+                    <span className="text-[#F87171]">RGB IN</span>
                   </div>
                 </div>
               </div>
@@ -242,8 +265,10 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
               {/* Expanded Game Metadata & Verdict */}
               <div className="md:col-span-7 flex flex-col justify-between h-full py-1">
                 <div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-stone-400">
-                    <span className="text-[#E04F4F] font-medium">{selectedGame.platform}</span>
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-stone-500 dark:text-stone-400">
+                    <span className="text-[#A30000] dark:text-[#E04F4F] font-semibold">
+                      {selectedGame.platform}
+                    </span>
                     <span aria-hidden="true">·</span>
                     <span>{selectedGame.genre}</span>
                     <span aria-hidden="true">·</span>
@@ -251,7 +276,7 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                     {selectedGame.rating && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="inline-flex items-center gap-1 text-white tabular-nums">
+                        <span className="inline-flex items-center gap-1 text-[#141414] dark:text-white font-semibold tabular-nums">
                           <Star className="w-3.5 h-3.5 fill-[#C60000] text-[#C60000]" />
                           {selectedGame.rating.toFixed(1)}
                         </span>
@@ -259,16 +284,16 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                     )}
                   </div>
 
-                  <h2 className="mt-3.5 font-serif text-3xl sm:text-4xl lg:text-[2.65rem] font-medium text-white leading-[1.08]">
+                  <h2 className="mt-3.5 font-serif text-3xl sm:text-4xl lg:text-[2.65rem] font-medium text-[#141414] dark:text-white leading-[1.08]">
                     {selectedGame.title}
                   </h2>
 
-                  <p className="mt-4 text-sm sm:text-base lg:text-[17px] leading-relaxed text-stone-300">
+                  <p className="mt-4 text-sm sm:text-base lg:text-[17px] leading-relaxed text-stone-600 dark:text-stone-300">
                     {selectedGame.description}
                   </p>
                 </div>
 
-                <div className="mt-8 pt-5 border-t border-stone-800 flex flex-wrap items-center gap-2.5">
+                <div className="mt-8 pt-5 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center gap-2.5">
                   {linkedReview && (
                     <button
                       type="button"
@@ -286,7 +311,7 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg border border-stone-700 text-xs font-medium text-stone-300 hover:border-stone-400 hover:text-white transition-colors"
+                      className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg border border-stone-300 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-300 hover:border-[#141414] dark:hover:border-stone-400 hover:text-[#141414] dark:hover:text-white transition-colors"
                     >
                       <span>{link.label || formatPlatformLabel(link.platform, locale)}</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
@@ -300,15 +325,15 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
           {/* Right: YouTube Trailer Mini-Player Card (4 columns) */}
           <div
             data-testid="game-trailer-player"
-            className="lg:col-span-4 rounded-2xl bg-[#141417] border border-stone-800 p-5 flex flex-col justify-between shadow-xl"
+            className="lg:col-span-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#141417] border border-stone-200 dark:border-stone-800 p-5 flex flex-col justify-between shadow-xs dark:shadow-xl"
           >
             <div>
-              <div className="flex items-start justify-between gap-2 pb-3.5 border-b border-stone-800">
+              <div className="flex items-start justify-between gap-2 pb-3.5 border-b border-stone-200 dark:border-stone-800">
                 <div className="min-w-0">
-                  <p className="text-xs font-mono text-[#E04F4F]">
+                  <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F]">
                     {locale === "pt" ? "TRAILER NO YOUTUBE" : "YOUTUBE TRAILER"}
                   </p>
-                  <p className="text-sm font-medium text-white mt-0.5 truncate">
+                  <p className="text-sm font-medium text-[#141414] dark:text-white mt-0.5 truncate">
                     {selectedGame.title}
                   </p>
                 </div>
@@ -318,7 +343,7 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${selectedGame.title} — YouTube`}
-                    className="w-8 h-8 rounded-lg border border-stone-700/80 text-stone-300 hover:text-white hover:border-stone-500 inline-flex items-center justify-center shrink-0 transition-colors"
+                    className="w-8 h-8 rounded-lg border border-stone-300 dark:border-stone-700/80 text-stone-600 dark:text-stone-300 hover:text-[#141414] dark:hover:text-white hover:border-[#141414] dark:hover:border-stone-500 inline-flex items-center justify-center shrink-0 transition-colors"
                   >
                     <ArrowUpRight className="w-4 h-4" />
                   </a>
@@ -326,7 +351,7 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
               </div>
 
               {/* 16:9 Mini-Player Viewport */}
-              <div className="mt-4 aspect-video w-full rounded-xl overflow-hidden border border-stone-800 bg-black relative shadow-inner">
+              <div className="mt-4 aspect-video w-full rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-black relative shadow-inner">
                 {trailerVideoId ? (
                   isTrailerPlaying ? (
                     <iframe
@@ -364,13 +389,13 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                           <Play className="w-5 h-5 fill-current ml-0.5" />
                         </span>
                       </div>
-                      <span className="absolute bottom-2.5 left-3 right-3 text-[11px] font-mono text-stone-200 truncate">
+                      <span className="absolute bottom-2.5 left-3 right-3 text-[11px] font-mono text-stone-100 truncate">
                         {locale === "pt" ? "Clique para assistir aqui" : "Click to play inline"}
                       </span>
                     </button>
                   )
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-xs font-mono text-stone-500 p-4 text-center">
+                  <div className="w-full h-full flex items-center justify-center text-xs font-mono text-stone-400 p-4 text-center">
                     {locale === "pt" ? "Trailer indisponível" : "Trailer unavailable"}
                   </div>
                 )}
@@ -378,24 +403,24 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
             </div>
 
             {/* Compact Transport Footer */}
-            <div className="mt-4 pt-3.5 border-t border-stone-800 flex items-center justify-between gap-3">
-              <span className="text-[11px] font-mono text-stone-400 truncate">
+            <div className="mt-4 pt-3.5 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3">
+              <span className="text-[11px] font-mono text-stone-500 dark:text-stone-400 truncate">
                 {selectedGame.platform} · {selectedGame.genre}
               </span>
               {trailerVideoId && (
                 <button
                   type="button"
                   onClick={() => setPlayingTrailerId(isTrailerPlaying ? null : selectedGame.id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-700 hover:border-stone-500 text-xs font-medium text-stone-200 hover:text-white transition-colors cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 hover:border-[#141414] dark:hover:border-stone-500 text-xs font-medium text-[#141414] dark:text-stone-200 hover:text-[#A30000] dark:hover:text-white transition-colors cursor-pointer shrink-0"
                 >
                   {isTrailerPlaying ? (
                     <>
-                      <Square className="w-3 h-3 fill-current text-[#E04F4F]" />
+                      <Square className="w-3 h-3 fill-current text-[#C60000] dark:text-[#E04F4F]" />
                       <span>{locale === "pt" ? "Parar" : "Stop"}</span>
                     </>
                   ) : (
                     <>
-                      <Play className="w-3 h-3 fill-current text-[#E04F4F]" />
+                      <Play className="w-3 h-3 fill-current text-[#C60000] dark:text-[#E04F4F]" />
                       <span>{locale === "pt" ? "Assistir" : "Play"}</span>
                     </>
                   )}
@@ -409,10 +434,12 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
       {/* Shelf 1: Optical Disc Archive */}
       {opticalDiscs.length > 0 && (
         <section className="max-w-7xl mx-auto px-5 sm:px-8 mt-14">
-          <div className="flex items-end justify-between pb-4 border-b border-stone-800">
+          <div className="flex items-end justify-between pb-4 border-b border-stone-200 dark:border-stone-800">
             <div>
-              <p className="text-xs font-mono text-[#E04F4F]">{t(($) => $.games.shelf1Kicker)}</p>
-              <h2 className="font-serif text-2xl sm:text-3xl font-medium text-white mt-1">
+              <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F]">
+                {t(($) => $.games.shelf1Kicker)}
+              </p>
+              <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#141414] dark:text-white mt-1">
                 {t(($) => $.games.shelf1Title)}
               </h2>
             </div>
@@ -426,7 +453,7 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
             </span>
           </div>
 
-          <div className="mt-6 p-6 rounded-2xl bg-[#161618] border-b-4 border-stone-700">
+          <div className="mt-6 p-5 sm:p-6 rounded-2xl bg-[#FFFFFF] dark:bg-[#161618] border border-stone-200 dark:border-stone-800 border-b-4 border-b-stone-300 dark:border-b-stone-700 shadow-xs dark:shadow-none">
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-5">
               {opticalDiscs.map((game) => {
                 const active = game.id === selectedGame.id;
@@ -443,13 +470,15 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                     }`}
                   >
                     <div
-                      className={`rounded-md overflow-hidden border bg-[#0E0E10] shadow-lg ${
-                        active ? "border-[#C60000] ring-2 ring-[#C60000]/40" : "border-stone-700"
+                      className={`rounded-md overflow-hidden border bg-stone-900 shadow-md ${
+                        active
+                          ? "border-[#C60000] ring-2 ring-[#C60000]/40"
+                          : "border-stone-300 dark:border-stone-700"
                       }`}
                     >
                       <div
                         className={`px-2 py-1 text-[9px] font-mono tracking-wider flex items-center justify-between ${
-                          isPs2 ? "bg-[#1D283A] text-stone-200" : "bg-[#1D3224] text-emerald-100"
+                          isPs2 ? "bg-[#1D283A] text-stone-100" : "bg-[#1D3224] text-emerald-100"
                         }`}
                       >
                         <span>{game.platform}</span>
@@ -467,7 +496,9 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                     </div>
                     <p
                       className={`mt-2.5 text-xs font-medium leading-snug line-clamp-2 ${
-                        active ? "text-white" : "text-stone-300"
+                        active
+                          ? "text-[#A30000] dark:text-white"
+                          : "text-[#141414] dark:text-stone-300"
                       }`}
                     >
                       {game.title}
@@ -486,10 +517,12 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
       {/* Shelf 2: Cartridges & Tapes (PC / Indie Classics) */}
       {cartridges.length > 0 && (
         <section className="max-w-7xl mx-auto px-5 sm:px-8 mt-12">
-          <div className="flex items-end justify-between pb-4 border-b border-stone-800">
+          <div className="flex items-end justify-between pb-4 border-b border-stone-200 dark:border-stone-800">
             <div>
-              <p className="text-xs font-mono text-[#E04F4F]">{t(($) => $.games.shelf2Kicker)}</p>
-              <h2 className="font-serif text-2xl sm:text-3xl font-medium text-white mt-1">
+              <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F]">
+                {t(($) => $.games.shelf2Kicker)}
+              </p>
+              <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#141414] dark:text-white mt-1">
                 {t(($) => $.games.shelf2Title)}
               </h2>
             </div>
@@ -509,25 +542,25 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                   onClick={() => selectGame(game.id)}
                   aria-label={game.title}
                   aria-pressed={active}
-                  className={`group text-left rounded-t-2xl rounded-b-md bg-[#232327] border p-4 transition-all cursor-pointer ${
+                  className={`group text-left rounded-t-2xl rounded-b-md bg-[#FFFFFF] dark:bg-[#232327] border p-4 transition-all cursor-pointer shadow-xs dark:shadow-none ${
                     active
                       ? "border-[#C60000] ring-2 ring-[#C60000]/30 -translate-y-1"
-                      : "border-stone-700 hover:border-stone-500"
+                      : "border-stone-200 dark:border-stone-700 hover:border-stone-400 dark:hover:border-stone-500"
                   }`}
                 >
                   <div className="flex items-center justify-between mb-3 px-1">
                     <div className="flex gap-1" aria-hidden="true">
-                      <span className="w-6 h-1 rounded-full bg-stone-600" />
-                      <span className="w-6 h-1 rounded-full bg-stone-600" />
-                      <span className="w-6 h-1 rounded-full bg-stone-600" />
+                      <span className="w-6 h-1 rounded-full bg-stone-300 dark:bg-stone-600" />
+                      <span className="w-6 h-1 rounded-full bg-stone-300 dark:bg-stone-600" />
+                      <span className="w-6 h-1 rounded-full bg-stone-300 dark:bg-stone-600" />
                     </div>
-                    <span className="text-[10px] font-mono text-stone-400">
+                    <span className="text-[10px] font-mono text-stone-500 dark:text-stone-400">
                       CART · {game.platform}
                     </span>
                   </div>
 
-                  <div className="rounded-lg overflow-hidden border border-stone-800 bg-[#121214] grid grid-cols-12 items-center">
-                    <div className="col-span-4 aspect-square bg-black">
+                  <div className="rounded-lg overflow-hidden border border-stone-200 dark:border-stone-800 bg-[#FAF8F4] dark:bg-[#121214] grid grid-cols-12 items-center">
+                    <div className="col-span-4 aspect-square bg-stone-900">
                       <SmartImage
                         src={getThumbnailSrc(game.cover)}
                         alt={game.title}
@@ -537,11 +570,15 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                       />
                     </div>
                     <div className="col-span-8 p-3.5">
-                      <p className="text-[10px] font-mono text-[#E04F4F]">{game.genre}</p>
-                      <h3 className="font-serif text-base font-medium text-white line-clamp-1 mt-0.5">
+                      <p className="text-[10px] font-mono text-[#A30000] dark:text-[#E04F4F]">
+                        {game.genre}
+                      </p>
+                      <h3 className="font-serif text-base font-medium text-[#141414] dark:text-white line-clamp-1 mt-0.5">
                         {game.title}
                       </h3>
-                      <p className="text-xs text-stone-400 line-clamp-2 mt-1">{game.description}</p>
+                      <p className="text-xs text-stone-600 dark:text-stone-400 line-clamp-2 mt-1">
+                        {game.description}
+                      </p>
                     </div>
                   </div>
                 </button>
@@ -561,22 +598,22 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 m-0 max-w-none max-h-none w-full h-full border-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 sm:p-8"
+            className="fixed inset-0 z-50 m-0 max-w-none max-h-none w-full h-full border-0 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 sm:p-8"
             onClick={() => setReviewOpen(false)}
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.97 }}
-              className="max-w-2xl w-full max-h-[85vh] overflow-y-auto rounded-2xl bg-[#18181A] border border-stone-700 p-6 sm:p-10 shadow-2xl text-stone-200"
+              className="max-w-2xl w-full max-h-[85vh] overflow-y-auto rounded-2xl bg-[#FFFFFF] dark:bg-[#18181A] border border-stone-200 dark:border-stone-700 p-6 sm:p-10 shadow-2xl text-[#141414] dark:text-stone-200"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-start justify-between gap-4 pb-5 border-b border-stone-800">
+              <div className="flex items-start justify-between gap-4 pb-5 border-b border-stone-200 dark:border-stone-800">
                 <div>
-                  <p className="text-xs font-mono text-[#E04F4F]">
+                  <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F]">
                     {t(($) => $.games.reviewHeader)}
                   </p>
-                  <h2 className="mt-1 font-serif text-2xl sm:text-3xl font-medium text-white">
+                  <h2 className="mt-1 font-serif text-2xl sm:text-3xl font-medium text-[#141414] dark:text-white">
                     {linkedReview.title}
                   </h2>
                 </div>
@@ -584,12 +621,12 @@ export function GamesPage({ locale, reviews = [], initialGameId }: GamesPageProp
                   type="button"
                   onClick={() => setReviewOpen(false)}
                   aria-label={t(($) => $.games.closeReview)}
-                  className="w-9 h-9 rounded-lg border border-stone-700 flex items-center justify-center text-stone-400 hover:text-white cursor-pointer shrink-0"
+                  className="w-9 h-9 rounded-lg border border-stone-300 dark:border-stone-700 flex items-center justify-center text-stone-500 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="mt-6 prose prose-invert max-w-none">
+              <div className="mt-6 max-w-none">
                 <MdxRender
                   content={getReviewContent(linkedReview.slug, canonical)}
                   components={[mdxComponents]}

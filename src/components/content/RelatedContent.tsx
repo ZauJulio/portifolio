@@ -1,5 +1,6 @@
 import { CalendarIcon, ClockIcon } from "lucide-react";
 
+import { SmartImage } from "@/components/design/SmartImage";
 import { Link } from "@/components/navigation/Link";
 import { useLocale } from "@/i18n";
 
@@ -23,33 +24,27 @@ interface RelatedContentProps {
   items: RelatedItem[];
 }
 
-/**
- * Suggested-content strip rendered at the foot of a detail page. The items come
- * pre-ranked by tag order from HyperDown's `related()`. Layout: three cards side
- * by side on desktop, one per row (three rows) on mobile.
- */
 export function RelatedContent({ title, basePath, items }: RelatedContentProps) {
   const { displayLocale } = useLocale();
 
   if (items.length === 0) return null;
 
-  const placeholderCount = Math.max(0, 3 - items.length);
-
   return (
     <section>
-      <h2 className="text-xl font-semibold text-white mb-6">{title}</h2>
+      <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#141414] dark:text-white mb-6">
+        {title}
+      </h2>
 
-      {/* 3-up on desktop; stacked (1 per row → 3 rows) on mobile. */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {items.map((item) => (
           <Link
             key={item.slug}
             to={`${import.meta.env.BASE_URL}${basePath}/${item.slug}`}
-            className="group flex flex-col rounded-xl border border-gray-800 bg-gray-900/50 overflow-hidden hover:border-brand-500/50 transition-all duration-300 no-underline"
+            className="group flex flex-col rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#141416] overflow-hidden hover:border-[#A30000]/50 dark:hover:border-red-500/50 transition-all duration-300 no-underline shadow-xs"
           >
             {item.cover && (
-              <div className="aspect-video overflow-hidden">
-                <img
+              <div className="aspect-video overflow-hidden bg-stone-200 dark:bg-stone-900">
+                <SmartImage
                   src={item.cover}
                   alt={item.title}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -58,7 +53,7 @@ export function RelatedContent({ title, basePath, items }: RelatedContentProps) 
             )}
 
             <div className="p-5 flex flex-col gap-2">
-              <div className="flex items-center gap-3 text-xs text-gray-500">
+              <div className="flex items-center gap-3 text-xs font-mono text-stone-500 dark:text-stone-400">
                 {item.date && (
                   <span className="inline-flex items-center gap-1" suppressHydrationWarning>
                     <CalendarIcon className="size-3" />
@@ -78,12 +73,12 @@ export function RelatedContent({ title, basePath, items }: RelatedContentProps) 
                 )}
               </div>
 
-              <h3 className="text-base font-semibold text-white group-hover:text-brand-300 transition-colors line-clamp-2">
+              <h3 className="font-serif text-base font-medium text-[#141414] dark:text-white group-hover:text-[#A30000] dark:group-hover:text-[#F87171] transition-colors line-clamp-2">
                 {item.title}
               </h3>
 
               {item.description && (
-                <p className="text-sm text-gray-400 leading-relaxed line-clamp-3">
+                <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-3">
                   {item.description}
                 </p>
               )}
@@ -93,7 +88,7 @@ export function RelatedContent({ title, basePath, items }: RelatedContentProps) 
                   {item.tags.slice(0, 3).map((tag) => (
                     <span
                       key={tag}
-                      className="text-xs px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-400 border border-brand-500/20"
+                      className="text-xs px-2 py-0.5 rounded-full bg-red-500/10 text-[#A30000] dark:text-red-400 border border-red-500/20"
                     >
                       {tag}
                     </span>
@@ -102,22 +97,6 @@ export function RelatedContent({ title, basePath, items }: RelatedContentProps) 
               )}
             </div>
           </Link>
-        ))}
-
-        {Array.from({ length: placeholderCount }, (_, index) => (
-          <div
-            key={`related-placeholder-${index}`}
-            aria-hidden="true"
-            className="flex flex-col rounded-xl border border-gray-800 bg-gray-900/50 overflow-hidden"
-          >
-            <div className="aspect-video bg-gray-800" />
-            <div className="p-5 flex flex-col gap-3">
-              <div className="h-3 w-24 rounded bg-gray-800" />
-              <div className="h-4 w-3/4 rounded bg-gray-800" />
-              <div className="h-3 w-full rounded bg-gray-800" />
-              <div className="h-3 w-5/6 rounded bg-gray-800" />
-            </div>
-          </div>
         ))}
       </div>
     </section>

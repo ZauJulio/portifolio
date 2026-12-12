@@ -17,13 +17,12 @@ export function PhotoGrid({ photos, albumSlug, baseUrl }: PhotoGridProps) {
         <Link
           key={photo.id}
           to={`${baseUrl}${albumSlug}/${photo.id}`}
-          className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-gray-800 bg-gray-950 block"
+          className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-200 dark:bg-stone-950 block"
         >
           <SmartImage
             src={getThumbnailSrc(photo.src)}
             alt={photo.alt || photo.title || photo.id}
             fallbackTitle={photo.title || photo.alt}
-            darkFallback
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
           {photo.title && (

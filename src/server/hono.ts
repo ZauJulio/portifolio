@@ -2,6 +2,8 @@ import { articleRepository } from "@hyper-down/content/article/builder";
 import vike from "@vikejs/hono";
 import { Hono } from "hono";
 
+import { fetchYouTubePlaylistTracks, isValidPlaylistId } from "./youtubePlaylist";
+
 // Hono host for the Vike app (https://vike.dev/hono). SSG covers most routes;
 // when this server runs, Vike re-runs each page's `+data` hook server-side on
 // navigation — that is the live SSR search powering the article/recipe listing
@@ -42,6 +44,18 @@ function getApp() {
       pages: pages.results.map((p) => ({ slug: p.slug, title: p.title, locale: p.locale })),
       sections,
     });
+  });
+
+  // Server-side YouTube playlist resolver — fetches tracklists for `/music` without
+  // exposing or requiring a client-side API key.
+  app.get("/api/youtube/playlist", async (c) => {
+    const list = (c.req.query("list") ?? "").trim();
+    if (!isValidPlaylistId(list)) {
+      return c.json({ tracks: [], error: "Invalid playlist ID" }, 400);
+    }
+
+    const tracks = await fetchYouTubePlaylistTracks(list);
+    return c.json({ tracks });
   });
 
   vike(app);

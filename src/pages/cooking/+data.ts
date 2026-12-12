@@ -10,15 +10,35 @@ const RECIPES_PAGE_SIZE = 9;
 
 export type Data = Awaited<ReturnType<typeof data>>;
 
-function readRecipeBody(locale: string, slug: string): string {
-  const candidates = [
+const BUNDLED_RECIPE_MDX = import.meta.glob<string>("/content/recipe/**/*.mdx", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+function stripFrontmatter(raw: string): string {
+  return raw.replace(/^---[\s\S]*?---\s*/, "").trim();
+}
+
+export function readRecipeBody(locale: string, slug: string): string {
+  const globCandidates = [
+    `/content/recipe/${locale}/${slug}.mdx`,
+    `/content/recipe/en/${slug}.mdx`,
+  ];
+  for (const key of globCandidates) {
+    const raw = BUNDLED_RECIPE_MDX[key];
+    if (typeof raw === "string" && raw.length > 0) {
+      return stripFrontmatter(raw);
+    }
+  }
+
+  const fsCandidates = [
     join(process.cwd(), "content", "recipe", locale, `${slug}.mdx`),
     join(process.cwd(), "content", "recipe", "en", `${slug}.mdx`),
   ];
-  for (const filePath of candidates) {
+  for (const filePath of fsCandidates) {
     if (existsSync(filePath)) {
-      const raw = readFileSync(filePath, "utf8");
-      return raw.replace(/^---[\s\S]*?---\s*/, "").trim();
+      return stripFrontmatter(readFileSync(filePath, "utf8"));
     }
   }
   return "";

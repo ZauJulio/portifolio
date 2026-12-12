@@ -7,15 +7,22 @@
  */
 
 .hd-sidebar {
-  --hd-sidebar-accent: currentColor;
-  --hd-sidebar-muted: color-mix(in srgb, currentColor 55%, transparent);
-  --hd-sidebar-hover: color-mix(in srgb, currentColor 8%, transparent);
-  --hd-sidebar-box: color-mix(in srgb, currentColor 10%, transparent);
+  --hd-sidebar-accent: #a30000;
+  --hd-sidebar-muted: #57534e;
+  --hd-sidebar-hover: rgba(20, 20, 20, 0.05);
+  --hd-sidebar-box: rgba(20, 20, 20, 0.08);
 
-  font-size: 0.75rem;
-  line-height: 1.4;
+  font-size: 0.78rem;
+  line-height: 1.45;
   overflow-y: auto;
   overflow-x: hidden;
+}
+
+.dark .hd-sidebar {
+  --hd-sidebar-accent: #f87171;
+  --hd-sidebar-muted: #a8a29e;
+  --hd-sidebar-hover: rgba(255, 255, 255, 0.05);
+  --hd-sidebar-box: rgba(255, 255, 255, 0.1);
 }
 
 .hd-sidebar ul {

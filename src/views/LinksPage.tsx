@@ -93,14 +93,14 @@ export function LinksPage({ theme }: LinksPageProps) {
   return (
     <div
       ref={pageRef}
-      className="relative overflow-hidden bg-[#F9F8F6] dark:bg-[#0D0D0E] text-[#141414] dark:text-stone-100 min-h-[calc(100vh-3.5rem)] py-16 px-5 sm:px-8 transition-colors"
+      className="relative overflow-hidden bg-[#F9F8F6] dark:bg-[#0D0D0E] text-[#141414] dark:text-stone-100 min-h-screen pt-20 pb-16 px-5 sm:px-8 transition-colors"
     >
       {/* Interactive Kinetic Silk Topographic Field Backdrop */}
       <InteractiveLinksBackdrop theme={theme} focusedY={hoveredCardY} />
 
       <div className="relative z-10 max-w-xl mx-auto">
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white/94 dark:bg-[#161618]/94 border border-stone-200/90 dark:border-stone-800/90 shadow-sm mx-auto">
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white/95 dark:bg-[#161618]/95 border border-stone-200/90 dark:border-stone-800/90 shadow-sm mx-auto">
             <ZauLogo variant={theme === "dark" ? "light" : "dark"} className="w-14 h-14" />
           </div>
           <h1 className="mt-5 font-serif text-3xl font-medium tracking-tight">@ZauJulio</h1>
@@ -122,8 +122,8 @@ export function LinksPage({ theme }: LinksPageProps) {
                 onMouseLeave={() => setHoveredCardY(null)}
                 className={`group flex items-center justify-between gap-4 px-5 py-4 rounded-xl border transition-all duration-200 hover:-translate-y-0.5 ${
                   item.featured
-                    ? "bg-[#141414]/96 dark:bg-stone-100/98 border-[#141414] dark:border-stone-100 text-white dark:text-[#141414] hover:bg-[#A30000] dark:hover:bg-[#C60000] hover:border-[#A30000] dark:hover:border-[#C60000] dark:hover:text-white shadow-md"
-                    : "bg-white/92 dark:bg-[#141416]/90 border-stone-200/90 dark:border-stone-800/90 text-[#141414] dark:text-stone-100 hover:border-[#141414] dark:hover:border-stone-500 shadow-xs"
+                    ? "bg-[#141414] dark:bg-stone-100 border-[#141414] dark:border-stone-100 text-white dark:text-[#141414] hover:bg-[#A30000] dark:hover:bg-[#C60000] hover:border-[#A30000] dark:hover:border-[#C60000] dark:hover:text-white shadow-md"
+                    : "bg-white/94 dark:bg-[#141416]/90 border-stone-200/90 dark:border-stone-800/90 text-[#141414] dark:text-stone-100 hover:border-[#141414] dark:hover:border-stone-500 shadow-xs"
                 }`}
               >
                 <div className="flex items-center gap-4">

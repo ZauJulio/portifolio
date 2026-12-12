@@ -1,12 +1,12 @@
 import { useTranslation } from "react-i18next";
 
-import { StarIcon, UserIcon } from "lucide-react";
+import { ArrowLeftIcon, StarIcon, UserIcon } from "lucide-react";
 import { useData } from "vike-react/useData";
 
 import { ReviewSection } from "@/components/content/ReviewSection";
 import { SubjectHeader } from "@/components/content/SubjectHeader";
 import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
-import { PageHeader } from "@/components/navigation/PageHeader";
+import { Link } from "@/components/navigation/Link";
 
 // Code styling is only needed where MDX bodies render — importing it here
 // (ReviewSection renders conditionally) keeps the stylesheet off every other page.
@@ -19,10 +19,16 @@ export default function BookPage() {
   const book = useData<Data>();
 
   return (
-    <div className="min-h-screen bg-black text-white font-sans">
-      <PageHeader backToUrl={`${import.meta.env.BASE_URL}books`} />
+    <div className="min-h-screen bg-[#F6F4EF] dark:bg-[#0D0D0E] text-[#141414] dark:text-stone-100 font-sans transition-colors">
+      <div className="max-w-4xl mx-auto px-5 sm:px-8 pt-8 pb-2 flex flex-wrap items-center justify-between gap-4">
+        <Link
+          to="/books"
+          className="inline-flex items-center gap-2 text-sm text-stone-600 dark:text-stone-400 hover:text-[#A30000] dark:hover:text-[#F87171] transition-colors no-underline"
+        >
+          <ArrowLeftIcon className="size-4" />
+          <span>{t(($) => $.books.title)}</span>
+        </Link>
 
-      <div className="max-w-4xl mx-auto px-6">
         <Breadcrumbs
           items={[
             { label: t(($) => $.common.home), href: "/" },
@@ -32,8 +38,8 @@ export default function BookPage() {
         />
       </div>
 
-      <section className="py-8 px-6">
-        <div className="max-w-4xl mx-auto">
+      <section className="py-8 px-5 sm:px-8 pb-20">
+        <div className="max-w-4xl mx-auto rounded-2xl bg-white dark:bg-[#141416] border border-stone-200 dark:border-stone-800 p-6 sm:p-10 shadow-xs">
           <SubjectHeader
             variant="book"
             cover={book.cover}
@@ -43,7 +49,7 @@ export default function BookPage() {
             links={book.links}
             meta={
               <>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-500/20">
                   {t(($) => $.books.status[book.status])}
                 </span>
 
@@ -54,8 +60,8 @@ export default function BookPage() {
 
                 {book.genre && <span>&bull; {book.genre}</span>}
                 {typeof book.rating === "number" && (
-                  <span className="inline-flex items-center gap-1 text-amber-400">
-                    <StarIcon className="size-4 fill-amber-400" />
+                  <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium">
+                    <StarIcon className="size-4 fill-amber-500 dark:fill-amber-400" />
                     {book.rating.toFixed(1)}
                   </span>
                 )}

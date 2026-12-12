@@ -1,10 +1,14 @@
 import { cpSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { build } from "vike/api";
-
 import { generateAllThumbnails } from "./generate-thumbnails";
 import { updateSitemapLastmod } from "./update-sitemap-lastmod";
+
+// Ensure Vite/React always compiles server & client chunks with production
+// `react/jsx-runtime` rather than `react/jsx-dev-runtime` (`jsxDEV` is undefined
+// when running `NODE_ENV=production bun dist/server/index.mjs`).
+process.env.NODE_ENV = "production";
+const { build } = await import("vike/api");
 
 // Generate WebP thumbnails for photography, covers, and recipes before Vite copies `public/`.
 // Existing thumbnails are skipped unless FORCE_REGENERATE_THUMBS=1 is set.

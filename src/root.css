@@ -696,6 +696,140 @@
   background-color: var(--color-brand-500);
 }
 
+/* Liquid Glass Photo Loading & Clear Reveal */
+@keyframes liquid-glass-flow {
+  0% {
+    transform: translate3d(-135%, -10%, 0) skewX(-22deg);
+    opacity: 0.25;
+  }
+  45% {
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate3d(165%, 10%, 0) skewX(-22deg);
+    opacity: 0.2;
+  }
+}
+
+@keyframes liquid-glass-caustic {
+  0%,
+  100% {
+    transform: translate3d(-8%, -6%, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(8%, 6%, 0) scale(1.12);
+    opacity: 0.85;
+  }
+}
+
+.liquid-glass-pane {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(241, 239, 234, 0.18) 48%,
+    rgba(255, 255, 255, 0.28) 100%
+  );
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.dark .liquid-glass-pane {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(24, 24, 28, 0.38) 50%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.liquid-glass-caustic {
+  background:
+    radial-gradient(circle at 26% 32%, rgba(255, 255, 255, 0.52), transparent 52%),
+    radial-gradient(circle at 74% 68%, rgba(198, 0, 0, 0.16), transparent 54%);
+  animation: liquid-glass-caustic 2.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.dark .liquid-glass-caustic {
+  background:
+    radial-gradient(circle at 26% 32%, rgba(255, 255, 255, 0.22), transparent 52%),
+    radial-gradient(circle at 74% 68%, rgba(198, 0, 0, 0.24), transparent 54%);
+}
+
+.liquid-glass-wave {
+  background: linear-gradient(
+    105deg,
+    transparent 18%,
+    rgba(255, 255, 255, 0.58) 46%,
+    rgba(255, 255, 255, 0.18) 56%,
+    transparent 82%
+  );
+  animation: liquid-glass-flow 1.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.dark .liquid-glass-wave {
+  background: linear-gradient(
+    105deg,
+    transparent 18%,
+    rgba(255, 255, 255, 0.24) 46%,
+    rgba(255, 255, 255, 0.08) 56%,
+    transparent 82%
+  );
+}
+
+/* Editorial Animated Hero Fallback Motion */
+@keyframes hero-fallback-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hero-fallback-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes hero-fallback-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.03);
+  }
+}
+
+.hero-fallback-orbit {
+  animation: hero-fallback-orbit 26s linear infinite;
+}
+.hero-fallback-orbit-reverse {
+  animation: hero-fallback-orbit 34s linear infinite reverse;
+}
+.hero-fallback-float {
+  animation: hero-fallback-float 6s ease-in-out infinite;
+}
+.hero-fallback-pulse {
+  animation: hero-fallback-pulse 5.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-vinyl-spin,
   .animate-caret-blink,
@@ -721,7 +855,13 @@
   .music-ambilight-breathe,
   .music-liquid-float,
   .music-glass-sheen,
-  .animate-handwriting-reveal {
+  .animate-handwriting-reveal,
+  .liquid-glass-caustic,
+  .liquid-glass-wave,
+  .hero-fallback-orbit,
+  .hero-fallback-orbit-reverse,
+  .hero-fallback-float,
+  .hero-fallback-pulse {
     animation: none !important;
   }
   html {

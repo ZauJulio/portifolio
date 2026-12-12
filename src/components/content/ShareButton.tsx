@@ -50,7 +50,7 @@ export function ShareButton({ title, description }: ShareButtonProps) {
     <button
       type="button"
       onClick={handleShare}
-      className="p-2 text-gray-400 hover:text-brand-300 hover:bg-gray-800 rounded-full transition-colors cursor-pointer"
+      className="p-2 text-stone-500 dark:text-stone-400 hover:text-[#A30000] dark:hover:text-[#F87171] hover:bg-stone-100 dark:hover:bg-stone-800 rounded-full transition-colors cursor-pointer shrink-0"
       aria-label={t(($) => $.common.share)}
     >
       <Share2Icon className="size-5" />

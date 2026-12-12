@@ -17,7 +17,7 @@ export function ZoomableMermaid({ code }: { code: string }) {
 
   if (error) {
     return (
-      <pre className="flex items-center justify-center rounded-xl bg-gray-900/80 p-4 text-sm text-red-300">
+      <pre className="flex items-center justify-center rounded-xl border border-red-300 dark:border-red-900/60 bg-red-50 dark:bg-stone-900/80 p-4 text-sm text-red-700 dark:text-red-300">
         {error}
       </pre>
     );
@@ -25,7 +25,7 @@ export function ZoomableMermaid({ code }: { code: string }) {
 
   if (!svg) {
     return (
-      <pre className="flex items-center justify-center rounded-xl bg-gray-900/80 p-4 text-sm text-gray-400">
+      <pre className="flex items-center justify-center rounded-xl border border-stone-200 dark:border-stone-800 bg-[#F4F1EA] dark:bg-stone-900/80 p-4 text-sm text-stone-600 dark:text-stone-400">
         Rendering diagram…
       </pre>
     );

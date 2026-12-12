@@ -10,6 +10,7 @@ interface SmartImageProps {
   fallbackTitle?: string;
   fallbackSubtitle?: string;
   darkFallback?: boolean;
+  liquidGlass?: boolean;
   loading?: "lazy" | "eager";
   onLoad?: React.ReactEventHandler<HTMLImageElement>;
   onNaturalLoad?: (img: HTMLImageElement) => void;
@@ -23,19 +24,24 @@ export function SmartImage({
   fallbackTitle,
   fallbackSubtitle,
   darkFallback = false,
+  liquidGlass = true,
   loading = "lazy",
   onLoad,
   onNaturalLoad,
 }: SmartImageProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const imgRef = useRef<HTMLImageElement>(null);
+
   const failed = Boolean(src && failedSrc === src);
+  const isLoaded = Boolean(src && loadedSrc === src);
 
   useEffect(() => {
-    if (!onNaturalLoad) return;
+    if (!src) return;
     const img = imgRef.current;
     if (img && img.complete && img.naturalWidth > 0) {
-      onNaturalLoad(img);
+      setLoadedSrc(src);
+      onNaturalLoad?.(img);
     }
   }, [src, onNaturalLoad]);
 
@@ -69,21 +75,61 @@ export function SmartImage({
     );
   }
 
+  if (!liquidGlass) {
+    return (
+      <img
+        ref={imgRef}
+        src={src}
+        alt={alt}
+        loading={loading}
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onLoad={(e) => {
+          setLoadedSrc(src);
+          onLoad?.(e);
+          onNaturalLoad?.(e.currentTarget);
+        }}
+        onError={() => setFailedSrc(src)}
+        style={style}
+        className={className}
+      />
+    );
+  }
+
   return (
-    <img
-      ref={imgRef}
-      src={src}
-      alt={alt}
-      loading={loading}
-      decoding="async"
-      referrerPolicy="no-referrer"
-      onLoad={(e) => {
-        onLoad?.(e);
-        onNaturalLoad?.(e.currentTarget);
-      }}
-      onError={() => setFailedSrc(src)}
-      style={style}
-      className={className}
-    />
+    <span
+      data-liquid-glass={isLoaded ? "clear" : "loading"}
+      className="relative block w-full h-full overflow-hidden"
+    >
+      <img
+        ref={imgRef}
+        src={src}
+        alt={alt}
+        loading={loading}
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onLoad={(e) => {
+          setLoadedSrc(src);
+          onLoad?.(e);
+          onNaturalLoad?.(e.currentTarget);
+        }}
+        onError={() => setFailedSrc(src)}
+        style={style}
+        className={`${className} transition-opacity duration-500 ease-out ${
+          isLoaded ? "opacity-100" : "opacity-0"
+        }`}
+      />
+
+      {/* Liquid Glass Refraction Overlay — dissolves to completely transparent once loaded */}
+      <span
+        aria-hidden="true"
+        className={`liquid-glass-pane pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-500 ease-out ${
+          isLoaded ? "opacity-0" : "opacity-100"
+        }`}
+      >
+        <span className="liquid-glass-caustic absolute -inset-4 block" />
+        <span className="liquid-glass-wave absolute inset-y-0 -left-1/2 w-[120%] block" />
+      </span>
+    </span>
   );
 }

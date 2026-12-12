@@ -1205,7 +1205,7 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                       transition={{ duration: 0.2 }}
                       className="w-full h-full flex items-center justify-center"
                     >
-                      <div className="relative inline-flex items-center justify-center max-w-full max-h-[50vh] lg:max-h-[68vh]">
+                      <div className="relative inline-flex items-center justify-center max-w-full max-h-[50vh] lg:max-h-[68vh] rounded-lg overflow-hidden">
                         {/* Full untouched original DSLR JPG photograph */}
                         <img
                           key={activePhoto.src}
@@ -1214,9 +1214,21 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                           loading="eager"
                           decoding="async"
                           fetchPriority="high"
-                          onLoad={(e) => handleImageLoaded(activePhoto.src, e.currentTarget)}
+                          onLoad={(e) => {
+                            handleImageLoaded(activePhoto.src, e.currentTarget);
+                            e.currentTarget.dataset.loaded = "true";
+                            const glass = e.currentTarget.nextElementSibling as HTMLElement | null;
+                            if (glass) glass.style.opacity = "0";
+                          }}
                           className="max-w-full max-h-[50vh] lg:max-h-[68vh] w-auto h-auto object-contain block"
                         />
+                        <span
+                          aria-hidden="true"
+                          className="liquid-glass-pane pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-500 ease-out"
+                        >
+                          <span className="liquid-glass-caustic absolute -inset-4 block" />
+                          <span className="liquid-glass-wave absolute inset-y-0 -left-1/2 w-[120%] block" />
+                        </span>
                       </div>
                     </motion.div>
                   </AnimatePresence>

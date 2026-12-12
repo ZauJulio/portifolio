@@ -1,30 +1,207 @@
-import type { ComponentPropsWithoutRef, ComponentType } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { defaultMdxComponents } from "@indago/hyper-down";
 
 import { ImageCarousel } from "./ImageCarousel";
+import { ScaffoldBox } from "./ScaffoldBox";
 import { Update, UpdateLog } from "./UpdateLog";
 import { ZoomableMermaid } from "./ZoomableMermaid";
 
-import type { ComponentMap } from "@indago/hyper-down";
+type CodeProps = ComponentPropsWithoutRef<"code"> & { children?: ReactNode };
 
-// The lib's default `code` override renders Mermaid fences via its own
-// (non-interactive) `MermaidBlock`. We delegate every other code block to it
-// and only intercept `language-mermaid`, swapping in the pan/zoom viewer.
-const DefaultCode = defaultMdxComponents.code as ComponentType<ComponentPropsWithoutRef<"code">>;
+function isMermaid(className?: string): boolean {
+  return Boolean(className?.split(/\s+/).includes("language-mermaid"));
+}
 
-/** MDX overrides merged on top of the lib defaults — adds zoomable Mermaid. */
-export const mdxComponents: ComponentMap = {
-  code: (props: ComponentPropsWithoutRef<"code">) => {
-    const { className, children } = props;
+function isBlockCode(className?: string, children?: ReactNode): boolean {
+  if (className && /(?:language-|hljs)/.test(className)) return true;
+  if (typeof children === "string" && children.includes("\n")) return true;
+  return false;
+}
 
-    if (typeof className === "string" && className.includes("language-mermaid")) {
-      return <ZoomableMermaid code={String(children).trim()} />;
+function extractText(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(extractText).join("");
+  if (node && typeof node === "object" && "props" in node) {
+    return extractText((node as { props?: { children?: ReactNode } }).props?.children);
+  }
+  return "";
+}
+
+/**
+ * Dual-theme MDX component map (light + dark).
+ * Overrides `@indago/hyper-down`'s dark-only defaults so articles, reviews, and recipes
+ * render with crisp, accessible typography on both warm paper light mode and charcoal dark mode.
+ */
+export const mdxComponents = {
+  ...defaultMdxComponents,
+
+  h1: ({ className = "", children, ...props }: ComponentPropsWithoutRef<"h1">) => (
+    <h1
+      {...props}
+      className={`font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#141414] dark:text-white mt-10 mb-4 leading-tight scroll-mt-24 ${className}`}
+    >
+      {children}
+    </h1>
+  ),
+
+  h2: ({ className = "", children, ...props }: ComponentPropsWithoutRef<"h2">) => (
+    <h2
+      {...props}
+      className={`font-serif text-2xl sm:text-[1.75rem] font-medium tracking-tight text-[#141414] dark:text-white mt-10 mb-3.5 pb-2 border-b border-stone-200 dark:border-stone-800/80 leading-snug scroll-mt-24 ${className}`}
+    >
+      {children}
+    </h2>
+  ),
+
+  h3: ({ className = "", children, ...props }: ComponentPropsWithoutRef<"h3">) => (
+    <h3
+      {...props}
+      className={`font-serif text-xl sm:text-[1.35rem] font-medium text-[#141414] dark:text-stone-100 mt-8 mb-3 leading-snug scroll-mt-24 ${className}`}
+    >
+      {children}
+    </h3>
+  ),
+
+  h4: ({ className = "", children, ...props }: ComponentPropsWithoutRef<"h4">) => (
+    <h4
+      {...props}
+      className={`font-sans text-base font-semibold text-[#141414] dark:text-stone-100 mt-6 mb-2 scroll-mt-24 ${className}`}
+    >
+      {children}
+    </h4>
+  ),
+
+  p: ({ className = "", ...props }: ComponentPropsWithoutRef<"p">) => (
+    <p
+      {...props}
+      className={`text-[15.5px] sm:text-base leading-[1.82] text-[#292524] dark:text-stone-300 my-4 ${className}`}
+    />
+  ),
+
+  a: ({ className = "", children, ...props }: ComponentPropsWithoutRef<"a">) => (
+    <a
+      {...props}
+      className={`text-[#A30000] dark:text-[#F87171] underline decoration-[#C60000]/40 underline-offset-4 hover:decoration-[#C60000] hover:text-[#7F0000] dark:hover:text-[#FCA5A5] transition-colors font-medium ${className}`}
+    >
+      {children}
+    </a>
+  ),
+
+  strong: ({ className = "", ...props }: ComponentPropsWithoutRef<"strong">) => (
+    <strong {...props} className={`font-semibold text-[#141414] dark:text-white ${className}`} />
+  ),
+
+  em: ({ className = "", ...props }: ComponentPropsWithoutRef<"em">) => (
+    <em {...props} className={`italic text-[#292524] dark:text-stone-200 ${className}`} />
+  ),
+
+  ul: ({ className = "", ...props }: ComponentPropsWithoutRef<"ul">) => (
+    <ul
+      {...props}
+      className={`my-4 pl-6 list-disc space-y-2 text-[15.5px] sm:text-base leading-[1.75] text-[#292524] dark:text-stone-300 marker:text-[#C60000] dark:marker:text-[#E04F4F] ${className}`}
+    />
+  ),
+
+  ol: ({ className = "", ...props }: ComponentPropsWithoutRef<"ol">) => (
+    <ol
+      {...props}
+      className={`my-4 pl-6 list-decimal space-y-2 text-[15.5px] sm:text-base leading-[1.75] text-[#292524] dark:text-stone-300 marker:font-mono marker:text-xs marker:text-[#A30000] dark:marker:text-[#E04F4F] ${className}`}
+    />
+  ),
+
+  li: ({ className = "", ...props }: ComponentPropsWithoutRef<"li">) => (
+    <li
+      {...props}
+      className={`pl-1 text-[#292524] dark:text-stone-300 [&>p]:my-1.5 ${className}`}
+    />
+  ),
+
+  blockquote: ({ className = "", ...props }: ComponentPropsWithoutRef<"blockquote">) => (
+    <blockquote
+      {...props}
+      className={`my-6 pl-5 pr-4 py-3 border-l-3 border-[#C60000] bg-[#F5F2EB] dark:bg-[#19191D] rounded-r-xl text-stone-700 dark:text-stone-300 italic [&>p]:my-1 ${className}`}
+    />
+  ),
+
+  hr: ({ className = "", ...props }: ComponentPropsWithoutRef<"hr">) => (
+    <hr
+      {...props}
+      className={`my-8 border-0 border-t border-stone-200 dark:border-stone-800 ${className}`}
+    />
+  ),
+
+  table: ({ className = "", ...props }: ComponentPropsWithoutRef<"table">) => (
+    <div className="my-6 w-full overflow-x-auto rounded-xl border border-stone-200 dark:border-stone-800">
+      <table
+        {...props}
+        className={`w-full border-collapse text-left text-sm text-[#141414] dark:text-stone-200 ${className}`}
+      />
+    </div>
+  ),
+
+  thead: ({ className = "", ...props }: ComponentPropsWithoutRef<"thead">) => (
+    <thead
+      {...props}
+      className={`bg-[#F4F1EA] dark:bg-[#1A1A1E] border-b border-stone-200 dark:border-stone-800 ${className}`}
+    />
+  ),
+
+  th: ({ className = "", ...props }: ComponentPropsWithoutRef<"th">) => (
+    <th
+      {...props}
+      className={`px-4 py-2.5 text-xs font-mono font-semibold uppercase tracking-wider text-stone-700 dark:text-stone-300 ${className}`}
+    />
+  ),
+
+  td: ({ className = "", ...props }: ComponentPropsWithoutRef<"td">) => (
+    <td
+      {...props}
+      className={`px-4 py-2.5 border-t border-stone-200/80 dark:border-stone-800/80 text-stone-700 dark:text-stone-300 ${className}`}
+    />
+  ),
+
+  pre: ({ className = "", ...props }: ComponentPropsWithoutRef<"pre">) => (
+    <pre
+      {...props}
+      className={`hd-code hd-code-scroll my-6 overflow-x-auto rounded-xl border border-stone-300/80 dark:border-stone-800 bg-[#141417] text-stone-100 p-4 sm:p-5 text-[13px] leading-relaxed font-mono shadow-xs ${className}`}
+    />
+  ),
+
+  code({ className, children, ...rest }: CodeProps) {
+    if (isMermaid(className)) {
+      return <ZoomableMermaid code={extractText(children).trim()} />;
     }
 
-    return <DefaultCode {...props} />;
+    if (isBlockCode(className, children)) {
+      return (
+        <code className={`${className ?? ""} font-mono text-stone-100`} {...rest}>
+          {children}
+        </code>
+      );
+    }
+
+    return (
+      <code
+        className={`px-1.5 py-0.5 rounded-md font-mono text-[0.86em] bg-stone-200/75 dark:bg-stone-800/90 text-[#A30000] dark:text-[#FCA5A5] border border-stone-300/60 dark:border-stone-700/60 ${className ?? ""}`}
+        {...rest}
+      >
+        {children}
+      </code>
+    );
   },
+
+  img: ({ className = "", alt = "", ...props }: ComponentPropsWithoutRef<"img">) => (
+    <img
+      {...props}
+      alt={alt}
+      loading="lazy"
+      className={`my-6 rounded-xl border border-stone-200 dark:border-stone-800 max-w-full h-auto mx-auto shadow-xs ${className}`}
+    />
+  ),
+
   ImageCarousel,
+  ScaffoldBox,
   UpdateLog,
   Update,
 };

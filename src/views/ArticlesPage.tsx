@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowUpRight, Eye, Search, X } from "lucide-react";
 import type { RouteId, ThemeMode } from "@/components/design/Header";
 import { SmartImage } from "@/components/design/SmartImage";
 import { ZauLogo } from "@/components/icons/Logo";
+import { AnimatedHeroFallback } from "@/components/ilustrations/AnimatedHeroFallback";
 import { mdxComponents } from "@/components/mdx/mdx-components";
 import type { Locale } from "@/i18n";
 import { getArticleContent } from "@/pages/articles/data";
@@ -35,8 +36,8 @@ interface ArticlesPageProps {
   onNavigate: (route: RouteId, slug?: string) => void;
 }
 
-function resolveArticleCover(rawCover?: string | null): string {
-  if (!rawCover) return "/covers/article-fallback.svg";
+function resolveArticleCover(rawCover?: string | null): string | null {
+  if (!rawCover) return null;
   if (rawCover === "https://zaujulio.com/glitch-bg-1920.avif") {
     return "/glitch-bg-1920.avif";
   }
@@ -107,6 +108,7 @@ export function ArticlesPage({
   // Full Editorial Article Reader View (reuses V1 HyperDown MdxRender)
   if (selectedArticle) {
     const selectedDesks = resolveArticleDesks(selectedArticle);
+    const selectedCover = resolveArticleCover(selectedArticle.cover);
     const currentIndex = articles.findIndex((a) => a.slug === selectedArticle.slug);
     const nextArticle = articles[(currentIndex + 1) % articles.length];
 
@@ -188,15 +190,24 @@ export function ArticlesPage({
 
           {/* Editorial Hero Figure */}
           <figure className="mt-8 mb-12 max-w-4xl">
-            <div className="aspect-[16/9] rounded-xl overflow-hidden bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-              <SmartImage
-                src={resolveArticleCover(selectedArticle.cover)}
-                alt={selectedArticle.title}
-                darkFallback={theme === "dark"}
-                className="w-full h-full object-cover"
-                loading="eager"
+            {selectedCover ? (
+              <div className="aspect-[16/9] rounded-xl overflow-hidden bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
+                <SmartImage
+                  src={selectedCover}
+                  alt={selectedArticle.title}
+                  darkFallback={theme === "dark"}
+                  className="w-full h-full object-cover"
+                  loading="eager"
+                />
+              </div>
+            ) : (
+              <AnimatedHeroFallback
+                variant="article"
+                kicker={deskLabel(selectedDesks[0] || "bastidores")}
+                title={selectedArticle.title}
+                className="h-64 sm:h-80"
               />
-            </div>
+            )}
             <figcaption className="mt-2.5 text-xs font-serif italic text-stone-500 dark:text-stone-400">
               {selectedArticle.title} — {selectedArticle.author || "Zau Julio"}
             </figcaption>
@@ -238,6 +249,7 @@ export function ArticlesPage({
 
   const leadArticle = filtered[0];
   const leadDesks = leadArticle ? resolveArticleDesks(leadArticle) : [];
+  const leadCover = leadArticle ? resolveArticleCover(leadArticle.cover) : null;
   const secondaryArticles = filtered.slice(1);
 
   return (
@@ -342,15 +354,26 @@ export function ArticlesPage({
                     onClick={() => onSelectArticle(leadArticle.slug)}
                     className="group text-left block w-full cursor-pointer"
                   >
-                    <div className="aspect-[16/9] rounded-xl overflow-hidden bg-stone-200 dark:bg-stone-900 mb-6 border border-stone-200 dark:border-stone-800">
-                      <SmartImage
-                        src={getThumbnailSrc(resolveArticleCover(leadArticle.cover))}
-                        alt={leadArticle.title}
-                        darkFallback={theme === "dark"}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                        loading="eager"
-                      />
-                    </div>
+                    {leadCover ? (
+                      <div className="aspect-[16/9] rounded-xl overflow-hidden bg-stone-200 dark:bg-stone-900 mb-6 border border-stone-200 dark:border-stone-800">
+                        <SmartImage
+                          src={getThumbnailSrc(leadCover)}
+                          alt={leadArticle.title}
+                          darkFallback={theme === "dark"}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                          loading="eager"
+                        />
+                      </div>
+                    ) : (
+                      <div className="mb-6">
+                        <AnimatedHeroFallback
+                          variant="article"
+                          kicker={deskLabel(leadDesks[0] || "bastidores")}
+                          title={leadArticle.title}
+                          className="aspect-[16/9]"
+                        />
+                      </div>
+                    )}
                     <div
                       data-testid="lead-article-meta"
                       className="flex flex-wrap items-center gap-2 text-xs font-mono text-stone-500 dark:text-stone-400 mb-3"
@@ -390,6 +413,7 @@ export function ArticlesPage({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                   {secondaryArticles.map((article) => {
                     const articleDesks = resolveArticleDesks(article);
+                    const articleCover = resolveArticleCover(article.cover);
                     return (
                       <article
                         key={article.slug}
@@ -400,14 +424,25 @@ export function ArticlesPage({
                           onClick={() => onSelectArticle(article.slug)}
                           className="group text-left block w-full cursor-pointer"
                         >
-                          <div className="aspect-[4/3] rounded-lg overflow-hidden bg-stone-200 dark:bg-stone-900 mb-4 border border-stone-200 dark:border-stone-800">
-                            <SmartImage
-                              src={getThumbnailSrc(resolveArticleCover(article.cover))}
-                              alt={article.title}
-                              darkFallback={theme === "dark"}
-                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                            />
-                          </div>
+                          {articleCover ? (
+                            <div className="aspect-[4/3] rounded-lg overflow-hidden bg-stone-200 dark:bg-stone-900 mb-4 border border-stone-200 dark:border-stone-800">
+                              <SmartImage
+                                src={getThumbnailSrc(articleCover)}
+                                alt={article.title}
+                                darkFallback={theme === "dark"}
+                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                              />
+                            </div>
+                          ) : (
+                            <div className="mb-4">
+                              <AnimatedHeroFallback
+                                variant="article"
+                                kicker={deskLabel(articleDesks[0] || "bastidores")}
+                                title={article.title}
+                                className="aspect-[4/3]"
+                              />
+                            </div>
+                          )}
                           <div className="flex items-center gap-2 text-xs font-mono text-stone-500 dark:text-stone-400 mb-2">
                             <span className="text-[#A30000] dark:text-[#E04F4F]">
                               {deskLabel(articleDesks[0] || "bastidores")}

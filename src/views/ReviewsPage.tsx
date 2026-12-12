@@ -5,6 +5,7 @@ import { MdxRender, type ReviewMeta } from "@indago/hyper-down";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
 import type { RouteId } from "@/components/design/Header";
+import { AnimatedHeroFallback } from "@/components/ilustrations/AnimatedHeroFallback";
 import { mdxComponents } from "@/components/mdx/mdx-components";
 import type { Locale } from "@/i18n";
 import { getReviewContent } from "@/pages/reviews/data";
@@ -80,6 +81,23 @@ export function ReviewsPage({
           <p className="mt-4 text-lg text-stone-600 dark:text-stone-300 leading-relaxed pb-6 border-b border-stone-200 dark:border-stone-800">
             {selected.description}
           </p>
+
+          <div className="mt-8">
+            <AnimatedHeroFallback
+              variant={
+                selected.type === "book"
+                  ? "book"
+                  : selected.type === "movie"
+                    ? "movie"
+                    : selected.type === "game"
+                      ? "game"
+                      : "review"
+              }
+              kicker={typeLabel(selected.type)}
+              title={selected.title}
+              className="h-52 sm:h-64"
+            />
+          </div>
 
           <div className="mt-8 prose dark:prose-invert max-w-none">
             <MdxRender

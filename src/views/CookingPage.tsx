@@ -131,19 +131,27 @@ export function CookingPage({ locale, recipes, recipeBodies = {} }: CookingPageP
   const { t } = useTranslation();
   const [stationFilter, setStationFilter] = useState<"all" | MealStation>("all");
 
-  // Track kitchen pass status per comanda (persisted across reloads)
-  const [statuses, setStatuses] = useState<Record<string, ComandaStatus>>(() =>
-    loadCookingStatuses(),
-  );
+  // Track kitchen pass status per comanda (SSR-safe defaults, hydrated from localStorage after mount)
+  const [statuses, setStatuses] = useState<Record<string, ComandaStatus>>(() => ({
+    ...DEFAULT_STATUSES,
+  }));
 
   // Highlighted comanda on the pass rail
   const [highlightedSlug, setHighlightedSlug] = useState<string>("chicken-catupiry-pancakes");
-  const [detachedSlugs, setDetachedSlugs] = useState<Set<string>>(() => loadDetachedSlugs());
+  const [detachedSlugs, setDetachedSlugs] = useState<Set<string>>(() => new Set());
   const [tearingSlug, setTearingSlug] = useState<string | null>(null);
   const [selectedRecipe, setSelectedRecipe] = useState<RecipeMeta | null>(null);
   const [scaleFactor, setScaleFactor] = useState<number>(1);
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
   const tearTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      setStatuses(loadCookingStatuses());
+      setDetachedSlugs(loadDetachedSlugs());
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, []);
 
   const filtered = useMemo(() => {
     if (stationFilter === "all") return recipes;
@@ -368,7 +376,7 @@ export function CookingPage({ locale, recipes, recipeBodies = {} }: CookingPageP
 
         {/* Crisp Vertical Paper-Slip Tickets Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 -mt-2 relative z-10 items-start">
-          <AnimatePresence>
+          <AnimatePresence initial={false}>
             {filtered.map((recipe, idx) => {
               const status = statuses[recipe.slug] || "aguardando";
               const meta = statusMeta(status);

@@ -551,50 +551,66 @@ export function MusicPage({ locale }: MusicPageProps) {
                 {livePlaylistTracks.map((tr, trIdx) => {
                   const isCurrent = activeTrack.youtubeId === tr.id;
                   return (
-                    <button
+                    <div
                       key={tr.id}
-                      type="button"
                       data-testid={`playlist-track-${tr.id}`}
-                      onClick={() => selectPlaylistTrack(expandedPlaylist, tr)}
-                      className={`group flex items-center gap-3 p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                      className={`group flex items-center gap-2 p-2 rounded-xl border transition-colors ${
                         isCurrent
                           ? "border-[#C60000]/50 bg-[#C60000]/6 dark:bg-[#C60000]/12"
                           : "border-transparent hover:border-stone-200 dark:hover:border-stone-800 hover:bg-[#F7F5F0] dark:hover:bg-[#1E1E22]"
                       }`}
                     >
-                      <span
-                        className={`w-7 text-right text-xs font-mono tabular-nums shrink-0 ${
-                          isCurrent
-                            ? "text-[#A30000] dark:text-[#F87171] font-semibold"
-                            : "text-stone-400 dark:text-stone-500"
-                        }`}
+                      <button
+                        type="button"
+                        onClick={() => selectPlaylistTrack(expandedPlaylist, tr)}
+                        className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
                       >
-                        {String(trIdx + 1).padStart(2, "0")}
-                      </span>
-                      <div className="w-10 h-10 rounded-md overflow-hidden border border-stone-200/80 dark:border-stone-700 bg-stone-900 shrink-0">
-                        <SmartImage
-                          src={tr.cover}
-                          alt={tr.title}
-                          fallbackTitle={tr.title}
-                          darkFallback
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p
-                          className={`text-sm font-medium leading-snug truncate ${
+                        <span
+                          className={`w-7 text-right text-xs font-mono tabular-nums shrink-0 ${
                             isCurrent
-                              ? "text-[#A30000] dark:text-[#F87171]"
-                              : "text-[#141414] dark:text-stone-100 group-hover:text-[#A30000] dark:group-hover:text-[#F87171]"
+                              ? "text-[#A30000] dark:text-[#F87171] font-semibold"
+                              : "text-stone-400 dark:text-stone-500"
                           }`}
                         >
-                          {tr.title}
-                        </p>
-                        <p className="text-xs text-stone-500 dark:text-stone-400 truncate mt-0.5">
-                          {tr.artist}
-                        </p>
-                      </div>
-                    </button>
+                          {String(trIdx + 1).padStart(2, "0")}
+                        </span>
+                        <div className="w-10 h-10 rounded-md overflow-hidden border border-stone-200/80 dark:border-stone-700 bg-stone-900 shrink-0">
+                          <SmartImage
+                            src={tr.cover}
+                            alt={tr.title}
+                            fallbackTitle={tr.title}
+                            darkFallback
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p
+                            className={`text-sm font-medium leading-snug truncate ${
+                              isCurrent
+                                ? "text-[#A30000] dark:text-[#F87171]"
+                                : "text-[#141414] dark:text-stone-100 group-hover:text-[#A30000] dark:group-hover:text-[#F87171]"
+                            }`}
+                          >
+                            {tr.title}
+                          </p>
+                          <p className="text-xs text-stone-500 dark:text-stone-400 truncate mt-0.5">
+                            {tr.artist}
+                            {tr.duration ? ` · ${tr.duration}` : ""}
+                          </p>
+                        </div>
+                      </button>
+
+                      <a
+                        href={tr.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${tr.title} — YouTube Music`}
+                        title={tr.title}
+                        className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-stone-400 hover:text-[#A30000] dark:hover:text-[#F87171] hover:bg-stone-200/60 dark:hover:bg-stone-800 transition-colors shrink-0"
+                      >
+                        <ArrowUpRight className="w-4 h-4" />
+                      </a>
+                    </div>
                   );
                 })}
               </div>

@@ -9,8 +9,7 @@ import { getReviewContent } from "@/pages/reviews/data";
 
 import type { ReviewMeta } from "@indago/hyper-down";
 
-/** Renders a review's MDX body inline on its subject's own page (game/book),
- *  instead of just linking out to `/reviews/<slug>`. */
+/** Renders a review's MDX body inline on its subject's own page (game/book/cinema). */
 export function ReviewSection({ review }: { review?: ReviewMeta }) {
   const { displayLocale } = useLocale();
   const { t } = useTranslation();
@@ -20,9 +19,9 @@ export function ReviewSection({ review }: { review?: ReviewMeta }) {
   const Content = getReviewContent(review.slug, review.locale);
 
   return (
-    <div className="mt-10 pt-8 border-t border-gray-800">
-      <div className="flex items-center gap-2 mb-4 text-sm text-gray-500">
-        <MessageSquareIcon className="size-4" />
+    <div className="mt-10 pt-8 border-t border-stone-200 dark:border-stone-800">
+      <div className="flex items-center gap-2 mb-4 text-sm text-stone-500 dark:text-stone-400">
+        <MessageSquareIcon className="size-4 text-[#A30000] dark:text-[#F87171]" />
         <span>{t(($) => $.reviews.kind[review.kind as NonNullable<typeof review.kind>])}</span>
         {review.date && (
           <span suppressHydrationWarning>
@@ -37,12 +36,16 @@ export function ReviewSection({ review }: { review?: ReviewMeta }) {
         )}
       </div>
 
-      <div className="prose prose-invert prose-ul:list-disc prose-ol:list-decimal prose-li:marker:text-brand-400 max-w-none">
+      <div className="prose dark:prose-invert max-w-none">
         <MdxRender
           content={Content}
           components={[mdxComponents]}
           fallback={<ContentSkeleton />}
-          empty={<div className="text-gray-400">{t(($) => $.reviews.contentNotFound)}</div>}
+          empty={
+            <div className="text-stone-500 dark:text-stone-400">
+              {t(($) => $.reviews.contentNotFound)}
+            </div>
+          }
         />
       </div>
     </div>
@@ -51,8 +54,8 @@ export function ReviewSection({ review }: { review?: ReviewMeta }) {
 
 const ContentSkeleton = () => (
   <div className="animate-pulse space-y-4 my-4">
-    <div className="h-4 bg-gray-800 rounded w-3/4" />
-    <div className="h-4 bg-gray-800 rounded w-full" />
-    <div className="h-4 bg-gray-800 rounded w-5/6" />
+    <div className="h-4 bg-stone-200 dark:bg-stone-800 rounded w-3/4" />
+    <div className="h-4 bg-stone-200 dark:bg-stone-800 rounded w-full" />
+    <div className="h-4 bg-stone-200 dark:bg-stone-800 rounded w-5/6" />
   </div>
 );

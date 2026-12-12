@@ -46,8 +46,8 @@ export function Header({
   const [mobileOpen, setMobileOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const isCinemaOrGames = currentRoute === "cinema" || currentRoute === "games";
-  const useLightLogo = theme === "dark" || isCinemaOrGames;
+  const isLinksPage = currentRoute === "links";
+  const useLightLogo = theme === "dark";
   const isArchiveActive = ["music", "books", "games", "cinema", "reviews", "about"].includes(
     currentRoute,
   );
@@ -100,187 +100,170 @@ export function Header({
 
   const navLinkClass = (active: boolean) =>
     `relative py-1 text-[13px] tracking-[0.01em] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-      isCinemaOrGames
-        ? active
-          ? 'text-white font-medium after:content-[""] after:absolute after:left-0 after:right-0 after:-bottom-1 after:h-[1px] after:bg-[#C60000]'
-          : "text-stone-400 hover:text-stone-100"
-        : active
-          ? 'text-[#141414] dark:text-white font-medium after:content-[""] after:absolute after:left-0 after:right-0 after:-bottom-1 after:h-[1px] after:bg-[#C60000]'
-          : "text-stone-500 dark:text-stone-400 hover:text-[#141414] dark:hover:text-stone-100"
+      active
+        ? 'text-[#141414] dark:text-white font-medium after:content-[""] after:absolute after:left-0 after:right-0 after:-bottom-1 after:h-[1px] after:bg-[#C60000]'
+        : "text-stone-500 dark:text-stone-400 hover:text-[#141414] dark:hover:text-stone-100"
     }`;
 
   return (
     <>
-      <header
-        className={`sticky top-0 z-50 border-b transition-colors duration-200 ${
-          isCinemaOrGames
-            ? "bg-[#0B0B0D]/82 border-white/[0.06] text-white backdrop-blur-xl"
-            : "bg-[#F9F8F6]/82 dark:bg-[#0D0D0E]/82 border-stone-200/70 dark:border-white/[0.06] text-[#141414] dark:text-stone-100 backdrop-blur-xl"
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-8">
-          <button
-            type="button"
-            onClick={() => go("home")}
-            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer group"
-            aria-label={t(($) => $.nav.goHome)}
-          >
-            <ZauLogo
-              variant={useLightLogo ? "light" : "dark"}
-              className="w-[26px] h-[26px] transition-transform duration-200 group-hover:scale-105"
-            />
-            <span className="font-serif text-[16px] font-medium tracking-tight">Zaú Júlio</span>
-          </button>
-
-          <nav
-            aria-label={t(($) => $.nav.primaryNav)}
-            className="hidden md:flex items-center gap-7"
-          >
+      {isLinksPage ? (
+        <header
+          data-links-minimal="true"
+          className="fixed top-0 inset-x-0 z-50 bg-transparent border-0 pointer-events-none"
+        >
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-end">
             <button
               type="button"
-              onClick={() => go("home")}
-              className={navLinkClass(currentRoute === "home")}
-            >
-              {t(($) => $.nav.home)}
-            </button>
-            <button
-              type="button"
-              onClick={() => go("articles")}
-              className={navLinkClass(currentRoute === "articles")}
-            >
-              {t(($) => $.nav.articles)}
-            </button>
-            <button
-              type="button"
-              onClick={() => go("photography")}
-              className={navLinkClass(currentRoute === "photography")}
-            >
-              {t(($) => $.nav.photography)}
-            </button>
-            <button
-              type="button"
-              onClick={() => go("cooking")}
-              className={navLinkClass(currentRoute === "cooking")}
-            >
-              {t(($) => $.nav.cooking)}
-            </button>
-
-            <div className="relative" ref={dropdownRef}>
-              <button
-                type="button"
-                onClick={() => setArchiveOpen((prev) => !prev)}
-                aria-expanded={archiveOpen}
-                aria-haspopup="menu"
-                className={`inline-flex items-center gap-1 ${navLinkClass(isArchiveActive)}`}
-              >
-                <span>{t(($) => $.nav.archive)}</span>
-                <ChevronDown
-                  className={`w-3 h-3 opacity-65 transition-transform duration-150 ${
-                    archiveOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-
-              {archiveOpen && (
-                <div
-                  role="menu"
-                  className={`absolute right-0 mt-3 w-64 rounded-lg border p-1.5 shadow-xl backdrop-blur-xl ${
-                    isCinemaOrGames
-                      ? "bg-[#141416]/95 border-stone-800 text-stone-100"
-                      : "bg-[#FFFFFF]/95 dark:bg-[#141416]/95 border-stone-200/90 dark:border-stone-800 text-[#141414] dark:text-stone-100"
-                  }`}
-                >
-                  {archiveSpaces.map((space) => {
-                    const active = currentRoute === space.route;
-                    return (
-                      <button
-                        key={space.route}
-                        type="button"
-                        role="menuitem"
-                        onClick={() => go(space.route)}
-                        className={`w-full text-left px-3 py-2 rounded-md transition-colors flex flex-col cursor-pointer ${
-                          active
-                            ? isCinemaOrGames
-                              ? "bg-white/[0.08] text-white"
-                              : "bg-stone-100 dark:bg-white/[0.07] text-[#A30000] dark:text-[#F87171]"
-                            : isCinemaOrGames
-                              ? "hover:bg-white/[0.05]"
-                              : "hover:bg-stone-100/70 dark:hover:bg-white/[0.05]"
-                        }`}
-                      >
-                        <span className="text-[13px] font-medium">{space.label}</span>
-                        <span
-                          className={`text-[11px] ${
-                            isCinemaOrGames
-                              ? "text-stone-400"
-                              : "text-stone-500 dark:text-stone-400"
-                          }`}
-                        >
-                          {space.desc}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </nav>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden md:flex items-center gap-1">
-              <PreferencesControls
-                locale={locale}
-                onChangeLocale={onChangeLocale}
-                theme={theme}
-                onToggleTheme={onToggleTheme}
-                forceDarkSurface={isCinemaOrGames}
-                dropdownDirection="down"
-                minimal
-              />
-            </div>
-
-            <span
-              aria-hidden="true"
-              className={`hidden md:block w-px h-3.5 mx-1 ${
-                isCinemaOrGames ? "bg-stone-800" : "bg-stone-300/80 dark:bg-stone-800"
-              }`}
-            />
-
-            <button
-              type="button"
-              onClick={() => go("links")}
-              className={`hidden md:inline-flex items-center gap-1 py-1 text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                currentRoute === "links"
-                  ? "text-[#A30000] dark:text-[#F87171]"
-                  : isCinemaOrGames
-                    ? "text-stone-200 hover:text-white"
-                    : "text-[#141414] dark:text-stone-200 hover:text-[#A30000] dark:hover:text-[#F87171]"
-              }`}
-            >
-              <span>{t(($) => $.nav.contact)}</span>
-              <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
-            </button>
-
-            <button
-              type="button"
+              data-testid="links-menu-trigger"
               onClick={() => setMobileOpen(true)}
               aria-label={t(($) => $.nav.openMenu)}
               aria-expanded={mobileOpen}
-              className={`md:hidden inline-flex items-center justify-center w-10 h-10 -mr-2 rounded-lg transition-colors cursor-pointer ${
-                isCinemaOrGames
-                  ? "text-stone-200 hover:text-white hover:bg-white/[0.06]"
-                  : "text-[#141414] dark:text-stone-200 hover:bg-stone-200/50 dark:hover:bg-white/[0.06]"
-              }`}
+              className="pointer-events-auto inline-flex items-center justify-center w-10 h-10 -mr-2 rounded-lg text-[#141414] dark:text-stone-200 hover:bg-stone-200/50 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
           </div>
-        </div>
-      </header>
+        </header>
+      ) : (
+        <header className="sticky top-0 z-50 border-b transition-colors duration-200 bg-[#F9F8F6]/85 dark:bg-[#0D0D0E]/82 border-stone-200/80 dark:border-white/[0.06] text-[#141414] dark:text-stone-100 backdrop-blur-xl">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-8">
+            <button
+              type="button"
+              onClick={() => go("home")}
+              className="flex items-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer group"
+              aria-label={t(($) => $.nav.goHome)}
+            >
+              <ZauLogo
+                variant={useLightLogo ? "light" : "dark"}
+                className="w-[26px] h-[26px] transition-transform duration-200 group-hover:scale-105"
+              />
+              <span className="font-serif text-[16px] font-medium tracking-tight">Zaú Júlio</span>
+            </button>
+
+            <nav
+              aria-label={t(($) => $.nav.primaryNav)}
+              className="hidden md:flex items-center gap-7"
+            >
+              <button
+                type="button"
+                onClick={() => go("home")}
+                className={navLinkClass(currentRoute === "home")}
+              >
+                {t(($) => $.nav.home)}
+              </button>
+              <button
+                type="button"
+                onClick={() => go("articles")}
+                className={navLinkClass(currentRoute === "articles")}
+              >
+                {t(($) => $.nav.articles)}
+              </button>
+              <button
+                type="button"
+                onClick={() => go("photography")}
+                className={navLinkClass(currentRoute === "photography")}
+              >
+                {t(($) => $.nav.photography)}
+              </button>
+              <button
+                type="button"
+                onClick={() => go("cooking")}
+                className={navLinkClass(currentRoute === "cooking")}
+              >
+                {t(($) => $.nav.cooking)}
+              </button>
+
+              <div className="relative" ref={dropdownRef}>
+                <button
+                  type="button"
+                  onClick={() => setArchiveOpen((prev) => !prev)}
+                  aria-expanded={archiveOpen}
+                  aria-haspopup="menu"
+                  className={`inline-flex items-center gap-1 ${navLinkClass(isArchiveActive)}`}
+                >
+                  <span>{t(($) => $.nav.archive)}</span>
+                  <ChevronDown
+                    className={`w-3 h-3 opacity-65 transition-transform duration-150 ${
+                      archiveOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {archiveOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 mt-3 w-64 rounded-lg border p-1.5 shadow-xl backdrop-blur-xl bg-[#FFFFFF]/95 dark:bg-[#141416]/95 border-stone-200/90 dark:border-stone-800 text-[#141414] dark:text-stone-100"
+                  >
+                    {archiveSpaces.map((space) => {
+                      const active = currentRoute === space.route;
+                      return (
+                        <button
+                          key={space.route}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => go(space.route)}
+                          className={`w-full text-left px-3 py-2 rounded-md transition-colors flex flex-col cursor-pointer ${
+                            active
+                              ? "bg-stone-100 dark:bg-white/[0.07] text-[#A30000] dark:text-[#F87171]"
+                              : "hover:bg-stone-100/70 dark:hover:bg-white/[0.05]"
+                          }`}
+                        >
+                          <span className="text-[13px] font-medium">{space.label}</span>
+                          <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                            {space.desc}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </nav>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="hidden md:flex items-center gap-1">
+                <PreferencesControls
+                  locale={locale}
+                  onChangeLocale={onChangeLocale}
+                  theme={theme}
+                  onToggleTheme={onToggleTheme}
+                  dropdownDirection="down"
+                  minimal
+                />
+              </div>
+
+              <span
+                aria-hidden="true"
+                className="hidden md:block w-px h-3.5 mx-1 bg-stone-300/80 dark:bg-stone-800"
+              />
+
+              <button
+                type="button"
+                onClick={() => go("links")}
+                className="hidden md:inline-flex items-center gap-1 py-1 text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer text-[#141414] dark:text-stone-200 hover:text-[#A30000] dark:hover:text-[#F87171]"
+              >
+                <span>{t(($) => $.nav.contact)}</span>
+                <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMobileOpen(true)}
+                aria-label={t(($) => $.nav.openMenu)}
+                aria-expanded={mobileOpen}
+                className="md:hidden inline-flex items-center justify-center w-10 h-10 -mr-2 rounded-lg transition-colors cursor-pointer text-[#141414] dark:text-stone-200 hover:bg-stone-200/50 dark:hover:bg-white/[0.06]"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+        </header>
+      )}
 
       <AnimatePresence>
         {mobileOpen && (
-          <div className="fixed inset-0 z-50 md:hidden">
+          <div className={`fixed inset-0 z-50 ${isLinksPage ? "" : "md:hidden"}`}>
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}

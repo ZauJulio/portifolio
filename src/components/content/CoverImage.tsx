@@ -41,7 +41,7 @@ export function CoverImage({ src, alt, maxHeightClass, fill }: CoverImageProps) 
   }, [isOpen]);
 
   const containerClass = `group relative w-full ${
-    fill ? "h-full px-0" : "rounded-2xl bg-black/40 px-2"
+    fill ? "h-full px-0" : "rounded-2xl bg-stone-200/70 dark:bg-black/40 px-2"
   } overflow-hidden transition-[max-height] duration-300 ${
     maxHeightClass || "max-h-[400px]"
   } hover:max-h-[70vh]`;

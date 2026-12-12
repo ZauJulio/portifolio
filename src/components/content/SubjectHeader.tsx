@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 
+import { SmartImage } from "@/components/design/SmartImage";
 import { Link } from "@/components/navigation/Link";
 import { getAverageColor } from "@/utils/quantize-color";
 
@@ -8,7 +9,7 @@ import { CoverImage } from "./CoverImage";
 import { ShareButton } from "./ShareButton";
 
 type SubjectVariant = "movie" | "game" | "book";
-type SubjectStyles = { glow: string; poster: string; title: string };
+type SubjectStyles = { glow: string; poster: string };
 
 interface SubjectHeaderProps {
   cover: string;
@@ -16,37 +17,26 @@ interface SubjectHeaderProps {
   meta: ReactNode;
   description?: string;
   variant: SubjectVariant;
-  /** Logical path to the content's own detail page; when set, the cover becomes
-   *  a link to it (left-click navigates, right-click offers "open link"). */
   slugHref?: string;
-  /** External access links (streaming / stores) rendered as an "Available on" row. */
   links?: AccessLink[];
-  /** Override the auto-detected accent color (raw "r g b" channels). */
   accentColor?: string;
 }
 
-// Utilize CSS variables within Tailwind arbitrary values
 const variantStyles: Record<SubjectVariant, SubjectStyles> = {
   movie: {
-    glow: "bg-[rgb(var(--accent)_/_0.2)]",
+    glow: "bg-[rgb(var(--accent)_/_0.18)]",
     poster:
-      "rounded-2xl ring-1 ring-[rgb(var(--accent)_/_0.3)] shadow-lg shadow-[rgb(var(--accent)_/_0.1)]",
-    title:
-      "bg-linear-to-l from-white from-15% to-[rgb(var(--accent))] bg-clip-text text-transparent",
+      "rounded-2xl ring-1 ring-stone-200 dark:ring-[rgb(var(--accent)_/_0.3)] shadow-lg shadow-black/15 dark:shadow-[rgb(var(--accent)_/_0.15)]",
   },
   game: {
-    glow: "bg-[rgb(var(--accent)_/_0.2)]",
+    glow: "bg-[rgb(var(--accent)_/_0.18)]",
     poster:
-      "rounded-xl ring-2 ring-[rgb(var(--accent)_/_0.3)] shadow-lg shadow-[rgb(var(--accent)_/_0.1)]",
-    title:
-      "bg-linear-to-l from-white from-15% to-[rgb(var(--accent))] bg-clip-text text-transparent",
+      "rounded-xl ring-1 ring-stone-200 dark:ring-[rgb(var(--accent)_/_0.3)] shadow-lg shadow-black/15 dark:shadow-[rgb(var(--accent)_/_0.15)]",
   },
   book: {
-    glow: "bg-[rgb(var(--accent)_/_0.2)]",
+    glow: "bg-[rgb(var(--accent)_/_0.18)]",
     poster:
-      "rounded-md ring-1 ring-[rgb(var(--accent)_/_0.3)] shadow-xl shadow-[rgb(var(--accent)_/_0.1)] -rotate-2 hover:rotate-0 transition-transform duration-300",
-    title:
-      "bg-linear-to-l from-white from-15% to-[rgb(var(--accent))] bg-clip-text text-transparent",
+      "rounded-md ring-1 ring-stone-200 dark:ring-[rgb(var(--accent)_/_0.3)] shadow-xl shadow-black/15 dark:shadow-[rgb(var(--accent)_/_0.15)] -rotate-1 hover:rotate-0 transition-transform duration-300",
   },
 };
 
@@ -61,7 +51,7 @@ export function SubjectHeader({
   accentColor,
 }: SubjectHeaderProps) {
   const styles = variantStyles[variant];
-  const [fetchedAccentRGB, setFetchedAccentRGB] = useState<string>("0 0 0");
+  const [fetchedAccentRGB, setFetchedAccentRGB] = useState<string>("163 0 0");
 
   const explicitAccentRGB = accentColor
     ? (() => {
@@ -101,10 +91,11 @@ export function SubjectHeader({
         >
           {slugHref ? (
             <Link to={slugHref} className="block h-full w-full" aria-label={title} title={title}>
-              <img
+              <SmartImage
                 src={cover}
                 alt={title}
                 className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                loading="eager"
               />
             </Link>
           ) : (
@@ -115,20 +106,20 @@ export function SubjectHeader({
 
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-4">
-          <h1
-            className={`text-3xl md:text-4xl font-bold transition-colors duration-700 ${styles.title}`}
-          >
+          <h1 className="font-serif text-3xl md:text-4xl font-medium tracking-tight text-[#141414] dark:text-white transition-colors">
             {title}
           </h1>
           <ShareButton title={`Zau Julio | ${title}`} description={description} />
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 mt-3 text-sm text-gray-400 transition-colors duration-300">
+        <div className="flex flex-wrap items-center gap-3 mt-3 text-sm text-stone-600 dark:text-stone-400 transition-colors duration-300">
           {meta}
         </div>
 
         {description && (
-          <p className="text-gray-400 mt-4 max-w-2xl leading-relaxed">{description}</p>
+          <p className="text-stone-700 dark:text-stone-300 mt-4 max-w-2xl leading-relaxed">
+            {description}
+          </p>
         )}
 
         <AccessLinks links={links} />

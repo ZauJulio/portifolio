@@ -55,18 +55,26 @@ const ThemeContext = createContext<ThemeContextValue>({
   toggleTheme: () => {},
 });
 
+function applyDocumentTheme(next: ThemeMode) {
+  if (typeof document === "undefined") return;
+  document.documentElement.classList.toggle("dark", next === "dark");
+  document.documentElement.style.colorScheme = next;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute("content", next === "dark" ? "#0D0D0F" : "#F6F4EF");
+  }
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   // Always start with "dark" during SSR & initial client hydration via getServerSnapshot.
   const theme = useSyncExternalStore(subscribeTheme, readStoredTheme, getServerThemeSnapshot);
 
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
+    applyDocumentTheme(theme);
   }, [theme]);
 
   const setTheme = useCallback((next: ThemeMode) => {
-    if (typeof document !== "undefined") {
-      document.documentElement.classList.toggle("dark", next === "dark");
-    }
+    applyDocumentTheme(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
