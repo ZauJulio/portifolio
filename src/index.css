@@ -1,0 +1,586 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-serif: "Fraunces", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-hand: "Patrick Hand", "Segoe Print", cursive;
+
+  --color-paper: #F9F8F6;
+  --color-paper-muted: #F1EFEA;
+  --color-ink: #141414;
+  --color-ink-muted: #57534E;
+  --color-crimson: #A30000;
+  --color-crimson-bright: #C60000;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-editorial {
+    text-wrap: balance;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #C60000;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-vinyl-spin {
+  animation: vinyl-spin 5.5s linear infinite;
+}
+
+.animate-vinyl-paused {
+  animation: vinyl-spin 5.5s linear infinite;
+  animation-play-state: paused;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Perforated paper edge effect for restaurant comandas */
+.comanda-edge-bottom {
+  background-image: radial-gradient(circle at 8px 100%, transparent 5px, #FFFFFF 5.5px);
+  background-size: 16px 10px;
+  background-repeat: repeat-x;
+}
+
+.dark .comanda-edge-bottom {
+  background-image: radial-gradient(circle at 8px 100%, transparent 5px, #19191B 5.5px);
+}
+
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+/* Subtle lined kitchen order pad paper for handwritten comanda entries */
+.comanda-ruled-paper {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 27px,
+    rgba(120, 113, 108, 0.14) 27px,
+    rgba(120, 113, 108, 0.14) 28px
+  );
+}
+
+.dark .comanda-ruled-paper {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 27px,
+    rgba(168, 162, 158, 0.1) 27px,
+    rgba(168, 162, 158, 0.1) 28px
+  );
+}
+
+/* Syntax Highlighting — Editorial Obsidian & Crimson Palette */
+.hljs-editorial {
+  color: #e7e5e4;
+}
+.hljs-editorial .hljs-comment,
+.hljs-editorial .hljs-quote {
+  color: #78716c;
+  font-style: italic;
+}
+.hljs-editorial .hljs-keyword,
+.hljs-editorial .hljs-selector-tag,
+.hljs-editorial .hljs-meta-keyword,
+.hljs-editorial .hljs-doctag {
+  color: #f87171;
+  font-weight: 500;
+}
+.hljs-editorial .hljs-string,
+.hljs-editorial .hljs-regexp,
+.hljs-editorial .hljs-addition,
+.hljs-editorial .hljs-template-variable {
+  color: #fbbf24;
+}
+.hljs-editorial .hljs-number,
+.hljs-editorial .hljs-literal,
+.hljs-editorial .hljs-symbol,
+.hljs-editorial .hljs-bullet {
+  color: #c4b5fd;
+}
+.hljs-editorial .hljs-title,
+.hljs-editorial .hljs-title.function_,
+.hljs-editorial .hljs-section,
+.hljs-editorial .hljs-name {
+  color: #7dd3fc;
+}
+.hljs-editorial .hljs-type,
+.hljs-editorial .hljs-built_in,
+.hljs-editorial .hljs-title.class_,
+.hljs-editorial .hljs-class .hljs-title {
+  color: #6ee7b7;
+}
+.hljs-editorial .hljs-attr,
+.hljs-editorial .hljs-attribute,
+.hljs-editorial .hljs-property,
+.hljs-editorial .hljs-variable {
+  color: #fed7aa;
+}
+.hljs-editorial .hljs-meta,
+.hljs-editorial .hljs-params,
+.hljs-editorial .hljs-subst {
+  color: #d6d3d1;
+}
+.hljs-editorial .hljs-deletion {
+  color: #fca5a5;
+}
+.hljs-editorial .hljs-punctuation,
+.hljs-editorial .hljs-operator {
+  color: #a8a29e;
+}
+
+/* Mermaid SVG Diagram Layout */
+.mermaid-svg-host svg {
+  display: block;
+  height: auto;
+  margin-inline: auto;
+}
+.mermaid-svg-flow svg {
+  max-width: 100%;
+}
+.mermaid-svg-sequence svg {
+  width: auto !important;
+  max-width: none !important;
+  min-width: 820px;
+}
+.mermaid-svg-expanded svg {
+  width: auto !important;
+  max-width: none !important;
+}
+.mermaid-svg-host .node rect,
+.mermaid-svg-host .node polygon {
+  rx: 6px;
+  ry: 6px;
+}
+.mermaid-svg-host .edgeLabel {
+  font-size: 11.5px;
+}
+
+@keyframes caret-blink {
+  0%, 45% {
+    opacity: 1;
+  }
+  50%, 95% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-caret-blink {
+  animation: caret-blink 1.05s step-end infinite;
+}
+
+/* Hero Architectural Glow & Masked Dot Grid */
+.hero-architectural-grid {
+  background-image: radial-gradient(circle, rgba(20, 20, 20, 0.12) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 55% 40%, #000 18%, transparent 78%);
+  mask-image: radial-gradient(ellipse 75% 70% at 55% 40%, #000 18%, transparent 78%);
+}
+
+.dark .hero-architectural-grid {
+  background-image: radial-gradient(circle, rgba(245, 245, 244, 0.14) 1px, transparent 1px);
+}
+
+@keyframes hero-glow-drift-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(-28px, 18px, 0) scale(1.09);
+    opacity: 1;
+  }
+}
+
+@keyframes hero-glow-drift-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(32px, -22px, 0) scale(1.1);
+    opacity: 0.95;
+  }
+}
+
+.hero-glow-crimson {
+  background: radial-gradient(circle, rgba(198, 0, 0, 0.095) 0%, rgba(198, 0, 0, 0.03) 45%, transparent 72%);
+  animation: hero-glow-drift-a 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.dark .hero-glow-crimson {
+  background: radial-gradient(circle, rgba(198, 0, 0, 0.24) 0%, rgba(163, 0, 0, 0.08) 46%, transparent 72%);
+}
+
+.hero-glow-ambient {
+  background: radial-gradient(circle, rgba(168, 162, 158, 0.18) 0%, rgba(214, 211, 209, 0.05) 48%, transparent 72%);
+  animation: hero-glow-drift-b 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.dark .hero-glow-ambient {
+  background: radial-gradient(circle, rgba(214, 211, 209, 0.09) 0%, rgba(198, 0, 0, 0.05) 48%, transparent 72%);
+}
+
+.hero-shimmer-line {
+  background: linear-gradient(90deg, transparent 0%, rgba(198, 0, 0, 0.35) 50%, transparent 100%);
+}
+
+/* Digital Garden SVG Micro-Animations */
+@keyframes garden-signal {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes garden-dash-draw {
+  0%, 100% {
+    stroke-dashoffset: 0;
+    opacity: 0.9;
+  }
+  50% {
+    stroke-dashoffset: 24;
+    opacity: 0.55;
+  }
+}
+
+@keyframes garden-pulse-soft {
+  0%, 100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes garden-masonry-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(4px, -5px, 0);
+  }
+}
+
+@keyframes garden-focus-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.045);
+    opacity: 1;
+  }
+}
+
+@keyframes garden-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes garden-sway {
+  0%, 100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+
+@keyframes garden-tonearm {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(2.6deg);
+  }
+}
+
+@keyframes garden-beam-breathe {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes garden-book-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3.5px);
+  }
+}
+
+@keyframes garden-ribbon {
+  0%, 100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes garden-crt-sweep {
+  0% {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(138px);
+    opacity: 0;
+  }
+}
+
+@keyframes garden-film-roll {
+  from {
+    transform: translateX(0px);
+  }
+  to {
+    transform: translateX(-52px);
+  }
+}
+
+@keyframes garden-playhead {
+  0%, 100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(96px);
+  }
+}
+
+.garden-signal-flow {
+  animation: garden-signal 2.4s linear infinite;
+}
+.garden-dash-flow {
+  animation: garden-dash-draw 4.8s ease-in-out infinite;
+}
+.garden-pulse-soft {
+  animation: garden-pulse-soft 3.2s ease-in-out infinite;
+}
+.garden-masonry-drift {
+  animation: garden-masonry-drift 7.5s ease-in-out infinite;
+}
+.garden-focus-breathe {
+  animation: garden-focus-breathe 3.6s ease-in-out infinite;
+}
+.garden-aperture-spin {
+  animation: garden-spin-slow 24s linear infinite;
+}
+.garden-ticket-sway-left {
+  animation: garden-sway 5.2s ease-in-out infinite;
+}
+.garden-ticket-sway-center {
+  animation: garden-sway 4.4s ease-in-out -1.4s infinite;
+}
+.garden-ticket-sway-right {
+  animation: garden-sway 5.8s ease-in-out -2.6s infinite;
+}
+.garden-vinyl-rotate {
+  animation: garden-spin-slow 9s linear infinite;
+}
+.group:hover .garden-vinyl-rotate {
+  animation-duration: 3.6s;
+}
+.garden-tonearm-track {
+  animation: garden-tonearm 6s ease-in-out infinite;
+}
+.garden-beam-breathe {
+  animation: garden-beam-breathe 4.6s ease-in-out infinite;
+}
+.garden-book-float {
+  animation: garden-book-float 5s ease-in-out infinite;
+}
+.garden-ribbon-sway {
+  animation: garden-ribbon 4.2s ease-in-out infinite;
+}
+.garden-crt-sweep {
+  animation: garden-crt-sweep 3.8s linear infinite;
+}
+.garden-film-roll {
+  animation: garden-film-roll 3.2s linear infinite;
+}
+.garden-playhead-glide {
+  animation: garden-playhead 7s ease-in-out infinite;
+}
+
+/* Record Store & Turntable Tactile Analog Textures */
+.record-store-grain {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 0),
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+  background-size: 4px 4px, 100% 100%;
+}
+
+.turntable-brushed-plinth {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      rgba(0, 0, 0, 0.09) 1px,
+      rgba(0, 0, 0, 0.09) 3px
+    ),
+    radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.05), transparent 56%);
+}
+
+.turntable-paper-fiber {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* Music Hero Borderless Liquid Glass Elevation & Ambilight Animations */
+@keyframes music-ambilight-breathe {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.02);
+    opacity: 0.48;
+  }
+  50% {
+    transform: translate3d(0, -2px, 0) scale(1.08);
+    opacity: 0.72;
+  }
+}
+
+@keyframes music-liquid-float {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes music-glass-sheen {
+  0%, 18% {
+    transform: translate3d(-145%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  32% {
+    opacity: 0.85;
+  }
+  56% {
+    transform: translate3d(245%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(245%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+.music-ambilight-breathe {
+  animation: music-ambilight-breathe 8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.music-liquid-float {
+  animation: music-liquid-float 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.music-glass-sheen {
+  animation: music-glass-sheen 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Smooth CSS pen-stroke handwriting reveal for kitchen comandas */
+@keyframes handwriting-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.3;
+  }
+  to {
+    clip-path: inset(0 0% 0 0);
+    opacity: 1;
+  }
+}
+
+.animate-handwriting-reveal {
+  animation: handwriting-reveal var(--write-duration, 0.58s) cubic-bezier(0.22, 0.85, 0.36, 1) var(--write-delay, 0s) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-vinyl-spin,
+  .animate-caret-blink,
+  .hero-glow-crimson,
+  .hero-glow-ambient,
+  .garden-signal-flow,
+  .garden-dash-flow,
+  .garden-pulse-soft,
+  .garden-masonry-drift,
+  .garden-focus-breathe,
+  .garden-aperture-spin,
+  .garden-ticket-sway-left,
+  .garden-ticket-sway-center,
+  .garden-ticket-sway-right,
+  .garden-vinyl-rotate,
+  .garden-tonearm-track,
+  .garden-beam-breathe,
+  .garden-book-float,
+  .garden-ribbon-sway,
+  .garden-crt-sweep,
+  .garden-film-roll,
+  .garden-playhead-glide,
+  .music-ambilight-breathe,
+  .music-liquid-float,
+  .music-glass-sheen,
+  .animate-handwriting-reveal {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

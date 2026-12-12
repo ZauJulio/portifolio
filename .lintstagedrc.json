@@ -1,3 +1,0 @@
-{
-  "*.{js,ts,jsx,tsx}": ["oxlint", "oxfmt --write --no-error-on-unmatched-pattern"]
-}
