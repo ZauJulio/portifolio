@@ -17,7 +17,8 @@ tags:
     "TypeScript",
   ]
 categories: ["Engineering"]
-author: "Zau Julio"
+desks: ["arquitetura", "guias", "produto"]
+author: "Zaú Júlio"
 readingTime: "15 min de leitura"
 canonical: ""
 cover: "https://raw.githubusercontent.com/ZauJulio/indago/refs/heads/main/packages/HyperDown/assets/cover.webp"
@@ -39,7 +40,7 @@ HyperDown é o coração de tudo.
 
 A maioria dos setups de "headless CMS" pede sempre as mesmas três coisas: rodar um serviço, pagar por
 ele e ir até a rede a cada requisição. O Indago faz a aposta oposta — **fazer tudo em tempo de
-build**. Seu conteúdo é só arquivos no seu repositório. Um plugin do Vite os lê, valida e emite
+build**. Seu conteúdo consiste apenas em arquivos no seu repositório. Um plugin do Vite os lê, valida e emite
 artefatos que os seus loaders no servidor consultam localmente. Não há **banco de dados no cliente**
 nem **API em runtime** para manter acordada.
 
@@ -80,7 +81,7 @@ presente. Escolha o seu framework e copie o comando:
 
 <ScaffoldBox projectName="my-app" />
 
-Ele cria o projeto, instala as dependências e te deixa a um comando do servidor de dev. Todos os
+Ele cria o projeto, instala as dependências e deixa você a um comando do servidor de dev. Todos os
 templates trazem as mesmas rotas e pastas de conteúdo, então o resto deste guia vale para qualquer
 framework escolhido.
 
@@ -139,7 +140,7 @@ as três ideias de armazenamento, uma a uma.
 contêm?" É a inversão clássica — em vez de `documento → termos`, ele guarda `termo → lista de
 documentos` (a lista de cada termo é sua **postings list**). É isso que transforma "encontre todo
 artigo que mencione `hyperdown`" numa busca de dicionário mais uma leitura de postings — `O(casos)` —
-em vez de um scan completo sobre todos os corpos. O **FTS5** do SQLite te dá esse índice invertido de
+em vez de um scan completo sobre todos os corpos. O **FTS5** do SQLite entrega esse índice invertido de
 graça, e o `ContentRepository` o usa como um filtro puro de pertinência:
 `id IN (SELECT rowid FROM article_fts WHERE article_fts MATCH '"hyper"*')`.
 
@@ -283,7 +284,7 @@ sequenceDiagram
 
 Duas coisas para notar. Primeiro, os metadados e o corpo viajam por **caminhos separados** — o loader
 recebe metadados serializáveis em JSON do SQLite, enquanto o corpo é resolvido do mapa de módulos no
-componente. Essa separação é exatamente o que o índice contentless te compra. Segundo, o match do FTS
+componente. Essa separação é exatamente o que o índice contentless garante. Segundo, o match do FTS
 roda entre **todos os locales** e mapeia de volta para slugs, então "slow" e "lenta" trazem o mesmo
 artigo; o filtro de `locale` então devolve uma linha por slug no idioma pedido.
 
@@ -376,7 +377,7 @@ flowchart LR
 
 O diagrama captura o contrato inteiro, e ele se apoia em duas garantias. **Conteúdo inválido quebra o
 build, não os seus usuários** — uma chave desconhecida (com `strict`) ou um tipo errado encerra o
-build com código não-zero (com `failOnError`), então dados quebrados nunca chegam à produção. E
+build com código diferente de zero (com `failOnError`), então dados quebrados nunca chegam à produção. E
 **conteúdo válido chega totalmente tipado** em cada import — sem interfaces escritas à mão para
 dessincronizar dos dados.
 
@@ -429,7 +430,7 @@ const page = paginate(ranked, { page: 1, pageSize: 10 });
 ## **HyperDown ou HyperJson?**
 
 Este título está em **negrito**, então a barra lateral o mantém expandido — é a decisão que a maioria
-dos leitores vem buscar. A regra de bolso segue o formato do seu conteúdo:
+dos leitores vem buscar. A regra prática segue o formato do seu conteúdo:
 
 - **Use o HyperDown** quando seu conteúdo for **prosa** — artigos, docs, receitas — que precise de
   renderização Markdown/MDX e busca full-text com SQLite.

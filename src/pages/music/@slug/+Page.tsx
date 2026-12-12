@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next";
 import { Loader2Icon, Music2Icon, PlayIcon } from "lucide-react";
 import { useData } from "vike-react/useData";
 
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { PageHeader } from "@/components/PageHeader";
-import { ShareButton } from "@/components/ShareButton";
+import { ShareButton } from "@/components/content/ShareButton";
+import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
+import { PageHeader } from "@/components/navigation/PageHeader";
 
 import { useYouTubePlaylist } from "../hooks/useYouTubePlaylist";
 

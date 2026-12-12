@@ -44,7 +44,7 @@ describe("SubjectCard", () => {
     expect(container.textContent).toContain("Jane Doe");
   });
 
-  it("renders a movie subject linking to its movies detail route", () => {
+  it("renders a movie subject linking to its cinema detail route", () => {
     const subject: Subject = {
       kind: "movie",
       item: {
@@ -60,7 +60,7 @@ describe("SubjectCard", () => {
     };
 
     const { container } = render(<SubjectCard subject={subject} />);
-    expect(container.querySelector('a[href*="/movies/1"]')).not.toBeNull();
+    expect(container.querySelector('a[href*="/cinema/1"]')).not.toBeNull();
     expect(container.textContent).toContain("Placeholder Movie One");
     expect(container.textContent).toContain("2024");
     expect(container.textContent).toContain("4.5 / 5");

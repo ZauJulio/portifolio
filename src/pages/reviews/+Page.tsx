@@ -1,20 +1,17 @@
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 
 import { useData } from "vike-react/useData";
 import { navigate } from "vike/client/router";
 
 import type { RouteId } from "@/components/design/Header";
 import { useLocale, withLocale } from "@/i18n";
-import { mapHyperdownReview } from "@/lib/cmsAdapter";
 import { ReviewsPage } from "@/views/ReviewsPage";
 
 import type { Data } from "./+data";
 
 export default function ReviewsIndexPage() {
   const { locale } = useLocale();
-  const { results } = useData<Data>();
-
-  const reviews = useMemo(() => results.map((item) => mapHyperdownReview(item)), [results]);
+  const { results: reviews } = useData<Data>();
 
   const handleNavigate = useCallback(
     (route: RouteId) => {

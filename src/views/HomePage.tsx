@@ -1,40 +1,56 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
+import enEducationJson from "@content/education/en/education.json";
+import ptBREducationJson from "@content/education/pt-BR/education.json";
+import languagesJson from "@content/languages/languages.json";
+import enPhotographyJson from "@content/photography/en/photography.json";
+import enProfileJson from "@content/profile/en/profile.json";
+import ptBRProfileJson from "@content/profile/pt-BR/profile.json";
+import enProjectsJson from "@content/projects/en/projects.json";
+import skillsJson from "@content/skills/skills.json";
 import { ArrowRight, ArrowUpRight, Eye, FileText, Github, Linkedin, Mail } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
-import { GardenIllustration } from "@/components/design/GardenIllustrations";
 import type { RouteId, ThemeMode } from "@/components/design/Header";
 import { SmartImage } from "@/components/design/SmartImage";
 import { TypewriterHeading } from "@/components/design/TypewriterHeading";
-import { useT } from "@/i18n/v2Translations";
-import {
-  formatDateShort,
-  getEducation,
-  getLanguages,
-  getProfile,
-  getProjects,
-  getSkills,
-  getThesis,
-  type ArticleItem,
-  type Locale,
-} from "@/lib/cmsAdapter";
+import { GardenIllustration } from "@/components/ilustrations/GardenIllustrations";
+import type { Locale } from "@/i18n";
+import { formatDateShort, getExperienceYears } from "@/utils/dateFormat";
 import {
   formatCompactReadingTime,
   formatVisitCount,
   usePathCount,
 } from "@/utils/editorialAnalytics";
-import { getExperienceYears } from "@/utils/portfolioLogic";
+import { getThumbnailSrc } from "@/utils/thumbnailUrl";
+
+import type { ArticleMeta } from "@indago/hyper-down";
+import type {
+  EducationItem,
+  Language,
+  ProfileContentSchema,
+  ProjectContent,
+  SkillCluster,
+} from "@indago/hyper-json";
 
 interface HomePageProps {
   locale: Locale;
   theme: ThemeMode;
-  articles: ArticleItem[];
+  articles: ArticleMeta[];
   onNavigate: (route: RouteId, slug?: string) => void;
 }
 
+function resolveArticleCover(rawCover?: string | null): string {
+  if (!rawCover) return "/covers/article-fallback.svg";
+  if (rawCover === "https://zaujulio.com/glitch-bg-1920.avif") {
+    return "/glitch-bg-1920.avif";
+  }
+  return rawCover;
+}
+
 export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps) {
-  const t = useT(locale);
+  const { t } = useTranslation();
   const heroRef = useRef<HTMLElement>(null);
   const targetYears = getExperienceYears(2017);
   const [displayedYears, setDisplayedYears] = useState<number>(targetYears);
@@ -47,12 +63,9 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
   useEffect(() => {
     if (typeof window === "undefined") return;
     const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced || targetYears <= 1) {
-      setDisplayedYears(targetYears);
-      return;
-    }
-    let current = 1;
-    setDisplayedYears(1);
+    if (prefersReduced || targetYears <= 1) return;
+
+    let current = 0;
     const interval = window.setInterval(() => {
       current += 1;
       setDisplayedYears(current);
@@ -70,19 +83,35 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
     const y = ((e.clientY - rect.top) / rect.height) * 100;
     setSpotlight({ x, y, active: true });
   };
-  const profile = getProfile(locale);
-  const education = getEducation(locale);
-  const skills = getSkills();
-  const languages = getLanguages();
-  const projects = getProjects();
-  const thesis = getThesis(locale);
+
+  const profile: ProfileContentSchema = locale === "pt" ? ptBRProfileJson : enProfileJson;
+  const experience = profile.experience ?? [];
+  const education: EducationItem[] =
+    (locale === "pt" ? ptBREducationJson : enEducationJson).items ?? [];
+  const skills: SkillCluster[] = skillsJson.clusters ?? [];
+  const languages: Language[] = languagesJson.items ?? [];
+  const projects: ProjectContent[] = enProjectsJson.projects ?? [];
+  const totalPhotos = useMemo(
+    () => enPhotographyJson.albums.reduce((acc, album) => acc + album.photos.length, 0),
+    [],
+  );
+
+  const thesis = {
+    name: t(($) => $.about.thesisName),
+    subtitle: t(($) => $.about.thesisSubtitle),
+    description: t(($) => $.about.thesisDescription),
+    image: "/thesis/thesis-features-analyzer.webp",
+    repo: "https://github.com/ZauJulio/FeaturesAnalyzer",
+  };
+
+  const latestArticle = articles[0];
   const latestArticleViews = usePathCount(
-    articles[0] ? `/articles/${articles[0].slug}` : "/",
+    latestArticle ? `/articles/${latestArticle.slug}` : "/",
     false,
   );
   usePathCount("/", true, "page");
 
-  const [activeClusterId, setActiveClusterId] = useState(skills[1]?.id || skills[0].id);
+  const [activeClusterId, setActiveClusterId] = useState(skills[1]?.id || skills[0]?.id || "");
   const activeCluster = skills.find((c) => c.id === activeClusterId) || skills[0];
 
   const gardenSpaces: {
@@ -94,46 +123,49 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
     {
       num: "01",
       route: "articles",
-      title: t.home.spaces.articlesTitle,
-      concept: t.home.spaces.articlesDesc,
+      title: t(($) => $.home.spaces.articlesTitle),
+      concept: t(($) => $.home.spaces.articlesDesc),
     },
     {
       num: "02",
       route: "photography",
-      title: t.home.spaces.photographyTitle,
-      concept: t.home.spaces.photographyDesc,
+      title: t(($) => $.home.spaces.photographyTitle),
+      concept: t(($) => $.home.spaces.photographyDesc),
     },
     {
       num: "03",
       route: "cooking",
-      title: t.home.spaces.cookingTitle,
-      concept: t.home.spaces.cookingDesc,
+      title: t(($) => $.home.spaces.cookingTitle),
+      concept: t(($) => $.home.spaces.cookingDesc),
     },
     {
       num: "04",
       route: "music",
-      title: t.home.spaces.musicTitle,
-      concept: t.home.spaces.musicDesc,
+      title: t(($) => $.home.spaces.musicTitle),
+      concept: t(($) => $.home.spaces.musicDesc),
     },
     {
       num: "05",
       route: "books",
-      title: t.home.spaces.booksTitle,
-      concept: t.home.spaces.booksDesc,
+      title: t(($) => $.home.spaces.booksTitle),
+      concept: t(($) => $.home.spaces.booksDesc),
     },
     {
       num: "06",
       route: "games",
-      title: t.home.spaces.gamesTitle,
-      concept: t.home.spaces.gamesDesc,
+      title: t(($) => $.home.spaces.gamesTitle),
+      concept: t(($) => $.home.spaces.gamesDesc),
     },
     {
       num: "07",
-      route: "movies",
-      title: t.home.spaces.moviesTitle,
-      concept: t.home.spaces.moviesDesc,
+      route: "cinema",
+      title: t(($) => $.home.spaces.moviesTitle),
+      concept: t(($) => $.home.spaces.moviesDesc),
     },
   ];
+
+  const githubUrl = profile.social.github || "https://github.com/ZauJulio";
+  const linkedinUrl = profile.social.linkedin || "https://www.linkedin.com/in/zaujulio";
 
   return (
     <div className="bg-[#F9F8F6] dark:bg-[#0D0D0E] text-[#141414] dark:text-stone-100 transition-colors duration-200">
@@ -180,21 +212,21 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
             <div className="lg:col-span-7 flex flex-col justify-between py-2">
               <div>
                 <p className="text-xs font-mono tracking-wider text-[#A30000] dark:text-[#E04F4F] mb-4">
-                  {t.home.kicker}
+                  {t(($) => $.home.kicker)}
                 </p>
                 <TypewriterHeading
-                  text={t.home.headline}
+                  text={t(($) => $.home.headline)}
                   className="font-serif text-[1.9rem] sm:text-[2.45rem] lg:text-[2.75rem] font-medium tracking-tight leading-[1.14] text-[#141414] dark:text-stone-50 max-w-2xl"
                 />
                 <p className="mt-6 text-base sm:text-[17px] leading-[1.7] text-stone-600 dark:text-stone-400 max-w-xl">
-                  {t.home.leadBefore}
+                  {t(($) => $.home.leadBefore)}
                   <span
                     data-testid="dynamic-experience-years"
                     className="font-mono font-semibold text-[#141414] dark:text-stone-100 tabular-nums"
                   >
                     {displayedYears}
                   </span>
-                  {t.home.leadAfter}
+                  {t(($) => $.home.leadAfter)}
                 </p>
               </div>
 
@@ -204,7 +236,7 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
                   onClick={() => onNavigate("articles")}
                   className="inline-flex items-center gap-2.5 px-6 py-3 rounded-lg bg-[#141414] dark:bg-stone-100 text-white dark:text-[#141414] text-sm font-medium hover:bg-[#A30000] dark:hover:bg-[#C60000] dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <span>{t.home.ctaArticles}</span>
+                  <span>{t(($) => $.home.ctaArticles)}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
 
@@ -215,12 +247,12 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-stone-300 dark:border-stone-700 text-sm font-medium text-[#141414] dark:text-stone-200 hover:border-[#141414] dark:hover:border-stone-400 transition-colors whitespace-nowrap"
                 >
                   <FileText className="w-4 h-4 text-stone-600 dark:text-stone-400" />
-                  <span>{t.home.ctaResume}</span>
+                  <span>{t(($) => $.home.ctaResume)}</span>
                 </a>
 
                 <div className="flex items-center gap-1 ml-1">
                   <a
-                    href={profile.social.github}
+                    href={githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="GitHub"
@@ -229,7 +261,7 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
                     <Github className="w-4 h-4" />
                   </a>
                   <a
-                    href={profile.social.linkedin}
+                    href={linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="LinkedIn"
@@ -254,19 +286,19 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
                 data-testid="hero-studio-dispatch"
                 className="h-full rounded-xl overflow-hidden border border-stone-200/80 dark:border-white/[0.08] bg-white/70 dark:bg-[#131315]/75 backdrop-blur-md flex flex-col justify-between"
               >
-                {articles[0] && (
+                {latestArticle && (
                   <button
                     type="button"
-                    onClick={() => onNavigate("articles", articles[0].slug)}
+                    onClick={() => onNavigate("articles", latestArticle.slug)}
                     className="group/dispatch text-left flex-1 flex flex-col cursor-pointer focus-visible:outline-none"
                   >
                     {/* Clean Uncluttered Cover Preview */}
                     <div className="relative h-40 sm:h-44 w-full overflow-hidden bg-[#111113] border-b border-stone-200/70 dark:border-white/[0.06]">
                       <SmartImage
-                        src={articles[0].cover}
-                        alt={articles[0].title}
-                        fallbackTitle={articles[0].title}
-                        fallbackSubtitle={articles[0].readingTime}
+                        src={getThumbnailSrc(resolveArticleCover(latestArticle.cover))}
+                        alt={latestArticle.title}
+                        fallbackTitle={latestArticle.title}
+                        fallbackSubtitle={latestArticle.readingTime || "5 min"}
                         darkFallback
                         loading="eager"
                         className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/dispatch:scale-[1.03]"
@@ -277,13 +309,14 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
                     <div className="p-6 flex-1 flex flex-col justify-between">
                       <div>
                         <p className="text-[11px] font-mono text-stone-500 dark:text-stone-400 tabular-nums">
-                          {t.home.latestArticle} · {formatDateShort(articles[0].date, locale)}
+                          {t(($) => $.home.latestArticle)} ·{" "}
+                          {formatDateShort(latestArticle.date, locale)}
                         </p>
                         <h2 className="mt-2.5 font-serif text-lg sm:text-[1.22rem] font-medium leading-snug text-[#141414] dark:text-stone-100 group-hover/dispatch:text-[#A30000] dark:group-hover/dispatch:text-[#F87171] transition-colors">
-                          {articles[0].title}
+                          {latestArticle.title}
                         </h2>
                         <p className="mt-2 text-[13px] leading-relaxed text-stone-500 dark:text-stone-400 line-clamp-2">
-                          {articles[0].description}
+                          {latestArticle.description}
                         </p>
                       </div>
 
@@ -292,7 +325,9 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
                           data-testid="home-article-meta"
                           className="flex items-center gap-2 font-mono text-stone-400 dark:text-stone-500 tabular-nums"
                         >
-                          <span>{formatCompactReadingTime(articles[0].readingTime)}</span>
+                          <span>
+                            {formatCompactReadingTime(latestArticle.readingTime || "5 min")}
+                          </span>
                           <span aria-hidden="true">·</span>
                           <span
                             data-testid="home-article-views"
@@ -303,7 +338,7 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
                           </span>
                         </div>
                         <span className="inline-flex items-center gap-1 font-medium text-[#A30000] dark:text-[#F87171] shrink-0">
-                          <span>{t.home.readNow}</span>
+                          <span>{t(($) => $.home.readNow)}</span>
                           <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/dispatch:translate-x-0.5 group-hover/dispatch:-translate-y-0.5" />
                         </span>
                       </div>
@@ -317,10 +352,10 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
           {/* Quantitative Metrics Strip */}
           <div className="mt-12 pt-8 border-t border-stone-200 dark:border-stone-800 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             {[
-              { value: `${displayedYears}+`, label: t.home.stats.years },
-              { value: String(projects.length), label: t.home.stats.projects },
-              { value: "36", label: t.home.stats.photos },
-              { value: "07", label: t.home.stats.spaces },
+              { value: `${displayedYears}+`, label: t(($) => $.home.stats.years) },
+              { value: String(projects.length), label: t(($) => $.home.stats.projects) },
+              { value: String(totalPhotos), label: t(($) => $.home.stats.photos) },
+              { value: "07", label: t(($) => $.home.stats.spaces) },
             ].map((stat) => (
               <div key={stat.label}>
                 <p className="font-serif text-3xl sm:text-4xl font-medium tabular-nums text-[#141414] dark:text-stone-100">
@@ -341,10 +376,10 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F] mb-2">
-                {t.home.gardenKicker}
+                {t(($) => $.home.gardenKicker)}
               </p>
               <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#141414] dark:text-stone-50">
-                {t.home.gardenTitle}
+                {t(($) => $.home.gardenTitle)}
               </h2>
             </div>
             <button
@@ -352,7 +387,7 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
               onClick={() => onNavigate("reviews")}
               className="text-sm font-medium text-stone-600 dark:text-stone-400 hover:text-[#A30000] dark:hover:text-[#F87171] transition-colors whitespace-nowrap cursor-pointer"
             >
-              {t.home.allReviews}
+              {t(($) => $.home.allReviews)}
             </button>
           </div>
 
@@ -405,14 +440,14 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F] mb-2">
-              {t.home.projectsKicker}
+              {t(($) => $.home.projectsKicker)}
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight">
-              {t.home.projectsTitle}
+              {t(($) => $.home.projectsTitle)}
             </h2>
           </div>
           <a
-            href={profile.social.github}
+            href={githubUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="text-sm font-medium text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white transition-colors whitespace-nowrap"
@@ -458,14 +493,14 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
           {/* Experience Column */}
           <div className="lg:col-span-7">
             <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F] mb-2">
-              {t.home.careerKicker}
+              {t(($) => $.home.careerKicker)}
             </p>
             <h2 className="font-serif text-3xl font-medium tracking-tight mb-8">
-              {t.home.careerTitle}
+              {t(($) => $.home.careerTitle)}
             </h2>
 
             <div className="divide-y divide-stone-200 dark:divide-stone-800">
-              {profile.experience.map((exp) => (
+              {experience.map((exp) => (
                 <article key={exp.id} className="py-6 first:pt-0">
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                     <h3 className="text-base font-semibold text-[#141414] dark:text-stone-100">
@@ -478,13 +513,19 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
                       {exp.period}
                     </span>
                   </div>
-                  <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">{exp.location}</p>
+                  {exp.location && (
+                    <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
+                      {exp.location}
+                    </p>
+                  )}
                   <p className="mt-3 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
                     {exp.description}
                   </p>
-                  <p className="mt-3 text-xs text-stone-500 dark:text-stone-400">
-                    {exp.skills.join(" · ")}
-                  </p>
+                  {exp.skills && exp.skills.length > 0 && (
+                    <p className="mt-3 text-xs text-stone-500 dark:text-stone-400">
+                      {exp.skills.join(" · ")}
+                    </p>
+                  )}
                 </article>
               ))}
             </div>
@@ -494,10 +535,10 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
           <div className="lg:col-span-5 space-y-12">
             <div>
               <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F] mb-2">
-                {t.home.educationKicker}
+                {t(($) => $.home.educationKicker)}
               </p>
               <h2 className="font-serif text-3xl font-medium tracking-tight mb-8">
-                {t.home.educationTitle}
+                {t(($) => $.home.educationTitle)}
               </h2>
               <div className="divide-y divide-stone-200 dark:divide-stone-800">
                 {education.map((edu) => (
@@ -533,7 +574,7 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
               </div>
               <div className="p-6">
                 <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F] mb-1">
-                  {t.home.thesisKicker}
+                  {t(($) => $.home.thesisKicker)}
                 </p>
                 <h3 className="font-serif text-xl font-medium text-[#141414] dark:text-stone-100">
                   {thesis.name}
@@ -548,7 +589,7 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
                   rel="noopener noreferrer"
                   className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#141414] dark:text-stone-100 hover:text-[#A30000] dark:hover:text-[#F87171] transition-colors"
                 >
-                  <span>{t.home.thesisCta}</span>
+                  <span>{t(($) => $.home.thesisCta)}</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </a>
               </div>
@@ -562,102 +603,106 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-8">
             <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F] mb-2">
-              {t.home.stackKicker}
+              {t(($) => $.home.stackKicker)}
             </p>
             <h2 className="font-serif text-3xl font-medium tracking-tight mb-6">
-              {t.home.stackTitle}
+              {t(($) => $.home.stackTitle)}
             </h2>
 
-            <div
-              role="tablist"
-              aria-label={t.home.stackAria}
-              className="flex flex-wrap gap-1 p-1 bg-stone-200/70 dark:bg-stone-900 border border-transparent dark:border-stone-800 rounded-lg mb-8 w-fit"
-            >
-              {skills.map((cluster) => {
-                const active = cluster.id === activeCluster.id;
-                return (
-                  <button
-                    key={cluster.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setActiveClusterId(cluster.id)}
-                    className={`relative px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                      active
-                        ? "text-[#141414]"
-                        : "text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white"
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="stack-active-tab-pill"
-                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-md bg-[#FFFFFF] dark:bg-stone-100 shadow-xs"
-                      />
-                    )}
-                    <span className="relative z-10">{cluster.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {activeCluster && (
+              <>
+                <div
+                  role="tablist"
+                  aria-label={t(($) => $.home.stackAria)}
+                  className="flex flex-wrap gap-1 p-1 bg-stone-200/70 dark:bg-stone-900 border border-transparent dark:border-stone-800 rounded-lg mb-8 w-fit"
+                >
+                  {skills.map((cluster) => {
+                    const active = cluster.id === activeCluster.id;
+                    return (
+                      <button
+                        key={cluster.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setActiveClusterId(cluster.id)}
+                        className={`relative px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                          active
+                            ? "text-[#141414]"
+                            : "text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white"
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="stack-active-tab-pill"
+                            transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                            className="absolute inset-0 rounded-md bg-[#FFFFFF] dark:bg-stone-100 shadow-xs"
+                          />
+                        )}
+                        <span className="relative z-10">{cluster.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
 
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeCluster.id}
-                data-testid="stack-skills-grid"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4"
-              >
-                {activeCluster.skills.map((skill, idx) => (
+                <AnimatePresence mode="wait">
                   <motion.div
-                    key={skill.name}
-                    initial={{ opacity: 0, y: 10 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{
-                      duration: 0.35,
-                      delay: idx * 0.04,
-                      ease: [0.16, 1, 0.3, 1],
-                    }}
-                    className="space-y-1.5"
+                    key={activeCluster.id}
+                    data-testid="stack-skills-grid"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4"
                   >
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="font-medium text-[#141414] dark:text-stone-200">
-                        {skill.name}
-                      </span>
-                      <span className="font-mono text-xs text-stone-500 dark:text-stone-400 tabular-nums">
-                        {skill.level}%
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full bg-stone-200 dark:bg-stone-800 rounded-full overflow-hidden">
+                    {activeCluster.skills.map((skill, idx) => (
                       <motion.div
-                        initial={{ scaleX: 0 }}
-                        whileInView={{ scaleX: 1 }}
+                        key={skill.name}
+                        initial={{ opacity: 0, y: 10 }}
+                        whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true, amount: 0.15 }}
                         transition={{
-                          duration: 0.65,
-                          delay: 0.06 + idx * 0.045,
+                          duration: 0.35,
+                          delay: idx * 0.04,
                           ease: [0.16, 1, 0.3, 1],
                         }}
-                        className="h-full bg-[#141414] dark:bg-[#C60000] rounded-full origin-left will-change-transform"
-                        style={{ width: `${skill.level}%` }}
-                      />
-                    </div>
+                        className="space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="font-medium text-[#141414] dark:text-stone-200">
+                            {skill.name}
+                          </span>
+                          <span className="font-mono text-xs text-stone-500 dark:text-stone-400 tabular-nums">
+                            {skill.level}%
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full bg-stone-200 dark:bg-stone-800 rounded-full overflow-hidden">
+                          <motion.div
+                            initial={{ scaleX: 0 }}
+                            whileInView={{ scaleX: 1 }}
+                            viewport={{ once: true, amount: 0.15 }}
+                            transition={{
+                              duration: 0.65,
+                              delay: 0.06 + idx * 0.045,
+                              ease: [0.16, 1, 0.3, 1],
+                            }}
+                            className="h-full bg-[#141414] dark:bg-[#C60000] rounded-full origin-left will-change-transform"
+                            style={{ width: `${skill.level}%` }}
+                          />
+                        </div>
+                      </motion.div>
+                    ))}
                   </motion.div>
-                ))}
-              </motion.div>
-            </AnimatePresence>
+                </AnimatePresence>
+              </>
+            )}
           </div>
 
           <div className="lg:col-span-4">
             <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F] mb-2">
-              {t.home.languagesKicker}
+              {t(($) => $.home.languagesKicker)}
             </p>
             <h2 className="font-serif text-3xl font-medium tracking-tight mb-6">
-              {t.home.languagesTitle}
+              {t(($) => $.home.languagesTitle)}
             </h2>
             <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-[#FFFFFF] dark:bg-[#141416] divide-y divide-stone-200 dark:divide-stone-800">
               {languages.map((lang) => (
@@ -670,6 +715,8 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
                       {locale === "pt"
                         ? {
                             Native: "Nativo",
+                            Advanced: "Avançado",
+                            "Upper Intermediate": "Intermediário Avançado",
                             Intermediate: "Intermediário",
                             Basic: "Básico",
                             Beginner: "Iniciante",
@@ -679,10 +726,10 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
                   </div>
                   <div className="text-right font-mono text-[11px] text-stone-500 dark:text-stone-400 tabular-nums">
                     <div>
-                      {t.home.reading} {lang.levels.reading}%
+                      {t(($) => $.home.reading)} {lang.levels.reading ?? 0}%
                     </div>
                     <div>
-                      {t.home.listening} {lang.levels.listening}%
+                      {t(($) => $.home.listening)} {lang.levels.listening ?? 0}%
                     </div>
                   </div>
                 </div>

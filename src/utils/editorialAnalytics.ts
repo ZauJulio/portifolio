@@ -108,7 +108,7 @@ const DEFAULT_UMAMI_WEBSITE_ID = "70a4d918-b144-4d4f-96b3-abfa2248242e";
 export function initGoogleTag(): void {
   if (typeof window === "undefined" || typeof document === "undefined") return;
 
-  const measurementId = import.meta.env?.VITE_GA_MEASUREMENT_ID as string | undefined;
+  const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID as string | undefined;
   if (measurementId && !document.getElementById("zau-gtag-script")) {
     window.dataLayer = window.dataLayer || [];
     window.gtag = function gtag(...args: unknown[]) {
@@ -128,10 +128,10 @@ export function initGoogleTag(): void {
   }
 
   // Real Umami website ID pulled from zauJulio/portifolio (production only, non-fatal)
-  if (import.meta.env?.PROD) {
+  if (import.meta.env.PROD) {
     const umamiId =
-      (import.meta.env?.VITE_UMAMI_WEBSITE_ID as string | undefined) || DEFAULT_UMAMI_WEBSITE_ID;
-    const umamiSrc = (import.meta.env?.VITE_UMAMI_URL as string | undefined) || DEFAULT_UMAMI_SRC;
+      (import.meta.env.VITE_UMAMI_WEBSITE_ID as string | undefined) || DEFAULT_UMAMI_WEBSITE_ID;
+    const umamiSrc = (import.meta.env.VITE_UMAMI_URL as string | undefined) || DEFAULT_UMAMI_SRC;
     if (umamiId && !document.querySelector(`script[data-website-id="${umamiId}"]`)) {
       const umami = document.createElement("script");
       umami.defer = true;
@@ -152,7 +152,7 @@ export function hydrateRemotePathCounts(): Promise<void> {
     return Promise.resolve();
   }
 
-  const googleEndpoint = import.meta.env?.VITE_GOOGLE_SITES_COUNTER_API as string | undefined;
+  const googleEndpoint = import.meta.env.VITE_GOOGLE_SITES_COUNTER_API as string | undefined;
   if (!googleEndpoint) {
     return Promise.resolve();
   }

@@ -17,7 +17,8 @@ tags:
     "Electron",
   ]
 categories: ["Engineering"]
-author: "Zau Julio"
+desks: ["bastidores", "produto"]
+author: "Zaú Júlio"
 readingTime: "24 min read"
 canonical: ""
 cover: "https://raw.githubusercontent.com/ZauJulio/ZeroWhats/main/release/linux/screenshots/print-global.jpg"
@@ -357,7 +358,7 @@ And then the honest part, copied straight from `SECURITY.md` because softening i
 
 WhatsApp's own UI needs zero frontend framework from ZeroWhats — the main window just loads `web.whatsapp.com` and gets WhatsApp's own app, untouched. The only UI code ZeroWhats ships is for Settings, About, Shortcuts, and the Lock screen: four small, independent windows, each its own webview instance with its own JS bundle to load.
 
-That last part is why Preact specifically, not React. A bundle-size difference that's a rounding error in a typical single-page app multiplies by every window that loads it separately, and these are windows that need to open instantly from a tray click or an idle-timeout lock, not warm up a router and a state-management story. Preact's API is close enough to React that `@preact/preset-vite` plus a couple of `@types/react` shims made the port effectively free, at a fraction of the payload. For four small, frequently-opened, framework-light windows sitting next to a project-wide philosophy of "small binary, small everything," pulling in full React would have been the odd choice, not Preact.
+That last part is why Preact specifically, not React. A bundle-size difference that's a rounding error in a typical single-page app multiplies by every window that loads it separately, and these are windows that need to open instantly from a tray click or an idle-timeout lock, not warm up a router and a state-management story. Preact's API is close enough to React that `@preact/preset-vite` plus a couple of `@types/react` shims made the port effectively free, at a fraction of the payload. For four small, frequently opened, framework-light windows sitting next to a project-wide philosophy of "small binary, small everything," pulling in full React would have been the odd choice, not Preact.
 
 ## Why Rust for the Backend
 
@@ -406,7 +407,7 @@ A fair question for anything built in 2026: where did AI fit into ZeroWhats?
 
 As a sounding board, not an author. I used it to argue through trade-offs out loud before committing to them — the webview-engine comparison above, the shape of the capability split between `default.json` and `whatsapp-remote.json`, whether an event bridge or a narrower exposed-command surface was the right answer to "a remote origin needs to trigger some backend behavior." I used it to speed up debugging sessions — the kind where you're staring at a rendering difference between two user-agents, or a blob download that silently never reaches WebKitGTK's own download machinery, and you want a second opinion on where to even start looking before printf-debugging a browser engine. And, for this article specifically, I used it to check my claims about other people's projects — Karere's CEF migration, Verso's current feature coverage, what actually happened to Gecko's embedding API — against current documentation, because getting that wrong in public would be worse than not writing it at all.
 
-What it didn't do: decide that one webview beats two, write the capability JSON and mean it, choose Argon2id and store only the hash, hand-roll a tray badge renderer instead of pulling in an image crate for a 16-pixel font, or pick Tauri over Electron in the first place. Those calls — and the code and the trade-offs behind every one of them in this article — are mine, reviewed and understood by me before they shipped, not generated and accepted. AI is a fast, occasionally-wrong collaborator I keep on a short leash. It's not on the commit log, and it's not a co-author.
+What it didn't do: decide that one webview beats two, write the capability JSON and mean it, choose Argon2id and store only the hash, hand-roll a tray badge renderer instead of pulling in an image crate for a 16-pixel font, or pick Tauri over Electron in the first place. Those calls — and the code and the trade-offs behind every one of them in this article — are mine, reviewed and understood by me before they shipped, not generated and accepted. AI is a fast, occasionally wrong collaborator I keep on a short leash. It's not on the commit log, and it's not a co-author.
 
 ## Try It
 

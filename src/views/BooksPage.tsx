@@ -1,34 +1,36 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
-import { MdxRender } from "@indago/hyper-down";
+import enBooksJson from "@content/books/en/books.json";
+import ptBRBooksJson from "@content/books/pt-BR/books.json";
+import { MdxRender, type ReviewMeta } from "@indago/hyper-down";
 import { ArrowUpRight, BookOpen, Star, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
-import { Book3DExhibitionStage } from "@/components/design/Book3DExhibitionStage";
+import { Book3DExhibitionStage } from "@/components/3d/BookExhibitionStage";
+import { getBookLeatherStyle } from "@/components/3d/BookExhibitionStage/leather";
+import { DEFAULT_STUDIO_LIGHT } from "@/components/3d/BookExhibitionStage/materials";
 import { BookShelfDisplay } from "@/components/design/BookShelfDisplay";
 import { mdxComponents } from "@/components/mdx/mdx-components";
-import { useT } from "@/i18n/v2Translations";
-import {
-  formatPlatformLabel,
-  getBooks,
-  type BookItem,
-  type Locale,
-  type ReviewItem,
-} from "@/lib/cmsAdapter";
+import type { Locale } from "@/i18n";
 import { getReviewContent } from "@/pages/reviews/data";
-import { DEFAULT_STUDIO_LIGHT } from "@/utils/bookshelfMaterials";
-import { getBookLeatherStyle } from "@/utils/leatherTexture";
+import { formatPlatformLabel } from "@/utils/dateFormat";
+
+import type { Book } from "@indago/hyper-json";
 
 interface BooksPageProps {
   locale: Locale;
-  reviews?: ReviewItem[];
+  reviews?: ReviewMeta[];
   initialBookId?: string;
 }
 
 export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProps) {
-  const t = useT(locale);
+  const { t } = useTranslation();
   const canonical = locale === "pt" ? "pt-BR" : "en";
-  const books = useMemo(() => getBooks(locale), [locale]);
+  const books: Book[] = useMemo(
+    () => (locale === "pt" ? ptBRBooksJson.items : enBooksJson.items),
+    [locale],
+  );
   const [statusFilter, setStatusFilter] = useState<"all" | "finished" | "want-to-read">("all");
   const [selectedId, setSelectedId] = useState<string>(initialBookId || "1984");
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -38,8 +40,7 @@ export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProp
     return books.filter((b) => b.status === statusFilter);
   }, [books, statusFilter]);
 
-  const selectedBook: BookItem =
-    books.find((b) => b.id === selectedId) || filteredBooks[0] || books[0];
+  const selectedBook: Book = books.find((b) => b.id === selectedId) || filteredBooks[0] || books[0];
 
   const selectedLeather = useMemo(() => getBookLeatherStyle(selectedBook.id), [selectedBook.id]);
 
@@ -48,10 +49,10 @@ export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProp
     [reviews, selectedBook.id],
   );
 
-  const statusLabel = (status: string) => {
-    if (status === "finished") return t.books.statusFinished;
-    if (status === "reading") return t.books.statusReading;
-    return t.books.statusShelf;
+  const statusLabel = (status: Book["status"]) => {
+    if (status === "finished") return t(($) => $.books.statusFinished);
+    if (status === "reading") return t(($) => $.books.statusReading);
+    return t(($) => $.books.statusShelf);
   };
 
   const handleSelectBook = (id: string) => {
@@ -68,19 +69,19 @@ export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProp
         <div className="max-w-7xl mx-auto px-5 sm:px-8 py-7 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F] mb-1.5">
-              {t.books.kicker}
+              {t(($) => $.books.kicker)}
             </p>
             <h1 className="font-serif text-3xl sm:text-5xl font-medium tracking-tight text-[#141414] dark:text-white">
-              {t.books.title}
+              {t(($) => $.books.title)}
             </h1>
           </div>
 
           <div className="flex items-center gap-1 p-1 bg-stone-200/75 dark:bg-stone-900 border border-transparent dark:border-stone-800 rounded-lg w-fit">
             {(
               [
-                { id: "all", label: `${t.books.filterAll} (${books.length})` },
-                { id: "finished", label: t.books.filterFinished },
-                { id: "want-to-read", label: t.books.filterShelf },
+                { id: "all", label: `${t(($) => $.books.filterAll)} (${books.length})` },
+                { id: "finished", label: t(($) => $.books.filterFinished) },
+                { id: "want-to-read", label: t(($) => $.books.filterShelf) },
               ] as const
             ).map((tab) => (
               <button
@@ -168,10 +169,10 @@ export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProp
 
                 <div className="mt-7 py-6 border-y border-stone-200 dark:border-stone-800">
                   <p className="text-xs font-mono text-stone-400 dark:text-stone-500 mb-2">
-                    {t.books.readerNote}
+                    {t(($) => $.books.readerNote)}
                   </p>
                   <p className="font-serif text-lg leading-relaxed text-stone-700 dark:text-stone-300">
-                    “{selectedBook.description}”
+                    “{selectedBook.description || ""}”
                   </p>
                 </div>
 
@@ -179,7 +180,7 @@ export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProp
                 <dl className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
                   <div>
                     <dt className="text-stone-400 dark:text-stone-500 font-mono">
-                      {t.books.author}
+                      {t(($) => $.books.author)}
                     </dt>
                     <dd className="mt-1 text-stone-800 dark:text-stone-200 font-medium">
                       {selectedBook.author}
@@ -187,7 +188,7 @@ export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProp
                   </div>
                   <div>
                     <dt className="text-stone-400 dark:text-stone-500 font-mono">
-                      {t.books.genre}
+                      {t(($) => $.books.genre)}
                     </dt>
                     <dd className="mt-1 text-stone-800 dark:text-stone-200 font-medium">
                       {selectedBook.genre}
@@ -195,7 +196,7 @@ export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProp
                   </div>
                   <div>
                     <dt className="text-stone-400 dark:text-stone-500 font-mono">
-                      {t.books.status}
+                      {t(($) => $.books.statusLabel)}
                     </dt>
                     <dd className="mt-1 text-stone-800 dark:text-stone-200 font-medium">
                       {statusLabel(selectedBook.status)}
@@ -214,7 +215,7 @@ export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProp
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#141414] dark:bg-[#C60000] text-white text-xs font-medium hover:bg-[#A30000] transition-colors cursor-pointer"
                   >
                     <BookOpen className="w-4 h-4" />
-                    <span>{t.books.readReview}</span>
+                    <span>{t(($) => $.books.readReview)}</span>
                   </button>
                 )}
 
@@ -226,7 +227,7 @@ export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProp
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg border border-stone-300 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-300 hover:border-[#141414] dark:hover:border-stone-400 hover:text-[#141414] dark:hover:text-white transition-colors"
                   >
-                    <span>{formatPlatformLabel(link.platform)}</span>
+                    <span>{formatPlatformLabel(link.platform, locale)}</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </a>
                 ))}
@@ -240,10 +241,10 @@ export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProp
       <section className="max-w-7xl mx-auto px-5 sm:px-8 mt-14">
         <div className="mb-6">
           <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F]">
-            {t.books.shelfKicker}
+            {t(($) => $.books.shelfKicker)}
           </p>
           <h2 className="font-serif text-2xl sm:text-3xl font-medium mt-1 text-[#141414] dark:text-white">
-            {t.books.shelfTitle}
+            {t(($) => $.books.shelfTitle)}
           </h2>
         </div>
 
@@ -258,14 +259,14 @@ export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProp
       {/* Full Book Review Modal */}
       <AnimatePresence>
         {reviewOpen && linkedReview && (
-          <motion.div
-            role="dialog"
+          <motion.dialog
+            open
             aria-modal="true"
             aria-label={linkedReview.title}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 sm:p-8"
+            className="fixed inset-0 z-50 m-0 max-w-none max-h-none w-full h-full border-0 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 sm:p-8"
             onClick={() => setReviewOpen(false)}
           >
             <motion.div
@@ -278,7 +279,7 @@ export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProp
               <div className="flex items-start justify-between gap-4 pb-5 border-b border-stone-200 dark:border-stone-800">
                 <div>
                   <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F]">
-                    {t.books.reviewHeader}
+                    {t(($) => $.books.reviewHeader)}
                   </p>
                   <h2 className="mt-1 font-serif text-2xl sm:text-3xl font-medium text-[#141414] dark:text-white">
                     {linkedReview.title}
@@ -287,7 +288,7 @@ export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProp
                 <button
                   type="button"
                   onClick={() => setReviewOpen(false)}
-                  aria-label={t.books.closeReview}
+                  aria-label={t(($) => $.books.closeReview)}
                   className="w-9 h-9 rounded-lg border border-stone-300 dark:border-stone-700 flex items-center justify-center text-stone-600 dark:text-stone-300 hover:text-[#141414] dark:hover:text-white cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
@@ -300,7 +301,7 @@ export function BooksPage({ locale, reviews = [], initialBookId }: BooksPageProp
                 />
               </div>
             </motion.div>
-          </motion.div>
+          </motion.dialog>
         )}
       </AnimatePresence>
     </div>

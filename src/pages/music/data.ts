@@ -1,4 +1,5 @@
-import enChannelsJson from "@content/music/en/channels.json";
+import enChannelsJson from "@content/channels/en/channels.json";
+import ptBRChannelsJson from "@content/channels/pt-BR/channels.json";
 import enFavoritesJson from "@content/music/en/favorites.json";
 import enPlaylistsJson from "@content/music/en/playlists.json";
 import ptBRPlaylistsJson from "@content/music/pt-BR/playlists.json";
@@ -12,9 +13,9 @@ export const enFavorites = (enFavoritesJson as unknown as MusicData<Favorite>).i
 export const ptBRPlaylists = (ptBRPlaylistsJson as unknown as MusicData<Playlist>).items;
 export const ptBRFavorites = enFavorites;
 
-// Channels are single-locale: only the URL is stored, name + avatar come from
-// the YouTube Data API at runtime, so the same list serves both locales.
-export const channels = (enChannelsJson as unknown as MusicData<Channel>).items;
+export const enChannels: Channel[] = enChannelsJson.items;
+export const ptBRChannels: Channel[] = ptBRChannelsJson.items;
+export const channels = enChannels;
 
 const allPlaylists = [...enPlaylists, ...ptBRPlaylists];
 const allFavorites = [...enFavorites, ...ptBRFavorites];

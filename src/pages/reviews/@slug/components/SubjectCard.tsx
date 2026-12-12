@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { ClapperboardIcon, GamepadIcon, MusicIcon, StarIcon, TvIcon, UserIcon } from "lucide-react";
 
-import { Link } from "@/components/Link";
+import { Link } from "@/components/navigation/Link";
 
 import type { Subject } from "../+data";
 
@@ -48,7 +48,7 @@ export function SubjectCard({ subject }: { subject: Subject }) {
     return (
       <SubjectCardShell
         cover={item.cover}
-        to={`${import.meta.env.BASE_URL}movies/${item.id}`}
+        to={`${import.meta.env.BASE_URL}cinema/${item.id}`}
         title={item.title}
         icon={
           item.kind === "series" ? (

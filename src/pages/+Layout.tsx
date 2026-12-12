@@ -23,7 +23,7 @@ import "@/root.css";
 const PAGE_ACCENTS: Record<string, React.CSSProperties> = {
   games: { "--page-500": "#14b8a6", "--page-400": "#2dd4bf", "--page-300": "#5eead4" },
   books: { "--page-500": "#f59e0b", "--page-400": "#fbbf24", "--page-300": "#fcd34d" },
-  movies: { "--page-500": "#8b5cf6", "--page-400": "#a78bfa", "--page-300": "#c4b5fd" },
+  cinema: { "--page-500": "#8b5cf6", "--page-400": "#a78bfa", "--page-300": "#c4b5fd" },
 } as Record<string, React.CSSProperties>;
 
 const ROUTE_IDS = new Set<RouteId>([
@@ -34,7 +34,7 @@ const ROUTE_IDS = new Set<RouteId>([
   "music",
   "books",
   "games",
-  "movies",
+  "cinema",
   "reviews",
   "links",
   "about",

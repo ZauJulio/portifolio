@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { HomeIcon } from "lucide-react";
 
-import { Link } from "@/components/Link";
+import { Link } from "@/components/navigation/Link";
 
 export default function NotFound() {
   const { t } = useTranslation();

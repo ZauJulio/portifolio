@@ -5,7 +5,7 @@ import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "lucide-react";
 import { useData } from "vike-react/useData";
 import { navigate } from "vike/client/router";
 
-import { Link } from "@/components/Link";
+import { Link } from "@/components/navigation/Link";
 
 import type { Data } from "./+data";
 

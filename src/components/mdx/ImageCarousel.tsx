@@ -1,4 +1,4 @@
-import { Children, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Children, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 /* eslint-disable jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-to-interactive-role, react/no-array-index-key */
 import { ChevronLeftIcon, ChevronRightIcon, XIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
@@ -13,12 +13,13 @@ export function ImageCarousel({
   className?: string;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const items = Children.toArray(children);
+  const items = useMemo(() => Children.toArray(children), [children]);
   const count = items.length;
   const [active, setActive] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
   const isDraggingRef = useRef(false);
   const lastPointerRef = useRef({ x: 0, y: 0 });
   const didMoveRef = useRef(false);
@@ -31,15 +32,12 @@ export function ImageCarousel({
     return undefined;
   });
 
-  const scrollTo = useCallback(
-    (index: number) => {
-      const el = scrollRef.current;
-      if (!el) return;
-      const wrapped = ((index % count) + count) % count;
-      el.scrollTo({ left: wrapped * el.offsetWidth, behavior: "smooth" });
-    },
-    [count],
-  );
+  const scrollTo = (index: number) => {
+    const el = scrollRef.current;
+    if (!el || count === 0) return;
+    const wrapped = ((index % count) + count) % count;
+    el.scrollTo({ left: wrapped * el.offsetWidth, behavior: "smooth" });
+  };
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -247,6 +245,7 @@ export function ImageCarousel({
               onPointerDown={(event) => {
                 if (scale <= 1) return;
                 isDraggingRef.current = true;
+                setIsDragging(true);
                 didMoveRef.current = false;
                 lastPointerRef.current = { x: event.clientX, y: event.clientY };
               }}
@@ -260,9 +259,11 @@ export function ImageCarousel({
               }}
               onPointerUp={() => {
                 isDraggingRef.current = false;
+                setIsDragging(false);
               }}
               onPointerLeave={() => {
                 isDraggingRef.current = false;
+                setIsDragging(false);
               }}
             >
               <img
@@ -272,11 +273,7 @@ export function ImageCarousel({
                 alt=""
                 aria-label="Toggle zoom"
                 className={`max-w-[90vw] max-h-[85vh] object-contain transition-transform duration-200 ${
-                  scale > 1
-                    ? isDraggingRef.current
-                      ? "cursor-grabbing"
-                      : "cursor-grab"
-                    : "cursor-zoom-in"
+                  scale > 1 ? (isDragging ? "cursor-grabbing" : "cursor-grab") : "cursor-zoom-in"
                 }`}
                 style={{
                   transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,

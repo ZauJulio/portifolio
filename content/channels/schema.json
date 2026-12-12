@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ChannelsDataStore",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/channel" }
+    }
+  },
+  "required": ["items"],
+  "additionalProperties": false,
+  "definitions": {
+    "channel": {
+      "type": "object",
+      "required": ["id", "name", "handle", "topic", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "handle": { "type": "string" },
+        "topic": { "type": "string" },
+        "url": { "type": "string", "format": "uri" },
+        "cover": { "type": "string" }
+      }
+    }
+  }
+}

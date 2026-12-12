@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { UserIcon } from "lucide-react";
 
-import { MediaCard } from "@/components/MediaCard";
+import { MediaCard } from "@/components/content/MediaCard";
 
 import type { Book } from "@indago/hyper-json";
 

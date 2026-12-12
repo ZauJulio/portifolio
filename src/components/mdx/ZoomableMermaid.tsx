@@ -1,15 +1,19 @@
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
 import { MermaidPanZoom } from "./mermaid/MermaidPanZoom";
 import { useMermaidRender } from "./mermaid/use-mermaid-render";
 
+const emptySubscribe = () => () => {};
+
 export function ZoomableMermaid({ code }: { code: string }) {
   const { svg, error } = useMermaidRender(code);
   const [fullscreen, setFullscreen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
   if (error) {
     return (

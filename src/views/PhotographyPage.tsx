@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
+import enPhotographyJson from "@content/photography/en/photography.json";
+import ptBRPhotographyJson from "@content/photography/pt-BR/photography.json";
 import {
   Check,
   ChevronLeft,
@@ -17,14 +20,8 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 
 import { SmartImage } from "@/components/design/SmartImage";
-import { useT } from "@/i18n/v2Translations";
-import {
-  formatDateShort,
-  getAllPhotos,
-  getPhotoAlbums,
-  type Locale,
-  type PhotoItem,
-} from "@/lib/cmsAdapter";
+import type { Locale } from "@/i18n";
+import { formatDateShort } from "@/utils/dateFormat";
 import { formatVisitCount, trackPathVisit, usePathCount } from "@/utils/editorialAnalytics";
 import { preloadImages } from "@/utils/imagePreloader";
 import {
@@ -34,9 +31,21 @@ import {
   interleaveMixedAspectRatios,
   type VisibleInfiniteItem,
 } from "@/utils/infiniteCanvas";
+import { recordPhotoAspectRatio, resolvePhotoAspectRatio } from "@/utils/photoAspectRatio";
+import { getThumbnailSrc } from "@/utils/thumbnailUrl";
+
+import type { Album, Photo } from "@indago/hyper-json";
 
 interface PhotographyPageProps {
   locale: Locale;
+}
+
+interface BoardPhoto extends Photo {
+  title: string;
+  aspectRatio: number;
+  albumId: string;
+  albumName: string;
+  albumLocation: string;
 }
 
 const DRAG_THRESHOLD_PX = 6;
@@ -92,7 +101,7 @@ function syncPhotoQueryParam(photoId: string | null) {
 }
 
 function PhotoViewCounter({ photoId, locale }: { photoId: string; locale: Locale }) {
-  const t = useT(locale);
+  const { t } = useTranslation();
   const count = usePathCount(`/photography/${photoId}`, false, "photo");
   return (
     <div className="py-3 flex justify-between gap-4">
@@ -102,30 +111,62 @@ function PhotoViewCounter({ photoId, locale }: { photoId: string; locale: Locale
         className="text-stone-200 font-mono tabular-nums text-right"
       >
         {formatVisitCount(Math.max(1, count), locale)}{" "}
-        {Math.max(1, count) === 1 ? t.photography.viewSingle : t.photography.viewsUnit}
+        {Math.max(1, count) === 1
+          ? t(($) => $.photography.viewSingle)
+          : t(($) => $.photography.viewsUnit)}
       </dd>
     </div>
   );
 }
 
 export function PhotographyPage({ locale }: PhotographyPageProps) {
-  const t = useT(locale);
-  const albums = useMemo(() => getPhotoAlbums(locale), [locale]);
-  const allPhotos = useMemo(() => getAllPhotos(locale), [locale]);
+  const { t } = useTranslation();
+  const albums: Album[] = useMemo(
+    () => (locale === "pt" ? ptBRPhotographyJson.albums : enPhotographyJson.albums),
+    [locale],
+  );
+  const [measuredRatios, setMeasuredRatios] = useState<Record<string, number>>({});
+
+  const allPhotos: BoardPhoto[] = useMemo(() => {
+    const items: BoardPhoto[] = [];
+    for (const album of albums) {
+      for (const photo of album.photos) {
+        items.push({
+          ...photo,
+          title: photo.title || photo.alt,
+          aspectRatio: measuredRatios[photo.src] ?? resolvePhotoAspectRatio(photo.src),
+          albumId: album.id,
+          albumName: album.name,
+          albumLocation: album.location || "",
+        });
+      }
+    }
+    return items;
+  }, [albums, measuredRatios]);
+
+  const handleImageLoaded = useCallback((src: string, img: HTMLImageElement) => {
+    const ratio = recordPhotoAspectRatio(src, img.naturalWidth, img.naturalHeight);
+    if (!ratio) return;
+    setMeasuredRatios((prev) => {
+      const existing = prev[src] ?? resolvePhotoAspectRatio(src);
+      if (Math.abs(existing - ratio) < 0.01) return prev;
+      return { ...prev, [src]: ratio };
+    });
+  }, []);
 
   const [selectedAlbumId, setSelectedAlbumId] = useState<string>("all");
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [camera, setCamera] = useState({ x: 760, y: 420 });
-  const [zoom, setZoom] = useState<number>(getDefaultZoom);
-  const [viewport, setViewport] = useState(() => ({
-    width: typeof window !== "undefined" ? window.innerWidth : 1440,
-    height: typeof window !== "undefined" ? Math.max(540, window.innerHeight - 56) : 820,
-  }));
+  const [zoom, setZoom] = useState<number>(1);
+  const [viewport, setViewport] = useState({ width: 1440, height: 820 });
   const [isDragging, setIsDragging] = useState(false);
-  const [activePhoto, setActivePhoto] = useState<PhotoItem | null>(null);
-  const [loadedFullSrcs, setLoadedFullSrcs] = useState<Record<string, boolean>>({});
-  const [openedPhotoIds, setOpenedPhotoIds] = useState<Set<string>>(loadOpenedPhotoIds);
+  const [activePhotoId, setActivePhotoId] = useState<string | null>(null);
+  const activePhoto = useMemo(
+    () => (activePhotoId ? (allPhotos.find((p) => p.id === activePhotoId) ?? null) : null),
+    [activePhotoId, allPhotos],
+  );
+  const [openedPhotoIds, setOpenedPhotoIds] = useState<Set<string>>(() => new Set());
   const [copiedShare, setCopiedShare] = useState(false);
   const [idleDriftActive, setIdleDriftActive] = useState(false);
 
@@ -145,7 +186,10 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
   const idleTimerRef = useRef<number | null>(null);
   const driftActiveRef = useRef(false);
   const activeModalOrMenuRef = useRef(false);
-  activeModalOrMenuRef.current = Boolean(activePhoto || menuOpen);
+
+  useEffect(() => {
+    activeModalOrMenuRef.current = Boolean(activePhoto || menuOpen);
+  }, [activePhoto, menuOpen]);
 
   const dragStateRef = useRef<{
     pressed: boolean;
@@ -193,14 +237,6 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
     [albums, selectedAlbumId],
   );
 
-  // Preload all 36 fast WebP thumbnails immediately for instant board rendering
-  useEffect(() => {
-    preloadImages(
-      allPhotos.map((p) => p.thumbSrc),
-      allPhotos.length,
-    );
-  }, [allPhotos]);
-
   // Preload full-resolution adjacent photos whenever carousel lightbox is open
   useEffect(() => {
     if (!activePhoto || carouselPhotos.length === 0) return;
@@ -211,8 +247,8 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
     preloadImages([activePhoto.src, nextPhoto.src, prevPhoto.src], 3);
   }, [activePhoto, carouselPhotos]);
 
-  const selectActivePhoto = useCallback((photo: PhotoItem | null) => {
-    setActivePhoto(photo);
+  const selectActivePhoto = useCallback((photo: BoardPhoto | null) => {
+    setActivePhotoId(photo?.id ?? null);
     setCopiedShare(false);
     if (photo) {
       setOpenedPhotoIds((prev) => {
@@ -240,19 +276,10 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
     if (!sharedId) return;
     const matched = allPhotos.find((p) => p.id === sharedId);
     if (matched) {
-      selectActivePhoto(matched);
+      queueMicrotask(() => selectActivePhoto(matched));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Keep activePhoto localized if user switches language while lightbox is open
-  useEffect(() => {
-    if (!activePhoto) return;
-    const localized = allPhotos.find((p) => p.id === activePhoto.id);
-    if (localized && localized !== activePhoto) {
-      setActivePhoto(localized);
-    }
-  }, [allPhotos, activePhoto]);
 
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -260,7 +287,7 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
       if (!q) return true;
       return (
         album.name.toLowerCase().includes(q) ||
-        album.location.toLowerCase().includes(q) ||
+        (album.location || "").toLowerCase().includes(q) ||
         album.description.toLowerCase().includes(q)
       );
     });
@@ -295,7 +322,9 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
   }, [filteredPhotos, viewport.width]);
 
   const tileLayoutRef = useRef(tileLayout);
-  tileLayoutRef.current = tileLayout;
+  useEffect(() => {
+    tileLayoutRef.current = tileLayout;
+  }, [tileLayout]);
 
   // Bind GPU-composited Web Animations API (WAAPI) linear drift per column for native 60-120fps smoothness
   const ensureColumnAnimation = useCallback((colIdx: number, el: HTMLDivElement) => {
@@ -414,27 +443,42 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
 
   // Reset GPU animations when album or column geometry changes so wraps match exact column height
   useEffect(() => {
+    const animsMap = colAnimsRef.current;
     resetColumnDrift();
     return () => {
-      colAnimsRef.current.forEach((anim) => anim.cancel());
-      colAnimsRef.current.clear();
+      animsMap.forEach((anim) => anim.cancel());
+      animsMap.clear();
     };
   }, [selectedAlbumId, tileLayout, resetColumnDrift]);
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
     const updateSize = () => {
+      if (!el) return;
       const rect = el.getBoundingClientRect();
       setViewport({
         width: Math.max(320, Math.round(rect.width)),
         height: Math.max(420, Math.round(rect.height)),
       });
     };
-    updateSize();
+
+    const rafId = window.requestAnimationFrame(() => {
+      const initialZoom = getDefaultZoom();
+      if (initialZoom !== 1) setZoom(initialZoom);
+      const savedOpened = loadOpenedPhotoIds();
+      if (savedOpened.size > 0) setOpenedPhotoIds(savedOpened);
+      updateSize();
+    });
+
+    if (!el) {
+      return () => window.cancelAnimationFrame(rafId);
+    }
     const observer = new ResizeObserver(updateSize);
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
   }, []);
 
   // Close searchable dropdown when clicking outside
@@ -505,7 +549,9 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
   }, [activePhoto, carouselPhotos, menuOpen, zoom, selectActivePhoto]);
 
   const zoomRef = useRef(zoom);
-  zoomRef.current = zoom;
+  useEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -640,7 +686,7 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
     return groups;
   }, [visibleInstances, tileLayout]);
 
-  const openPhotoIfNotDragged = (photo: PhotoItem) => {
+  const openPhotoIfNotDragged = (photo: BoardPhoto) => {
     if (dragStateRef.current.movedDistance > DRAG_THRESHOLD_PX) return;
     selectActivePhoto(photo);
   };
@@ -732,103 +778,106 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
             transform: `translate3d(${viewport.width / 2}px, ${viewport.height / 2}px, 0) scale(${zoom}) translate3d(${-camera.x}px, ${-camera.y}px, 0)`,
           }}
         >
-          {visibleByColumn.map((colInstances, colIdx) => (
-            <div
-              key={colIdx}
-              data-drift-col={colIdx}
-              ref={(node) => {
-                if (node) {
-                  colGroupRefs.current.set(colIdx, node);
-                  ensureColumnAnimation(colIdx, node);
-                } else {
-                  colGroupRefs.current.delete(colIdx);
-                  colAnimsRef.current.get(colIdx)?.cancel();
-                  colAnimsRef.current.delete(colIdx);
-                }
-              }}
-              style={{
-                contain: "layout style",
-                backfaceVisibility: "hidden",
-              }}
-              className="absolute inset-0 will-change-transform"
-            >
-              {colInstances.map((inst) => {
-                const photo = filteredPhotos[inst.itemIndex];
-                if (!photo) return null;
-                const isOpened = openedPhotoIds.has(photo.id);
+          {tileLayout.columns.map((col) => {
+            const colIdx = col.column;
+            const colInstances = visibleByColumn[colIdx] ?? [];
+            return (
+              <div
+                key={`drift-col-${col.column}-${col.x}`}
+                data-drift-col={colIdx}
+                ref={(node) => {
+                  if (node) {
+                    colGroupRefs.current.set(colIdx, node);
+                    ensureColumnAnimation(colIdx, node);
+                  } else {
+                    colGroupRefs.current.delete(colIdx);
+                    colAnimsRef.current.get(colIdx)?.cancel();
+                    colAnimsRef.current.delete(colIdx);
+                  }
+                }}
+                style={{
+                  contain: "layout style",
+                  backfaceVisibility: "hidden",
+                }}
+                className="absolute inset-0 will-change-transform"
+              >
+                {colInstances.map((inst) => {
+                  const photo = filteredPhotos[inst.itemIndex];
+                  if (!photo) return null;
+                  const isOpened = openedPhotoIds.has(photo.id);
 
-                return (
-                  <button
-                    key={inst.key}
-                    type="button"
-                    data-testid={`photo-tile-${photo.id}`}
-                    data-polaroid={isOpened ? "true" : "false"}
-                    onPointerEnter={() => preloadImages([photo.src], 1)}
-                    onFocus={() => preloadImages([photo.src], 1)}
-                    onClick={() => openPhotoIfNotDragged(photo)}
-                    aria-label={`${photo.title} — ${photo.albumName}`}
-                    className={`group absolute rounded-none flex flex-col text-left focus-visible:z-30 transition-[background-color,padding,box-shadow] duration-200 ${
-                      isOpened
-                        ? "bg-[#F9F8F5] dark:bg-[#F3F2EE] ring-1 ring-black/[0.08] dark:ring-white/10 shadow-[0_8px_22px_rgba(0,0,0,0.16)] dark:shadow-[0_14px_30px_rgba(0,0,0,0.68)] hover:shadow-[0_16px_34px_rgba(0,0,0,0.28)] dark:hover:shadow-[0_20px_42px_rgba(0,0,0,0.85)]"
-                        : "bg-[#18181B] shadow-[0_6px_18px_rgba(0,0,0,0.14)] dark:shadow-[0_10px_26px_rgba(0,0,0,0.52)] hover:shadow-[0_14px_30px_rgba(0,0,0,0.28)] dark:hover:shadow-[0_18px_38px_rgba(0,0,0,0.78)]"
-                    } ${hideNativeCursor ? "cursor-none" : "cursor-pointer"}`}
-                    style={{
-                      transform: `translate3d(${inst.worldX}px, ${inst.worldY}px, 0)`,
-                      width: `${inst.width}px`,
-                      height: `${inst.height}px`,
-                      paddingTop: isOpened ? `${POLAROID_PAD_TOP}px` : "0px",
-                      paddingLeft: isOpened ? `${POLAROID_PAD_X}px` : "0px",
-                      paddingRight: isOpened ? `${POLAROID_PAD_X}px` : "0px",
-                      paddingBottom: isOpened ? `${POLAROID_PAD_BOTTOM}px` : "0px",
-                    }}
-                  >
-                    {/* Full-Color Photograph */}
-                    <div
-                      className={`relative flex-1 w-full overflow-hidden bg-stone-900/15 ${
-                        isOpened ? "ring-1 ring-inset ring-black/[0.07]" : ""
-                      }`}
+                  return (
+                    <button
+                      key={inst.key}
+                      type="button"
+                      data-testid={`photo-tile-${photo.id}`}
+                      data-polaroid={isOpened ? "true" : "false"}
+                      onClick={() => openPhotoIfNotDragged(photo)}
+                      aria-label={`${photo.title} — ${photo.albumName}`}
+                      className={`group absolute rounded-none flex flex-col text-left focus-visible:z-30 transition-[background-color,padding,box-shadow] duration-200 ${
+                        isOpened
+                          ? "bg-[#F9F8F5] dark:bg-[#F3F2EE] ring-1 ring-black/[0.08] dark:ring-white/10 shadow-[0_8px_22px_rgba(0,0,0,0.16)] dark:shadow-[0_14px_30px_rgba(0,0,0,0.68)] hover:shadow-[0_16px_34px_rgba(0,0,0,0.28)] dark:hover:shadow-[0_20px_42px_rgba(0,0,0,0.85)]"
+                          : "bg-[#18181B] shadow-[0_6px_18px_rgba(0,0,0,0.14)] dark:shadow-[0_10px_26px_rgba(0,0,0,0.52)] hover:shadow-[0_14px_30px_rgba(0,0,0,0.28)] dark:hover:shadow-[0_18px_38px_rgba(0,0,0,0.78)]"
+                      } ${hideNativeCursor ? "cursor-none" : "cursor-pointer"}`}
+                      style={{
+                        transform: `translate3d(${inst.worldX}px, ${inst.worldY}px, 0)`,
+                        width: `${inst.width}px`,
+                        height: `${inst.height}px`,
+                        paddingTop: isOpened ? `${POLAROID_PAD_TOP}px` : "0px",
+                        paddingLeft: isOpened ? `${POLAROID_PAD_X}px` : "0px",
+                        paddingRight: isOpened ? `${POLAROID_PAD_X}px` : "0px",
+                        paddingBottom: isOpened ? `${POLAROID_PAD_BOTTOM}px` : "0px",
+                      }}
                     >
-                      <SmartImage
-                        src={photo.thumbSrc}
-                        alt={photo.alt}
-                        fallbackTitle={photo.title}
-                        loading="eager"
-                        className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.025] pointer-events-none"
-                      />
+                      {/* Full-Quality JPG Photograph */}
+                      <div
+                        className={`relative flex-1 w-full overflow-hidden bg-stone-900/15 ${
+                          isOpened ? "ring-1 ring-inset ring-black/[0.07]" : ""
+                        }`}
+                      >
+                        <SmartImage
+                          src={getThumbnailSrc(photo.src)}
+                          alt={photo.alt}
+                          fallbackTitle={photo.title}
+                          loading="eager"
+                          onNaturalLoad={(img) => handleImageLoaded(photo.src, img)}
+                          className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.025] pointer-events-none"
+                        />
 
-                      {/* Subtle hover caption scrim for unopened borderless prints */}
-                      {!isOpened && (
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 px-2.5 py-2 bg-gradient-to-t from-black/75 via-black/35 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end justify-between gap-2">
-                          <span className="font-serif text-[11px] text-white/95 truncate">
+                        {/* Subtle hover caption scrim for unopened borderless prints */}
+                        {!isOpened && (
+                          <div className="pointer-events-none absolute inset-x-0 bottom-0 px-2.5 py-2 bg-gradient-to-t from-black/75 via-black/35 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end justify-between gap-2">
+                            <span className="font-serif text-[11px] text-white/95 truncate">
+                              {photo.title}
+                            </span>
+                            {photo.date && (
+                              <span className="font-mono text-[9px] text-white/70 tabular-nums shrink-0">
+                                {photo.date.slice(0, 4)}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Discreet Polaroid Bottom Chin Caption (Shown Only Once Photo Has Been Opened) */}
+                      {isOpened && (
+                        <div className="absolute inset-x-0 bottom-0 h-[22px] px-2 flex items-center justify-between gap-2 pointer-events-none">
+                          <span className="font-serif text-[10px] text-[#2D2C2A]/80 group-hover:text-[#141414] truncate transition-colors">
                             {photo.title}
                           </span>
                           {photo.date && (
-                            <span className="font-mono text-[9px] text-white/70 tabular-nums shrink-0">
+                            <span className="font-mono text-[9px] text-[#57544F]/70 tabular-nums shrink-0">
                               {photo.date.slice(0, 4)}
                             </span>
                           )}
                         </div>
                       )}
-                    </div>
-
-                    {/* Discreet Polaroid Bottom Chin Caption (Shown Only Once Photo Has Been Opened) */}
-                    {isOpened && (
-                      <div className="absolute inset-x-0 bottom-0 h-[22px] px-2 flex items-center justify-between gap-2 pointer-events-none">
-                        <span className="font-serif text-[10px] text-[#2D2C2A]/80 group-hover:text-[#141414] truncate transition-colors">
-                          {photo.title}
-                        </span>
-                        {photo.date && (
-                          <span className="font-mono text-[9px] text-[#57544F]/70 tabular-nums shrink-0">
-                            {photo.date.slice(0, 4)}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })}
         </div>
 
         {/* Custom Viewfinder Reticle Cursor (Desktop Pointer — zero React re-renders on move) */}
@@ -844,9 +893,7 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
             aria-hidden="true"
             className="pointer-events-none absolute top-0 left-0 z-40 will-change-transform"
             style={{
-              transform: lastPointerRef.current
-                ? `translate3d(${lastPointerRef.current.x}px, ${lastPointerRef.current.y}px, 0)`
-                : "translate3d(-100px, -100px, 0)",
+              transform: "translate3d(-100px, -100px, 0)",
             }}
           >
             <div
@@ -911,14 +958,14 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={t.photography.searchPlaceholder}
+                    placeholder={t(($) => $.photography.searchPlaceholder)}
                     className="w-full pl-9 pr-8 py-2 text-sm bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-lg text-[#141414] dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:outline-none focus:border-[#C60000]"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
-                      aria-label={t.articles.clearSearch}
+                      aria-label={t(($) => $.articles.clearSearch)}
                       className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#141414] dark:hover:text-white cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -933,7 +980,7 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                 <div>
                   <div className="flex items-center gap-1.5 px-2 mb-1.5 text-[11px] font-mono text-stone-500 dark:text-stone-400">
                     <FolderOpen className="w-3.5 h-3.5 text-[#C60000]" />
-                    <span>{t.photography.albumsHeading}</span>
+                    <span>{t(($) => $.photography.albumsHeading)}</span>
                   </div>
 
                   <div className="space-y-1">
@@ -950,7 +997,7 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                             : "text-[#141414] dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800/80"
                         }`}
                       >
-                        <span>{t.photography.allAlbums}</span>
+                        <span>{t(($) => $.photography.allAlbums)}</span>
                         <span className="font-mono text-[11px] opacity-80 tabular-nums">
                           {allPhotos.length}
                         </span>
@@ -996,12 +1043,12 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                 <div>
                   <div className="flex items-center gap-1.5 px-2 mb-1.5 text-[11px] font-mono text-stone-500 dark:text-stone-400">
                     <ImageIcon className="w-3.5 h-3.5 text-[#C60000]" />
-                    <span>{t.photography.photosHeading}</span>
+                    <span>{t(($) => $.photography.photosHeading)}</span>
                   </div>
 
                   {searchResults.matchedPhotos.length === 0 ? (
                     <p className="px-3 py-4 text-xs text-stone-500 dark:text-stone-400 text-center">
-                      {t.photography.noResults}
+                      {t(($) => $.photography.noResults)}
                     </p>
                   ) : (
                     <div className="space-y-1">
@@ -1017,10 +1064,10 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                         >
                           <div className="w-11 h-11 overflow-hidden bg-stone-200 dark:bg-stone-900 shrink-0 border border-stone-200 dark:border-stone-800">
                             <SmartImage
-                              src={photo.thumbSrc}
+                              src={getThumbnailSrc(photo.src)}
                               alt={photo.alt}
                               fallbackTitle={photo.title}
-                              loading="eager"
+                              loading="lazy"
                               className="w-full h-full object-cover"
                             />
                           </div>
@@ -1050,7 +1097,11 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
             data-testid="photo-menu-toggle"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-expanded={menuOpen}
-            aria-label={menuOpen ? t.photography.closeExplorer : t.photography.openExplorer}
+            aria-label={
+              menuOpen
+                ? t(($) => $.photography.closeExplorer)
+                : t(($) => $.photography.openExplorer)
+            }
             className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
               menuOpen
                 ? "bg-[#C60000] text-white"
@@ -1066,10 +1117,11 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
             className="text-left cursor-pointer leading-none min-w-0"
           >
             <h1 className="font-serif text-xs sm:text-[13px] font-semibold text-[#141414] dark:text-stone-100 leading-tight whitespace-nowrap">
-              {t.photography.boardTitle}
+              {t(($) => $.photography.boardTitle)}
             </h1>
             <p className="text-[10px] font-mono text-stone-500 dark:text-stone-400 tabular-nums leading-tight mt-0.5 max-w-[104px] sm:max-w-[200px] truncate">
-              {activeAlbum ? activeAlbum.name : t.photography.allAlbums} ({filteredPhotos.length})
+              {activeAlbum ? activeAlbum.name : t(($) => $.photography.allAlbums)} (
+              {filteredPhotos.length})
             </p>
           </button>
         </div>
@@ -1084,7 +1136,7 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
         <button
           type="button"
           onClick={() => setZoom((z) => clampZoom(z - 0.15))}
-          aria-label={t.photography.zoomOut}
+          aria-label={t(($) => $.photography.zoomOut)}
           className="w-7 sm:w-8 h-8 flex items-center justify-center rounded-lg text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
         >
           <Minus className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
@@ -1100,7 +1152,7 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
         <button
           type="button"
           onClick={() => setZoom((z) => clampZoom(z + 0.15))}
-          aria-label={t.photography.zoomIn}
+          aria-label={t(($) => $.photography.zoomIn)}
           className="w-7 sm:w-8 h-8 flex items-center justify-center rounded-lg text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
         >
           <Plus className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
@@ -1109,19 +1161,19 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
         <button
           type="button"
           onClick={resetCenter}
-          aria-label={t.photography.resetCenter}
+          aria-label={t(($) => $.photography.resetCenter)}
           className="ml-0.5 px-1.5 sm:px-2 h-8 inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-[#141414] dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 border-l border-stone-200 dark:border-stone-800 cursor-pointer"
         >
           <Compass className="w-3.5 h-3.5 text-[#C60000]" />
-          <span className="hidden sm:inline">{t.photography.center}</span>
+          <span className="hidden sm:inline">{t(($) => $.photography.center)}</span>
         </button>
       </div>
 
       {/* Fullscreen Interactive Carousel & EXIF Lightbox */}
       <AnimatePresence>
         {activePhoto && (
-          <motion.div
-            role="dialog"
+          <motion.dialog
+            open
             aria-modal="true"
             aria-label={activePhoto.title}
             data-testid="photo-carousel-modal"
@@ -1129,7 +1181,7 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-50 bg-[#08080A]/95 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+            className="fixed inset-0 z-50 m-0 max-w-none max-h-none w-full h-full border-0 bg-[#08080A]/95 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
             onClick={() => selectActivePhoto(null)}
           >
             <motion.div
@@ -1154,45 +1206,16 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                       className="w-full h-full flex items-center justify-center"
                     >
                       <div className="relative inline-flex items-center justify-center max-w-full max-h-[50vh] lg:max-h-[68vh]">
-                        {/* Cached preview shown only until full-resolution original finishes decoding */}
-                        {!loadedFullSrcs[activePhoto.src] && (
-                          <img
-                            src={activePhoto.thumbSrc}
-                            alt={activePhoto.alt}
-                            decoding="sync"
-                            className="max-w-full max-h-[50vh] lg:max-h-[68vh] w-auto h-auto object-contain block"
-                          />
-                        )}
-                        {/* Full untouched original DSLR photograph */}
+                        {/* Full untouched original DSLR JPG photograph */}
                         <img
                           key={activePhoto.src}
-                          ref={(node) => {
-                            if (
-                              node &&
-                              node.complete &&
-                              node.naturalWidth > 0 &&
-                              !loadedFullSrcs[activePhoto.src]
-                            ) {
-                              setLoadedFullSrcs((prev) =>
-                                prev[activePhoto.src] ? prev : { ...prev, [activePhoto.src]: true },
-                              );
-                            }
-                          }}
                           src={activePhoto.src}
                           alt={activePhoto.alt}
                           loading="eager"
                           decoding="async"
                           fetchPriority="high"
-                          onLoad={() =>
-                            setLoadedFullSrcs((prev) =>
-                              prev[activePhoto.src] ? prev : { ...prev, [activePhoto.src]: true },
-                            )
-                          }
-                          className={
-                            loadedFullSrcs[activePhoto.src]
-                              ? "max-w-full max-h-[50vh] lg:max-h-[68vh] w-auto h-auto object-contain block"
-                              : "absolute inset-0 w-full h-full object-contain opacity-0 pointer-events-none"
-                          }
+                          onLoad={(e) => handleImageLoaded(activePhoto.src, e.currentTarget)}
+                          className="max-w-full max-h-[50vh] lg:max-h-[68vh] w-auto h-auto object-contain block"
                         />
                       </div>
                     </motion.div>
@@ -1210,7 +1233,7 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                     type="button"
                     data-testid="carousel-prev"
                     onClick={() => stepLightbox(-1)}
-                    aria-label={t.photography.prevPhoto}
+                    aria-label={t(($) => $.photography.prevPhoto)}
                     className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/75 border border-stone-700 text-white hover:bg-[#C60000] hover:border-[#C60000] transition-colors flex items-center justify-center cursor-pointer"
                   >
                     <ChevronLeft className="w-5 h-5" />
@@ -1219,7 +1242,7 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                     type="button"
                     data-testid="carousel-next"
                     onClick={() => stepLightbox(1)}
-                    aria-label={t.photography.nextPhoto}
+                    aria-label={t(($) => $.photography.nextPhoto)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/75 border border-stone-700 text-white hover:bg-[#C60000] hover:border-[#C60000] transition-colors flex items-center justify-center cursor-pointer"
                   >
                     <ChevronRight className="w-5 h-5" />
@@ -1248,10 +1271,10 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                         }`}
                       >
                         <SmartImage
-                          src={item.thumbSrc}
+                          src={item.src}
                           alt={item.title}
                           darkFallback
-                          loading="eager"
+                          loading="lazy"
                           className="w-full h-full object-cover"
                         />
                       </button>
@@ -1271,9 +1294,15 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                         data-testid="photo-share-btn"
                         onClick={handleSharePhoto}
                         aria-label={
-                          copiedShare ? t.photography.linkCopied : t.photography.sharePhoto
+                          copiedShare
+                            ? t(($) => $.photography.linkCopied)
+                            : t(($) => $.photography.sharePhoto)
                         }
-                        title={copiedShare ? t.photography.linkCopied : t.photography.sharePhoto}
+                        title={
+                          copiedShare
+                            ? t(($) => $.photography.linkCopied)
+                            : t(($) => $.photography.sharePhoto)
+                        }
                         className="w-8 h-8 rounded-lg border border-stone-700 text-stone-200 hover:text-white hover:border-stone-500 hover:bg-stone-800 flex items-center justify-center transition-colors cursor-pointer"
                       >
                         {copiedShare ? (
@@ -1285,7 +1314,7 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                       <button
                         type="button"
                         onClick={() => selectActivePhoto(null)}
-                        aria-label={t.photography.closeCarousel}
+                        aria-label={t(($) => $.photography.closeCarousel)}
                         className="w-8 h-8 rounded-lg text-stone-400 hover:text-white hover:bg-stone-800 flex items-center justify-center cursor-pointer"
                       >
                         <X className="w-4 h-4" />
@@ -1299,13 +1328,15 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                   <p className="mt-3 text-sm text-stone-400 leading-relaxed">{activePhoto.alt}</p>
 
                   <dl className="mt-7 divide-y divide-stone-800 border-t border-stone-800 text-xs">
-                    <div className="py-3 flex justify-between gap-4">
-                      <dt className="text-stone-500">{t.photography.location}</dt>
-                      <dd className="text-stone-200 text-right">{activePhoto.albumLocation}</dd>
-                    </div>
+                    {activePhoto.albumLocation && (
+                      <div className="py-3 flex justify-between gap-4">
+                        <dt className="text-stone-500">{t(($) => $.photography.location)}</dt>
+                        <dd className="text-stone-200 text-right">{activePhoto.albumLocation}</dd>
+                      </div>
+                    )}
                     {activePhoto.date && (
                       <div className="py-3 flex justify-between gap-4">
-                        <dt className="text-stone-500">{t.photography.date}</dt>
+                        <dt className="text-stone-500">{t(($) => $.photography.date)}</dt>
                         <dd className="text-stone-200 font-mono tabular-nums">
                           {formatDateShort(activePhoto.date, locale)}
                           {activePhoto.timeOfDay ? ` · ${activePhoto.timeOfDay}` : ""}
@@ -1314,13 +1345,13 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                     )}
                     {activePhoto.occasion && (
                       <div className="py-3 flex justify-between gap-4">
-                        <dt className="text-stone-500">{t.photography.occasion}</dt>
+                        <dt className="text-stone-500">{t(($) => $.photography.occasion)}</dt>
                         <dd className="text-stone-200 text-right">{activePhoto.occasion}</dd>
                       </div>
                     )}
                     {activePhoto.tags && activePhoto.tags.length > 0 && (
                       <div className="py-3 flex justify-between gap-4">
-                        <dt className="text-stone-500">{t.photography.exif}</dt>
+                        <dt className="text-stone-500">{t(($) => $.photography.exif)}</dt>
                         <dd className="text-stone-300 font-mono text-right">
                           {activePhoto.tags.join(" · ")}
                         </dd>
@@ -1331,11 +1362,11 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                 </div>
 
                 <p className="mt-6 pt-4 border-t border-stone-800 text-[11px] font-mono text-stone-500">
-                  {t.photography.carouselHint}
+                  {t(($) => $.photography.carouselHint)}
                 </p>
               </div>
             </motion.div>
-          </motion.div>
+          </motion.dialog>
         )}
       </AnimatePresence>
     </div>

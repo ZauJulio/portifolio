@@ -1,52 +1,47 @@
 const preloadedUrls = new Set<string>();
+const inFlightUrls = new Set<string>();
 
 /**
- * Eagerly preloads image URLs into browser cache with controlled concurrency
- * so Photography and Movies render instantaneously without stalling the main thread.
+ * Eagerly fetches and decodes images in the background so subsequent mounts
+ * render instantly from browser cache without visible loading flash.
  */
-export function preloadImages(urls: string[], highPriorityCount = 12): void {
-  if (typeof window === "undefined" || typeof Image === "undefined") return;
+export function preloadImages(urls: readonly string[], maxConcurrent = 6): void {
+  if (typeof window === "undefined") return;
 
-  const unique = urls.filter((u) => Boolean(u) && !preloadedUrls.has(u));
-  if (unique.length === 0) return;
+  const queue = urls.filter(
+    (url) => Boolean(url) && !preloadedUrls.has(url) && !inFlightUrls.has(url),
+  );
+  if (queue.length === 0) return;
 
-  const immediate = unique.slice(0, highPriorityCount);
-  const deferred = unique.slice(highPriorityCount);
+  let cursor = 0;
+  const workerCount = Math.min(maxConcurrent, queue.length);
 
-  const loadOne = (url: string, highPriority: boolean) => {
-    if (preloadedUrls.has(url)) return;
-    preloadedUrls.add(url);
+  const pump = () => {
+    if (cursor >= queue.length) return;
+    const url = queue[cursor++];
+    if (!url || preloadedUrls.has(url) || inFlightUrls.has(url)) {
+      pump();
+      return;
+    }
+
+    inFlightUrls.add(url);
     const img = new Image();
     img.decoding = "async";
-    if (highPriority && "fetchPriority" in img) {
-      (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority = "high";
-    }
+    const done = () => {
+      inFlightUrls.delete(url);
+      preloadedUrls.add(url);
+      pump();
+    };
+    img.onload = done;
+    img.onerror = done;
     img.src = url;
   };
 
-  for (const url of immediate) {
-    loadOne(url, true);
-  }
-
-  if (deferred.length > 0) {
-    const schedule =
-      typeof window.requestIdleCallback === "function"
-        ? (fn: () => void) => window.requestIdleCallback(fn, { timeout: 600 })
-        : (fn: () => void) => window.setTimeout(fn, 60);
-
-    schedule(() => {
-      for (const url of deferred) {
-        loadOne(url, false);
-      }
-    });
+  for (let i = 0; i < workerCount; i += 1) {
+    pump();
   }
 }
 
-/**
- * Maps a full-resolution photo path ("/photos/album/file.jpg") to its fast WebP board thumbnail
- * ("/photos-thumb/album/file.webp") for instantaneous Infinite Board loading.
- */
-export function getPhotoThumbnailSrc(src: string): string {
-  if (!src.startsWith("/photos/")) return src;
-  return src.replace(/^\/photos\//, "/photos-thumb/").replace(/\.(jpg|jpeg)$/i, ".webp");
+export function isImagePreloaded(url: string): boolean {
+  return preloadedUrls.has(url);
 }

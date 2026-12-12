@@ -7,11 +7,11 @@
       "description": "A visit to the UFPB campus in Rio Tinto, Paraíba. All photos taken on February 21, 2026, mostly with a Canon EOS Rebel T6.",
       "date": "2026-02-21",
       "location": "UFPB, Rio Tinto, Paraíba, Brazil",
-      "cover": "/photos/ab-01-UFPB/1-_MG_0335.jpg",
+      "cover": "/photos/ab-01-UFPB/1-_MG_0335--ar-1.5.jpg",
       "photos": [
         {
           "id": "ab-01-01",
-          "src": "/photos/ab-01-UFPB/12-20260221_090002.jpg",
+          "src": "/photos/ab-01-UFPB/12-20260221_090002--ar-1.3333.jpg",
           "alt": "Wide view of UFPB campus in Rio Tinto captured with ultrawide lens",
           "title": "Sky Over the Courtyard",
           "date": "2026-02-21",
@@ -21,7 +21,7 @@
         },
         {
           "id": "ab-01-02",
-          "src": "/photos/ab-01-UFPB/11-_MG_0309.jpg",
+          "src": "/photos/ab-01-UFPB/11-_MG_0309--ar-1.5.jpg",
           "alt": "Old factory buildings with a cobblestone courtyard and palm tree",
           "title": "The Old Mill Yard",
           "date": "2026-02-21",
@@ -31,7 +31,7 @@
         },
         {
           "id": "ab-01-03",
-          "src": "/photos/ab-01-UFPB/10-_MG_0310.jpg",
+          "src": "/photos/ab-01-UFPB/10-_MG_0310--ar-1.5.jpg",
           "alt": "Long brick warehouse with a covered colonnade and water tower",
           "title": "The Long Warehouse",
           "date": "2026-02-21",
@@ -41,7 +41,7 @@
         },
         {
           "id": "ab-01-04",
-          "src": "/photos/ab-01-UFPB/9-_MG_0311.jpg",
+          "src": "/photos/ab-01-UFPB/9-_MG_0311--ar-1.5.jpg",
           "alt": "Spear-top iron fence with old factory chimneys behind it",
           "title": "Chimneys Behind the Fence",
           "date": "2026-02-21",
@@ -51,7 +51,7 @@
         },
         {
           "id": "ab-01-05",
-          "src": "/photos/ab-01-UFPB/8-_MG_0317.jpg",
+          "src": "/photos/ab-01-UFPB/8-_MG_0317--ar-1.5.jpg",
           "alt": "Bicycle parked in a palm-shaded path between buildings",
           "title": "Bike Under the Palms",
           "date": "2026-02-21",
@@ -61,7 +61,7 @@
         },
         {
           "id": "ab-01-06",
-          "src": "/photos/ab-01-UFPB/7-_MG_0318.jpg",
+          "src": "/photos/ab-01-UFPB/7-_MG_0318--ar-1.5002.jpg",
           "alt": "Bromeliads and seedling trays in a small shaded garden",
           "title": "Garden Nursery",
           "date": "2026-02-21",
@@ -71,7 +71,7 @@
         },
         {
           "id": "ab-01-07",
-          "src": "/photos/ab-01-UFPB/6-_MG_0319.jpg",
+          "src": "/photos/ab-01-UFPB/6-_MG_0319--ar-1.5.jpg",
           "alt": "Brick chimney tower behind a row of yellow bromeliads and palms",
           "title": "Old Chimney, New Garden",
           "date": "2026-02-21",
@@ -81,7 +81,7 @@
         },
         {
           "id": "ab-01-08",
-          "src": "/photos/ab-01-UFPB/5-_MG_0324.jpg",
+          "src": "/photos/ab-01-UFPB/5-_MG_0324--ar-1.5.jpg",
           "alt": "Two-story building with blue tile pillars seen through young trees",
           "title": "Behind the Blue Tiles",
           "date": "2026-02-21",
@@ -91,7 +91,7 @@
         },
         {
           "id": "ab-01-09",
-          "src": "/photos/ab-01-UFPB/4-_MG_0326.jpg",
+          "src": "/photos/ab-01-UFPB/4-_MG_0326--ar-1.5.jpg",
           "alt": "Cobblestone plaza shaded by trees with a telecommunications tower behind",
           "title": "Shade Trees on the Plaza",
           "date": "2026-02-21",
@@ -101,7 +101,7 @@
         },
         {
           "id": "ab-01-10",
-          "src": "/photos/ab-01-UFPB/3-_MG_0327.jpg",
+          "src": "/photos/ab-01-UFPB/3-_MG_0327--ar-1.5.jpg",
           "alt": "UFPB spelled out in painted stones under a shaded tree",
           "title": "UFPB in Stone",
           "date": "2026-02-21",
@@ -111,7 +111,7 @@
         },
         {
           "id": "ab-01-11",
-          "src": "/photos/ab-01-UFPB/2-_MG_0330.jpg",
+          "src": "/photos/ab-01-UFPB/2-_MG_0330--ar-1.5.jpg",
           "alt": "Two-story classroom building seen through trees in heavy shade",
           "title": "Classrooms in Shadow",
           "date": "2026-02-21",
@@ -121,7 +121,7 @@
         },
         {
           "id": "ab-01-12",
-          "src": "/photos/ab-01-UFPB/_MG_0332.jpg",
+          "src": "/photos/ab-01-UFPB/_MG_0332--ar-1.5.jpg",
           "alt": "Trees casting deep shadows over a sunlit campus path",
           "title": "Sunlight Through the Trees",
           "date": "2026-02-21",
@@ -131,7 +131,7 @@
         },
         {
           "id": "ab-01-13",
-          "src": "/photos/ab-01-UFPB/_MG_0333_01.jpg",
+          "src": "/photos/ab-01-UFPB/_MG_0333_01--ar-1.5015.jpg",
           "alt": "Edited version of UFPB campus photo with enhanced tones",
           "title": "The Mill in Warmer Light",
           "date": "2026-02-21",
@@ -141,7 +141,7 @@
         },
         {
           "id": "ab-01-14",
-          "src": "/photos/ab-01-UFPB/1-_MG_0335.jpg",
+          "src": "/photos/ab-01-UFPB/1-_MG_0335--ar-1.5.jpg",
           "alt": "Student bulletin board on a brick wall covered with flyers and a Wi-Fi sign",
           "title": "Notice Board",
           "date": "2026-02-21",
@@ -157,11 +157,11 @@
       "description": "Photographs from the journey to Rio Tinto, capturing the landscape along the way. A mix of Canon EOS Rebel T6 and Samsung Galaxy S24+ shots spanning from February to June 2026.",
       "date": "2026-02-21",
       "location": "Rio Tinto, Paraíba, Brazil",
-      "cover": "/photos/ab-02-rio-tinto-arrival/1-20260228_092244.jpg",
+      "cover": "/photos/ab-02-rio-tinto-arrival/1-20260228_092244--ar-0.75.jpg",
       "photos": [
         {
           "id": "ab-02-01",
-          "src": "/photos/ab-02-rio-tinto-arrival/133338.jpg",
+          "src": "/photos/ab-02-rio-tinto-arrival/133338--ar-0.667.jpg",
           "alt": "Air conditioning unit and potted plants on a tiled balcony wall",
           "title": "Balcony Plants",
           "date": "2026-02-14",
@@ -171,7 +171,7 @@
         },
         {
           "id": "ab-02-02",
-          "src": "/photos/ab-02-rio-tinto-arrival/6-20260221_073811.jpg",
+          "src": "/photos/ab-02-rio-tinto-arrival/6-20260221_073811--ar-0.7504.jpg",
           "alt": "Sunlit chapel altar with stained glass and a chandelier, seen through an iron gate",
           "title": "Light in the Chapel",
           "date": "2026-02-21",
@@ -181,7 +181,7 @@
         },
         {
           "id": "ab-02-03",
-          "src": "/photos/ab-02-rio-tinto-arrival/5-_MG_0254.jpg",
+          "src": "/photos/ab-02-rio-tinto-arrival/5-_MG_0254--ar-0.6673.jpg",
           "alt": "Brick clock tower behind a large heart-shaped 'I love Rio Tinto' sign",
           "title": "I ❤ RT",
           "date": "2026-02-21",
@@ -191,7 +191,7 @@
         },
         {
           "id": "ab-02-04",
-          "src": "/photos/ab-02-rio-tinto-arrival/4-20260221_085859.jpg",
+          "src": "/photos/ab-02-rio-tinto-arrival/4-20260221_085859--ar-0.75.jpg",
           "alt": "Tall tree standing beside old brick ruins",
           "title": "The Old Tree by the Ruins",
           "date": "2026-02-21",
@@ -201,7 +201,7 @@
         },
         {
           "id": "ab-02-05",
-          "src": "/photos/ab-02-rio-tinto-arrival/3-_MG_0322.jpg",
+          "src": "/photos/ab-02-rio-tinto-arrival/3-_MG_0322--ar-0.6667.jpg",
           "alt": "Cobblestone plaza with a telecommunications tower and painted buildings",
           "title": "Cobblestone Square",
           "date": "2026-02-21",
@@ -211,7 +211,7 @@
         },
         {
           "id": "ab-02-06",
-          "src": "/photos/ab-02-rio-tinto-arrival/2-20260227_172706.jpg",
+          "src": "/photos/ab-02-rio-tinto-arrival/2-20260227_172706--ar-0.75.jpg",
           "alt": "Gibbous moon in a deep blue dusk sky",
           "title": "Moon at Dusk",
           "date": "2026-02-27",
@@ -221,7 +221,7 @@
         },
         {
           "id": "ab-02-07",
-          "src": "/photos/ab-02-rio-tinto-arrival/1-20260228_092244.jpg",
+          "src": "/photos/ab-02-rio-tinto-arrival/1-20260228_092244--ar-0.75.jpg",
           "alt": "Bus terminal canopy with an intermunicipal boarding sign",
           "title": "Boarding for Rio Tinto",
           "date": "2026-02-28",
@@ -231,7 +231,7 @@
         },
         {
           "id": "ab-02-08",
-          "src": "/photos/ab-02-rio-tinto-arrival/20260530_100805.jpg",
+          "src": "/photos/ab-02-rio-tinto-arrival/20260530_100805--ar-0.5625.jpg",
           "alt": "Mossy clay roof tiles against a blue sky with an old TV antenna",
           "title": "Mossy Eaves",
           "date": "2026-05-30",
@@ -241,7 +241,7 @@
         },
         {
           "id": "ab-02-09",
-          "src": "/photos/ab-02-rio-tinto-arrival/20260602_202341.jpg",
+          "src": "/photos/ab-02-rio-tinto-arrival/20260602_202341--ar-0.75.jpg",
           "alt": "Gaming laptop with a red backlit keyboard open to a code editor at night",
           "title": "Late-Night Code",
           "date": "2026-06-02",
@@ -251,7 +251,7 @@
         },
         {
           "id": "ab-02-10",
-          "src": "/photos/ab-02-rio-tinto-arrival/179372 (1)(1).jpg",
+          "src": "/photos/ab-02-rio-tinto-arrival/179372 (1)(1)--ar-0.75.jpg",
           "alt": "Two cats curled up asleep on a brick wall ledge",
           "title": "Cats Napping on the Wall",
           "tags": ["mobile"]
@@ -264,11 +264,11 @@
       "description": "Everyday moments captured while living in Rio Tinto, Paraíba. Shot primarily with a Samsung Galaxy S24+, alongside a Canon EOS Rebel T6. Includes early morning scenes and night photography.",
       "date": "2026-02-21",
       "location": "Rio Tinto, Paraíba, Brazil",
-      "cover": "/photos/ab-03-rio-tinto/1-_MG_0305.jpg",
+      "cover": "/photos/ab-03-rio-tinto/1-_MG_0305--ar-1.5007.jpg",
       "photos": [
         {
           "id": "ab-03-01",
-          "src": "/photos/ab-03-rio-tinto/6-20260221_072939.jpg",
+          "src": "/photos/ab-03-rio-tinto/6-20260221_072939--ar-1.3333.jpg",
           "alt": "Three arched chapel windows glowing in an otherwise dark interior",
           "title": "Glowing Windows at Dawn",
           "date": "2026-02-21",
@@ -278,7 +278,7 @@
         },
         {
           "id": "ab-03-02",
-          "src": "/photos/ab-03-rio-tinto/2-20260221_073026.jpg",
+          "src": "/photos/ab-03-rio-tinto/2-20260221_073026--ar-1.3333.jpg",
           "alt": "Chapel side aisle with wooden pews and sunlit arched windows",
           "title": "Chapel Side Aisle",
           "date": "2026-02-21",
@@ -288,7 +288,7 @@
         },
         {
           "id": "ab-03-03",
-          "src": "/photos/ab-03-rio-tinto/5-20260221_073311.jpg",
+          "src": "/photos/ab-03-rio-tinto/5-20260221_073311--ar-1.3333.jpg",
           "alt": "Marble altar table with a bronze Last Supper relief",
           "title": "The Marble Altar",
           "date": "2026-02-21",
@@ -298,7 +298,7 @@
         },
         {
           "id": "ab-03-04",
-          "src": "/photos/ab-03-rio-tinto/4-20260221_074040.jpg",
+          "src": "/photos/ab-03-rio-tinto/4-20260221_074040--ar-1.3333.jpg",
           "alt": "Wide view down the empty chapel nave toward the altar",
           "title": "The Empty Chapel",
           "date": "2026-02-21",
@@ -308,7 +308,7 @@
         },
         {
           "id": "ab-03-05",
-          "src": "/photos/ab-03-rio-tinto/3-20260221_075154.jpg",
+          "src": "/photos/ab-03-rio-tinto/3-20260221_075154--ar-1.3333.jpg",
           "alt": "Bronze plaque honoring Rio Tinto's founder, Frederico João Lundgren",
           "title": "Founder's Plaque",
           "date": "2026-02-21",
@@ -318,7 +318,7 @@
         },
         {
           "id": "ab-03-06",
-          "src": "/photos/ab-03-rio-tinto/2-20260221_080702.jpg",
+          "src": "/photos/ab-03-rio-tinto/2-20260221_080702--ar-1.3333.jpg",
           "alt": "Rooftop view of Rio Tinto with royal palms rising above the houses",
           "title": "Rooftops and Royal Palms",
           "date": "2026-02-21",
@@ -328,7 +328,7 @@
         },
         {
           "id": "ab-03-07",
-          "src": "/photos/ab-03-rio-tinto/1-_MG_0305.jpg",
+          "src": "/photos/ab-03-rio-tinto/1-_MG_0305--ar-1.5007.jpg",
           "alt": "Statues of the baptism of Jesus lit by afternoon sun on a side altar",
           "title": "The Baptism Altar",
           "date": "2026-02-21",
@@ -338,14 +338,14 @@
         },
         {
           "id": "ab-03-08",
-          "src": "/photos/ab-03-rio-tinto/179361(1).jpg",
+          "src": "/photos/ab-03-rio-tinto/179361(1)--ar-1.3333.jpg",
           "alt": "Town skyline with the old factory chimneys on the horizon",
           "title": "Skyline and Chimneys",
           "tags": ["mobile"]
         },
         {
           "id": "ab-03-09",
-          "src": "/photos/ab-03-rio-tinto/179707(1).jpg",
+          "src": "/photos/ab-03-rio-tinto/179707(1)--ar-1.3333.jpg",
           "alt": "Elevated night view of a lit street intersection in Rio Tinto",
           "title": "Streetlights at Night",
           "date": "2026-04-10",
@@ -355,7 +355,7 @@
         },
         {
           "id": "ab-03-10",
-          "src": "/photos/ab-03-rio-tinto/20260604_025029.jpg",
+          "src": "/photos/ab-03-rio-tinto/20260604_025029--ar-1.3333.jpg",
           "alt": "Empty street at night lit by a glowing streetlamp",
           "title": "Glow on an Empty Street",
           "date": "2026-06-04",
@@ -365,7 +365,7 @@
         },
         {
           "id": "ab-03-11",
-          "src": "/photos/ab-03-rio-tinto/20260617_232923 (2).jpg",
+          "src": "/photos/ab-03-rio-tinto/20260617_232923 (2)--ar-1.3333.jpg",
           "alt": "Mismatched plastic chairs in a backyard at night",
           "title": "Empty Chairs After Dark",
           "date": "2026-06-17",
@@ -375,7 +375,7 @@
         },
         {
           "id": "ab-03-12",
-          "src": "/photos/ab-03-rio-tinto/_MG_0024.jpg",
+          "src": "/photos/ab-03-rio-tinto/_MG_0024--ar-1.5.jpg",
           "alt": "Starry night sky with a glow from the city lights",
           "title": "Starry Sky Over Rio Tinto",
           "date": "2026-06-24",

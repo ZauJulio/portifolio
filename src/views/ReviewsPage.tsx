@@ -1,16 +1,19 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
+import { MdxRender, type ReviewMeta } from "@indago/hyper-down";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
 import type { RouteId } from "@/components/design/Header";
-import { MarkdownRenderer } from "@/components/design/MarkdownRenderer";
-import { useT } from "@/i18n/v2Translations";
-import { formatDateShort, type Locale, type ReviewItem } from "@/lib/cmsAdapter";
+import { mdxComponents } from "@/components/mdx/mdx-components";
+import type { Locale } from "@/i18n";
+import { getReviewContent } from "@/pages/reviews/data";
+import { formatDateShort } from "@/utils/dateFormat";
 import { formatVisitCount, getPathVisitCount, usePathCount } from "@/utils/editorialAnalytics";
 
 interface ReviewsPageProps {
   locale: Locale;
-  reviews: ReviewItem[];
+  reviews: ReviewMeta[];
   activeSlug?: string;
   onSelectReview: (slug?: string) => void;
   onNavigate: (route: RouteId) => void;
@@ -23,10 +26,11 @@ export function ReviewsPage({
   onSelectReview,
   onNavigate,
 }: ReviewsPageProps) {
-  const t = useT(locale);
+  const { t } = useTranslation();
+  const canonical = locale === "pt" ? "pt-BR" : "en";
   const [filter, setFilter] = useState<"all" | "book" | "movie" | "game">("all");
 
-  const selected: ReviewItem | undefined = activeSlug
+  const selected: ReviewMeta | undefined = activeSlug
     ? reviews.find((r) => r.slug === activeSlug)
     : undefined;
 
@@ -36,15 +40,15 @@ export function ReviewsPage({
     "review",
   );
 
-  const typeLabel = (type: ReviewItem["type"]) => {
-    if (type === "book") return t.reviews.books;
-    if (type === "movie") return t.reviews.movies;
-    return t.reviews.games;
+  const typeLabel = (type: ReviewMeta["type"]) => {
+    if (type === "book") return t(($) => $.reviews.books);
+    if (type === "movie") return t(($) => $.reviews.movies);
+    return t(($) => $.reviews.games);
   };
 
-  const targetRoute = (type: ReviewItem["type"]): RouteId => {
+  const targetRoute = (type: ReviewMeta["type"]): RouteId => {
     if (type === "book") return "books";
-    if (type === "movie") return "movies";
+    if (type === "movie") return "cinema";
     return "games";
   };
 
@@ -58,14 +62,16 @@ export function ReviewsPage({
             className="inline-flex items-center gap-2 text-sm text-stone-600 dark:text-stone-400 hover:text-[#A30000] dark:hover:text-[#F87171] transition-colors mb-8 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>{t.reviews.backToList}</span>
+            <span>{t(($) => $.reviews.backToList)}</span>
           </button>
 
           <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F] mb-3">
             {typeLabel(selected.type)} · {formatDateShort(selected.date, locale)} ·{" "}
             <span className="text-stone-500 dark:text-stone-400 tabular-nums">
               {formatVisitCount(selectedReviewReads, locale)}{" "}
-              {selectedReviewReads === 1 ? t.analytics.readSingle : t.analytics.reads}
+              {selectedReviewReads === 1
+                ? t(($) => $.analytics.readSingle)
+                : t(($) => $.analytics.reads)}
             </span>
           </p>
           <h1 className="font-serif text-3xl sm:text-5xl font-medium tracking-tight leading-tight text-[#141414] dark:text-stone-50">
@@ -75,8 +81,11 @@ export function ReviewsPage({
             {selected.description}
           </p>
 
-          <div className="mt-8">
-            <MarkdownRenderer content={selected.body} dropCap />
+          <div className="mt-8 prose dark:prose-invert max-w-none">
+            <MdxRender
+              content={getReviewContent(selected.slug, canonical)}
+              components={[mdxComponents]}
+            />
           </div>
 
           <div className="mt-12 pt-6 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between">
@@ -85,7 +94,7 @@ export function ReviewsPage({
               onClick={() => onNavigate(targetRoute(selected.type))}
               className="inline-flex items-center gap-1.5 text-sm font-medium text-[#141414] dark:text-stone-200 hover:text-[#A30000] dark:hover:text-[#F87171] cursor-pointer"
             >
-              <span>{t.reviews.visitSpace(typeLabel(selected.type))}</span>
+              <span>{t(($) => $.reviews.visitSpace, { name: typeLabel(selected.type) })}</span>
               <ArrowUpRight className="w-4 h-4" />
             </button>
           </div>
@@ -100,22 +109,22 @@ export function ReviewsPage({
     <div className="bg-[#F9F8F6] dark:bg-[#0D0D0E] text-[#141414] dark:text-stone-100 min-h-screen transition-colors">
       <div className="max-w-5xl mx-auto px-5 sm:px-8 py-14">
         <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F] mb-2">
-          {t.reviews.kicker}
+          {t(($) => $.reviews.kicker)}
         </p>
         <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight">
-          {t.reviews.title}
+          {t(($) => $.reviews.title)}
         </h1>
         <p className="mt-3 text-base text-stone-600 dark:text-stone-400 max-w-xl">
-          {t.reviews.subtitle}
+          {t(($) => $.reviews.subtitle)}
         </p>
 
         <div className="mt-8 flex items-center gap-1.5 p-1 bg-stone-200/70 dark:bg-stone-900 border border-transparent dark:border-stone-800 rounded-lg w-fit">
           {(
             [
-              { id: "all", label: t.reviews.all },
-              { id: "book", label: t.reviews.books },
-              { id: "movie", label: t.reviews.movies },
-              { id: "game", label: t.reviews.games },
+              { id: "all", label: t(($) => $.reviews.all) },
+              { id: "book", label: t(($) => $.reviews.books) },
+              { id: "movie", label: t(($) => $.reviews.movies) },
+              { id: "game", label: t(($) => $.reviews.games) },
             ] as const
           ).map((tab) => (
             <button
@@ -145,12 +154,16 @@ export function ReviewsPage({
                   <span className="text-[#A30000] dark:text-[#E04F4F]">{typeLabel(rev.type)}</span>
                   <span aria-hidden="true">·</span>
                   <span>{formatDateShort(rev.date, locale)}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{rev.tags.join(" / ")}</span>
+                  {rev.tags && rev.tags.length > 0 && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span>{rev.tags.join(" / ")}</span>
+                    </>
+                  )}
                   <span aria-hidden="true">·</span>
                   <span className="tabular-nums">
                     {formatVisitCount(getPathVisitCount(`/reviews/${rev.slug}`), locale)}{" "}
-                    {t.analytics.reads}
+                    {t(($) => $.analytics.reads)}
                   </span>
                 </div>
                 <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#141414] dark:text-stone-100 group-hover:text-[#A30000] dark:group-hover:text-[#F87171] transition-colors">

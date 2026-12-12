@@ -15,7 +15,7 @@
 declare module "@indago/hyper-json" {
 
   interface MusicDataStore {
-    items: (Playlist | Favorite | Channel)[];
+    items: (Playlist | Favorite)[];
   }
   interface Playlist {
     id: string;
@@ -34,9 +34,5 @@ declare module "@indago/hyper-json" {
     cover?: string;
     genre?: string;
     youtubeId: string;
-  }
-  interface Channel {
-    id: string;
-    url: string;
   }
 }

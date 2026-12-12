@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { MovieCard } from "@/pages/movies/components/MovieCard";
+import { MovieCard } from "@/pages/cinema/components/MovieCard";
 
 import type { Movie } from "@indago/hyper-json";
 
@@ -19,7 +19,7 @@ const movie: Movie = {
 describe("MovieCard", () => {
   it("renders the movie title and links to its detail route", () => {
     const { container } = render(<MovieCard movie={movie} />);
-    const detailLink = container.querySelector('a[href*="/movies/1"]');
+    const detailLink = container.querySelector('a[href*="/cinema/1"]');
     expect(detailLink).not.toBeNull();
     expect(container.textContent).toContain("Placeholder Movie One");
   });

@@ -1,4 +1,4 @@
-import { SubjectHead } from "@/components/SubjectHead";
+import { SubjectHead } from "@/components/content/SubjectHead";
 
 export default function Head() {
   return <SubjectHead schemaType="Book" />;

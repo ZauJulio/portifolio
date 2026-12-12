@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { MediaCard } from "@/components/MediaCard";
+import { MediaCard } from "@/components/content/MediaCard";
 import { resolvePlatform } from "@/lib/access-platforms";
 
 import type { Game } from "@indago/hyper-json";

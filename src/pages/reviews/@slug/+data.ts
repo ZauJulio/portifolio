@@ -2,8 +2,8 @@ import { reviewRepository } from "@hyper-down/content/review/builder";
 import { render } from "vike/abort";
 
 import { enBooks, ptBRBooks } from "@/pages/books/data";
+import { enMovies, ptBRMovies } from "@/pages/cinema/data";
 import { enGames, ptBRGames } from "@/pages/games/data";
-import { enMovies, ptBRMovies } from "@/pages/movies/data";
 import { enFavorites, ptBRFavorites } from "@/pages/music/data";
 
 import type { Book, Favorite, Game, Movie } from "@indago/hyper-json";

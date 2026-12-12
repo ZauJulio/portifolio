@@ -14,10 +14,12 @@ export function useSearchDebounce(serverQuery: string, setParams: SetParams, del
   const [searchInput, setSearchInput] = useState(serverQuery);
 
   const setParamsRef = useRef(setParams);
-  setParamsRef.current = setParams;
-
   const serverQueryRef = useRef(serverQuery);
-  serverQueryRef.current = serverQuery;
+
+  useEffect(() => {
+    setParamsRef.current = setParams;
+    serverQueryRef.current = serverQuery;
+  });
 
   useEffect(() => {
     if (searchInput === serverQueryRef.current) return;

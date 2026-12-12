@@ -1,4 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 
 export type ThemeMode = "light" | "dark";
 
@@ -10,6 +17,38 @@ interface ThemeContextValue {
 
 const STORAGE_KEY = "zau-theme";
 
+const listeners = new Set<() => void>();
+
+function readStoredTheme(): ThemeMode {
+  if (typeof window === "undefined") return "dark";
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved === "light" || saved === "dark") return saved;
+  } catch {
+    // Ignore storage access failures in restricted contexts
+  }
+  return "dark";
+}
+
+function subscribeTheme(listener: () => void): () => void {
+  listeners.add(listener);
+  if (typeof window === "undefined") {
+    return () => listeners.delete(listener);
+  }
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === STORAGE_KEY) listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function getServerThemeSnapshot(): ThemeMode {
+  return "dark";
+}
+
 const ThemeContext = createContext<ThemeContextValue>({
   theme: "dark",
   setTheme: () => {},
@@ -17,27 +56,14 @@ const ThemeContext = createContext<ThemeContextValue>({
 });
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  // Always start with "dark" during SSR & initial client render to avoid hydration mismatch.
-  // The inline script in +Head.tsx applies the persisted class on <html> before first paint,
-  // and this effect syncs React state immediately on mount.
-  const [theme, setThemeState] = useState<ThemeMode>("dark");
+  // Always start with "dark" during SSR & initial client hydration via getServerSnapshot.
+  const theme = useSyncExternalStore(subscribeTheme, readStoredTheme, getServerThemeSnapshot);
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === "light" || saved === "dark") {
-        setThemeState(saved);
-        document.documentElement.classList.toggle("dark", saved === "dark");
-        return;
-      }
-    } catch {
-      // Ignore storage access failures in restricted contexts
-    }
-    document.documentElement.classList.add("dark");
-  }, []);
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }, [theme]);
 
   const setTheme = useCallback((next: ThemeMode) => {
-    setThemeState(next);
     if (typeof document !== "undefined") {
       document.documentElement.classList.toggle("dark", next === "dark");
     }
@@ -45,6 +71,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
       // Ignore storage write failures
+    }
+    for (const listener of listeners) {
+      listener();
     }
   }, []);
 

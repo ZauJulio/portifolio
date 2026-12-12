@@ -3,10 +3,10 @@ import { useTranslation } from "react-i18next";
 import { StarIcon, UserIcon } from "lucide-react";
 import { useData } from "vike-react/useData";
 
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { PageHeader } from "@/components/PageHeader";
-import { ReviewSection } from "@/components/ReviewSection";
-import { SubjectHeader } from "@/components/SubjectHeader";
+import { ReviewSection } from "@/components/content/ReviewSection";
+import { SubjectHeader } from "@/components/content/SubjectHeader";
+import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
+import { PageHeader } from "@/components/navigation/PageHeader";
 
 // Code styling is only needed where MDX bodies render — importing it here
 // (ReviewSection renders conditionally) keeps the stylesheet off every other page.

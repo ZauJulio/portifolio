@@ -12,17 +12,17 @@ import {
 } from "lucide-react";
 import { useData } from "vike-react/useData";
 
-import { ArticleSearch } from "@/components/ArticleSearch";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { CoverImage } from "@/components/CoverImage";
-import { Link } from "@/components/Link";
+import { ArticleSearch } from "@/components/content/ArticleSearch";
+import { CoverImage } from "@/components/content/CoverImage";
+import { RelatedContent } from "@/components/content/RelatedContent";
+import { ShareButton } from "@/components/content/ShareButton";
 import { mdxComponents } from "@/components/mdx/mdx-components";
-import { PageHeader } from "@/components/PageHeader";
-import { PageMinimap } from "@/components/PageMinimap";
-import { RelatedContent } from "@/components/RelatedContent";
-import { SeriesNav } from "@/components/SeriesNav";
-import { ShareButton } from "@/components/ShareButton";
-import { TutorialSidebar } from "@/components/TutorialSidebar";
+import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
+import { Link } from "@/components/navigation/Link";
+import { PageHeader } from "@/components/navigation/PageHeader";
+import { PageMinimap } from "@/components/navigation/PageMinimap";
+import { SeriesNav } from "@/components/navigation/SeriesNav";
+import { TutorialSidebar } from "@/components/navigation/TutorialSidebar";
 import { useHashScroll } from "@/hooks/use-hash-scroll";
 import { useReadingState } from "@/hooks/use-reading-state";
 import { useLocale } from "@/i18n";

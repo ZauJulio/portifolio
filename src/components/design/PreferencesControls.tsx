@@ -1,7 +1,8 @@
+import { useTranslation } from "react-i18next";
+
 import { Moon, Sun } from "lucide-react";
 
-import { useT } from "@/i18n/v2Translations";
-import type { Locale } from "@/lib/cmsAdapter";
+import type { Locale } from "@/i18n";
 
 import type { ThemeMode } from "./Header";
 
@@ -23,7 +24,7 @@ export function PreferencesControls({
   forceDarkSurface = false,
   minimal = false,
 }: PreferencesControlsProps) {
-  const t = useT(locale);
+  const { t } = useTranslation();
 
   const controlSurface = minimal
     ? forceDarkSurface
@@ -33,14 +34,14 @@ export function PreferencesControls({
       ? "border-stone-700 bg-stone-900/70 text-stone-200 hover:border-stone-500 hover:text-white"
       : "border-stone-300 dark:border-stone-700 bg-[#FFFFFF] dark:bg-stone-900/80 text-stone-700 dark:text-stone-200 hover:border-stone-500 dark:hover:border-stone-500 hover:text-[#141414] dark:hover:text-white";
 
-  const themeAria = theme === "dark" ? t.theme.switchToLight : t.theme.switchToDark;
+  const themeAria =
+    theme === "dark" ? t(($) => $.theme.switchToLight) : t(($) => $.theme.switchToDark);
   const nextLocale: Locale = locale === "pt" ? "en" : "pt";
   const localeAria =
     locale === "pt" ? "Trocar idioma para Inglês (EN)" : "Switch language to Portuguese (PT)";
 
   return (
     <div className={`flex items-center ${minimal ? "gap-1" : "gap-2"}`}>
-      {/* Icon-only Theme Toggle */}
       <button
         type="button"
         data-testid="theme-toggle-btn"
@@ -58,7 +59,6 @@ export function PreferencesControls({
         )}
       </button>
 
-      {/* Acronym-only Language Switch (No Arrow) */}
       <button
         type="button"
         data-testid="locale-dropdown-trigger"

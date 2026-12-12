@@ -1,131 +1,97 @@
 import { useState } from "react";
 
-import { CheckIcon, CopyIcon, TerminalIcon } from "lucide-react";
+import { Check, Copy, Terminal } from "lucide-react";
 
-// Used inside the @indago tutorial MDX. The classic "pick your stack" box:
-// a top tab bar (framework + package manager) over a copyable
-// `<pm> create @indago/app` command that reflects both selections.
+const RUNNERS = [
+  { id: "bun", label: "Bun", prefix: "bunx create-indago" },
+  { id: "npm", label: "npm", prefix: "npx create-indago" },
+  { id: "pnpm", label: "pnpm", prefix: "pnpm dlx create-indago" },
+] as const;
 
-interface Template {
-  id: string;
-  label: string;
-  flag: string;
-}
-
-interface PackageManager {
-  id: string;
-  label: string;
-  /** Builds the full create command for a template flag. */
-  command: (project: string, flag: string) => string;
-}
-
-const TEMPLATES: Template[] = [
-  { id: "vike", label: "Vike", flag: "--vike" },
-  { id: "react-router", label: "React Router", flag: "--react-router" },
-  { id: "tanstack", label: "TanStack Start", flag: "--tanstack" },
-  { id: "next", label: "Next.js", flag: "--next" },
-];
-
-const PACKAGE_MANAGERS: PackageManager[] = [
-  { id: "bun", label: "bun", command: (p, f) => `bun create @indago/app ${p} ${f}` },
-  // npm forwards flags to the create binary only after a `--` separator.
-  { id: "npm", label: "npm", command: (p, f) => `npm create @indago/app ${p} -- ${f}` },
-  { id: "pnpm", label: "pnpm", command: (p, f) => `pnpm create @indago/app ${p} ${f}` },
-  { id: "yarn", label: "yarn", command: (p, f) => `yarn create @indago/app ${p} ${f}` },
-];
+const FRAMEWORKS = [
+  { id: "vike", label: "Vike + React", flag: "--template vike-react" },
+  { id: "vite", label: "Vite + React", flag: "--template vite-react" },
+  { id: "astro", label: "Astro", flag: "--template astro" },
+] as const;
 
 export function ScaffoldBox({ projectName = "my-app" }: { projectName?: string }) {
-  const [templateId, setTemplateId] = useState(TEMPLATES[0].id);
-  const [pmId, setPmId] = useState(PACKAGE_MANAGERS[0].id);
+  const [runner, setRunner] = useState<(typeof RUNNERS)[number]["id"]>("bun");
+  const [framework, setFramework] = useState<(typeof FRAMEWORKS)[number]["id"]>("vike");
   const [copied, setCopied] = useState(false);
 
-  const template = TEMPLATES.find((t) => t.id === templateId) ?? TEMPLATES[0];
-  const pm = PACKAGE_MANAGERS.find((p) => p.id === pmId) ?? PACKAGE_MANAGERS[0];
-  const command = pm.command(projectName, template.flag);
+  const selectedRunner = RUNNERS.find((r) => r.id === runner) ?? RUNNERS[0];
+  const selectedFramework = FRAMEWORKS.find((f) => f.id === framework) ?? FRAMEWORKS[0];
+  const command = `${selectedRunner.prefix} ${projectName} ${selectedFramework.flag}`;
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(command);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    } catch {
-      // Clipboard unavailable (insecure context) — no-op.
+  const handleCopy = () => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(command).then(() => {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1800);
+      });
     }
   };
 
   return (
-    <div className="not-prose my-6 overflow-hidden rounded-xl border border-gray-800 bg-gray-950">
-      {/* Framework tabs */}
-      <div
-        role="tablist"
-        aria-label="Framework template"
-        className="flex flex-wrap gap-1 border-b border-gray-800 bg-gray-900/60 p-1.5"
-      >
-        {TEMPLATES.map((t) => (
-          <Tab key={t.id} selected={t.id === templateId} onClick={() => setTemplateId(t.id)}>
-            {t.label}
-          </Tab>
-        ))}
+    <div className="my-6 rounded-xl border border-stone-200 dark:border-stone-800 bg-[#F4F3EF] dark:bg-[#141417] overflow-hidden not-prose">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-stone-200 dark:border-stone-800 bg-white/60 dark:bg-[#19191D]">
+        <div className="flex items-center gap-1.5">
+          <Terminal className="w-3.5 h-3.5 text-[#A30000] dark:text-[#E04F4F]" />
+          <div className="inline-flex items-center gap-1">
+            {RUNNERS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setRunner(item.id)}
+                className={`px-2 py-0.5 rounded text-xs font-mono transition-colors cursor-pointer ${
+                  runner === item.id
+                    ? "bg-[#141414] dark:bg-stone-100 text-white dark:text-[#141414]"
+                    : "text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="inline-flex items-center gap-1">
+          {FRAMEWORKS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setFramework(item.id)}
+              className={`px-2 py-0.5 rounded text-xs font-mono transition-colors cursor-pointer ${
+                framework === item.id
+                  ? "bg-[#C60000] text-white"
+                  : "text-stone-600 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Package-manager tabs */}
-      <div
-        role="tablist"
-        aria-label="Package manager"
-        className="flex flex-wrap gap-1 border-b border-gray-800 bg-gray-900/30 p-1.5"
-      >
-        {PACKAGE_MANAGERS.map((p) => (
-          <Tab key={p.id} selected={p.id === pmId} onClick={() => setPmId(p.id)} small>
-            {p.label}
-          </Tab>
-        ))}
-      </div>
-
-      {/* Copyable command */}
-      <div className="flex items-center gap-3 px-4 py-3.5 font-mono text-sm">
-        <TerminalIcon className="size-4 shrink-0 text-brand-400" aria-hidden="true" />
-        <code className="flex-1 overflow-x-auto whitespace-nowrap text-gray-200">{command}</code>
+      <div className="flex items-center justify-between gap-3 px-4 py-3.5 font-mono text-xs sm:text-sm text-[#141414] dark:text-stone-100">
+        <code className="overflow-x-auto whitespace-nowrap">
+          <span className="select-none text-stone-400 dark:text-stone-500 mr-2">$</span>
+          {command}
+        </code>
         <button
           type="button"
-          onClick={copy}
-          aria-label={copied ? "Copied" : "Copy command"}
-          className="shrink-0 rounded-md p-1.5 text-gray-400 transition-colors hover:bg-white/5 hover:text-white"
+          onClick={handleCopy}
+          aria-label="Copy scaffold command"
+          className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 text-xs text-stone-700 dark:text-stone-300 hover:text-[#141414] dark:hover:text-white transition-colors cursor-pointer"
         >
           {copied ? (
-            <CheckIcon className="size-4 text-green-400" />
+            <Check className="w-3.5 h-3.5 text-emerald-500" />
           ) : (
-            <CopyIcon className="size-4" />
+            <Copy className="w-3.5 h-3.5" />
           )}
+          <span>{copied ? "Copied" : "Copy"}</span>
         </button>
       </div>
     </div>
-  );
-}
-
-function Tab({
-  selected,
-  onClick,
-  small,
-  children,
-}: {
-  selected: boolean;
-  onClick: () => void;
-  small?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={selected}
-      onClick={onClick}
-      className={`rounded-md font-medium transition-colors ${small ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm"} ${
-        selected
-          ? "bg-brand-500/15 text-brand-300"
-          : "text-gray-400 hover:bg-white/5 hover:text-white"
-      }`}
-    >
-      {children}
-    </button>
   );
 }

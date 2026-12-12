@@ -1,10 +1,13 @@
-import { useT } from "@/i18n/v2Translations";
-import type { Locale } from "@/lib/cmsAdapter";
+import { useTranslation } from "react-i18next";
 
-import { ZauLogo } from "./Logo";
+import { ZauLogo } from "@/components/icons/Logo";
+import type { Locale } from "@/i18n";
+
 import { PreferencesControls } from "./PreferencesControls";
 
 import type { RouteId, ThemeMode } from "./Header";
+
+const CURRENT_YEAR = new Date().getFullYear();
 
 interface FooterProps {
   currentRoute: RouteId;
@@ -23,21 +26,21 @@ export function Footer({
   theme,
   onToggleTheme,
 }: FooterProps) {
-  const t = useT(locale);
-  const isCinemaOrGames = currentRoute === "movies" || currentRoute === "games";
+  const { t } = useTranslation();
+  const isCinemaOrGames = currentRoute === "cinema" || currentRoute === "games";
   const useLightLogo = theme === "dark" || isCinemaOrGames;
 
   const links: { route: RouteId; label: string }[] = [
-    { route: "articles", label: t.nav.articles },
-    { route: "photography", label: t.nav.photography },
-    { route: "cooking", label: t.nav.cooking },
-    { route: "music", label: t.nav.music },
-    { route: "books", label: t.nav.books },
-    { route: "games", label: t.nav.games },
-    { route: "movies", label: t.nav.movies },
-    { route: "reviews", label: t.nav.reviews },
-    { route: "links", label: t.nav.links },
-    { route: "about", label: t.nav.about },
+    { route: "articles", label: t(($) => $.nav.articles) },
+    { route: "photography", label: t(($) => $.nav.photography) },
+    { route: "cooking", label: t(($) => $.nav.cooking) },
+    { route: "music", label: t(($) => $.nav.music) },
+    { route: "books", label: t(($) => $.nav.books) },
+    { route: "games", label: t(($) => $.nav.games) },
+    { route: "cinema", label: t(($) => $.nav.movies) },
+    { route: "reviews", label: t(($) => $.nav.reviews) },
+    { route: "links", label: t(($) => $.nav.links) },
+    { route: "about", label: t(($) => $.nav.about) },
   ];
 
   return (
@@ -66,7 +69,7 @@ export function Footer({
           </button>
 
           <nav
-            aria-label={t.nav.siteMap}
+            aria-label={t(($) => $.nav.siteMap)}
             className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm"
           >
             {links.map((item) => (
@@ -92,7 +95,7 @@ export function Footer({
 
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span>© {new Date().getFullYear()} Zaú Júlio</span>
+            <span>© {CURRENT_YEAR} Zaú Júlio</span>
             <span aria-hidden="true">·</span>
             <span>zaujulio.com</span>
             <span aria-hidden="true">·</span>

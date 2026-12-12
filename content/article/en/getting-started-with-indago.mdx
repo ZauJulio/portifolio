@@ -17,7 +17,8 @@ tags:
     "TypeScript",
   ]
 categories: ["Engineering"]
-author: "Zau Julio"
+desks: ["arquitetura", "guias", "produto"]
+author: "Zaú Júlio"
 readingTime: "15 min read"
 canonical: ""
 cover: "https://raw.githubusercontent.com/ZauJulio/indago/refs/heads/main/packages/HyperDown/assets/cover.webp"
@@ -42,7 +43,7 @@ time**. Your content is just files in your repository. A Vite plugin reads them,
 and emits artifacts your server-side loaders query locally. There is **no client-side database**
 and **no runtime API** to keep awake.
 
-The payoff is a content layer that is fast, typed end-to-end, internationalised, and entirely
+The payoff is a content layer that is fast, typed end-to-end, internationalized, and entirely
 yours — versioned in git right next to your code. Indago delivers this through **two independent
 engines** that split the work by the _shape_ of your content:
 
@@ -120,7 +121,7 @@ flowchart TD
   MDX["article.mdx<br/>frontmatter + body"]
   MDX -->|"parse frontmatter"| COL["article table<br/>id · slug · lang · title · date · tags(JSON)"]
   MDX -->|"flatten tags/categories"| BR["article_tags bridge<br/>(slug ↔ tag, indexed)"]
-  MDX -->|"tokenize body + columns"| FTS["article_fts: [contentless\n FTS5 content=&quot&quot; \n detail=column]"]
+  MDX -->|"tokenize body + columns"| FTS["article_fts: [contentless\n FTS5 content=&quot;&quot; \n detail=column]"]
   MDX -->|"compile body to React"| GLOB["import.meta.glob map<br/>(MDX module, loaded at render)"]
   FTS -.->|"term → slugs (postings)"| IDX["inverted index"]
 ```

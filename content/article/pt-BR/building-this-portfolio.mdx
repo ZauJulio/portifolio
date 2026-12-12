@@ -17,7 +17,8 @@ tags:
     "Desenvolvimento Web",
   ]
 categories: ["Engenharia"]
-author: "Zau Julio"
+desks: ["arquitetura", "bastidores"]
+author: "Zaú Júlio"
 readingTime: "15 min de leitura"
 canonical: ""
 cover: "https://zaujulio.com/glitch-bg-1920.avif"
@@ -34,7 +35,7 @@ para escalar e nada a pagar além de uma hospedagem quase estática — e ainda 
 comporta como se tivesse um servidor.
 
 Isso corta para os dois lados. Para um **negócio**,
-significa um site de marketing-e-portfólio rico em conteúdo com o custo de operação de uma
+significa um site de marketing e portfólio rico em conteúdo com o custo de operação de uma
 página estática, sem lock-in de fornecedor e com o conteúdo vivendo no git em vez do dashboard
 de outra pessoa. Para um **engenheiro**, significa busca full-text de verdade, filtragem por
 facetas e i18n sem nenhuma API para operar. Este post é o tour: um passeio recurso a recurso
@@ -49,7 +50,7 @@ que vai junto no build, eu tive que escrever os motores que o produzem. Esse too
 são e como funcionam por baixo dos panos. Vou linkar para as seções dele conforme aparecem, em
 vez de repeti-las aqui.
 
-<nav className="article-toc" aria-label="Contents">
+<nav className="article-toc" aria-label="Sumário">
 
 - [Construindo Este Portfólio](#construindo-este-portfólio)
   - [A grande ideia: um banco de dados que vai junto no build](#a-grande-ideia-um-banco-de-dados-que-vai-junto-no-build)
@@ -142,7 +143,7 @@ vive sob `/pt`: `/pt/articles`, `/pt/cooking`, etc.
 Um hook `+onBeforeRoute` do Vike remove o prefixo `/pt` antes do roteamento, define
 `pageContext.locale` e calcula um `urlLogical` contra o qual o resto da aplicação
 roteia. A parte sutil — e a origem de um bug que só peguei com um teste e2e — é que
-o `urlLogical` **precisa manter a query string e o hash**. O Vike reparseia a URL a
+o `urlLogical` **precisa manter a query string e o hash**. O Vike reprocessa a URL a
 partir desse valor lógico, então uma versão só com o pathname esvazia silenciosamente
 todo loader baseado em busca. A correção é montá-lo como
 `pathnameSemLocale + search + hash`.
@@ -254,7 +255,7 @@ botão "voltar" simplesmente funciona.
 Recursos da listagem:
 
 - **Busca full-text** sobre títulos, descrições e corpos dos artigos, com casamento
-  por prefixo (digitar `hyper` casa com `HyperDown`). A query é debounced no cliente
+  por prefixo (digitar `hyper` casa com `HyperDown`). A busca usa debounce no cliente
   e empurrada para a URL; o servidor faz o FTS de fato.
 - **Facetas de tags** construídas a partir da distribuição real de tags no banco
   (`distinctValues`, ordenadas por frequência), com um "ver mais".
@@ -278,7 +279,7 @@ do artigo, então duplicaria todo `id` de cabeçalho. A navegação por hash ent
 pularia para a cópia _espelho_. A correção é remover todo `id` descendente do clone,
 deixando os ids únicos no artigo real.
 
-O comportamento de **hash scroll** trata os links `#secao` no índice. O Vike
+O comportamento de **hash scroll** trata os links `#seção` no índice. O Vike
 intercepta cliques em `<a href="#…">` via `pushState`, então um handler normal nunca
 os vê. A solução é um listener de clique em **fase de captura** que pega os cliques
 do índice antes do Vike e rola suavemente até o alvo.
@@ -418,15 +419,15 @@ Nada vai para produção sem passar por quatro portões, nesta ordem:
    de conteúdo _gerados_, então uma mudança de schema que quebra um consumidor falha
    aqui.
 3. **Vitest** — testes unitários mais uma suíte de **integridade de conteúdo** que
-   parseia cada arquivo de conteúdo e garante que as coleções não estão vazias e
+   analisa cada arquivo de conteúdo e garante que as coleções não estão vazias e
    estão bem tipadas.
 4. **Playwright e2e** — os comportamentos que quebram silenciosamente: busca ciente
    de locale, hash scroll, preservação da posição de scroll, a remoção de ids do
    minimapa.
 
 Os testes de integridade de conteúdo e e2e são os que valem o seu peso: pegam os
-modos de falha que os tipos sozinhos não pegam, como um loader de busca que devolve
-nada porque uma URL foi parseada sem a query string.
+modos de falha que os tipos sozinhos não pegam, como um loader de busca que não devolve
+nada porque uma URL foi analisada sem a query string.
 
 ## O que eu mandaria você copiar
 

@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { Link } from "@/components/Link";
+import { Link } from "@/components/navigation/Link";
 
 // The locale-aware <Link>: it prepends the active locale's URL prefix for the
 // non-default locale and leaves the default locale prefix-free. Rendered in

@@ -77,6 +77,11 @@
           "title": "Series — next slug",
           "name": "next",
           "type": "string"
+        },
+        {
+          "title": "Editorial Desks",
+          "name": "desks",
+          "type": "categories"
         }
       ]
     },

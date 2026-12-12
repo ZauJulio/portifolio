@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { CalendarIcon } from "lucide-react";
 
-import { Link } from "@/components/Link";
+import { Link } from "@/components/navigation/Link";
 import { useReadingState } from "@/hooks/use-reading-state";
 import { useLocale } from "@/i18n";
 

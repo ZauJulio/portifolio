@@ -5,9 +5,9 @@
       "id": "1",
       "degree": "Bacharelado em Sistemas de Informação",
       "institution": "Universidade Federal do Rio Grande do Norte (UFRN)",
-      "period": "Jan 2019 - Jan 2025",
+      "period": "Jan 2019 – Jan 2025",
       "location": "Caicó, RN",
-      "description": "Programa de 8 semestres (3000h) cobrindo algoritmos, estruturas de dados, POO, bancos de dados, engenharia de software, redes de computadores, sistemas operacionais, programação web e visual, estatística e análise de sistemas. Engajado em pesquisa e iniciação científica.",
+      "description": "Graduação de 8 semestres (3.000h) abrangendo algoritmos, estruturas de dados, POO, bancos de dados, engenharia de software, redes de computadores, sistemas operacionais, programação web e visual, estatística e análise de sistemas, com participação ativa em pesquisa e iniciação científica.",
       "skills": [
         "Full Stack",
         "Algoritmos",
@@ -20,20 +20,20 @@
     {
       "id": "2",
       "degree": "Técnico em Redes de Computadores",
-      "institution": "Metropole Digital - IMD/UFRN",
-      "period": "Jan 2018 - Set 2019",
+      "institution": "Instituto Metrópole Digital (IMD/UFRN)",
+      "period": "Jan 2018 – Set 2019",
       "location": "Natal, RN",
-      "description": "Curso técnico no Instituto de Computação e Tecnologias Digitais (IMD). Cobriu arquitetura de redes, administração de servidores, sistemas Linux e fundamentos de infraestrutura.",
+      "description": "Curso técnico no Instituto Metrópole Digital (IMD/UFRN), cobrindo arquitetura de redes, administração de servidores, sistemas Linux e fundamentos de infraestrutura.",
       "skills": ["Redes de Computadores", "Linux", "Infraestrutura", "Monitoria"],
       "accentColor": "brand-300"
     },
     {
       "id": "3",
       "degree": "Monitor de Disciplina",
-      "institution": "Metropole Digital - IMD/UFRN",
-      "period": "Ago 2018 - Jul 2019",
+      "institution": "Instituto Metrópole Digital (IMD/UFRN)",
+      "period": "Ago 2018 – Jul 2019",
       "location": "Natal, RN",
-      "description": "Monitor da disciplina de Redes de Computadores. Apoiou estudantes em laboratórios práticos, tarefas de curso e exercícios de configuração de rede. Auxiliou professores durante sessões práticas e ajudou estudantes a entender conceitos de redes e troubleshooting.",
+      "description": "Atuei como monitor da disciplina de Redes de Computadores, apoiando estudantes em laboratórios práticos, atividades do curso e exercícios de configuração de rede. Auxiliei professores em aulas práticas e orientei alunos na compreensão de conceitos de redes e troubleshooting.",
       "skills": ["Ensino", "Redes de Computadores", "Mentoria", "Apoio de Laboratório"],
       "accentColor": "brand-300"
     }

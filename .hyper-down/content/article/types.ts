@@ -30,5 +30,6 @@ declare module "@indago/hyper-down" {
     repo?: string;
     prev?: string;
     next?: string;
+    desks?: string[];
   }
 }

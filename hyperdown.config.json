@@ -24,8 +24,8 @@
       { "path": "/pt/games", "priority": "0.7", "changefreq": "monthly" },
       { "path": "/books", "priority": "0.7", "changefreq": "monthly" },
       { "path": "/pt/books", "priority": "0.7", "changefreq": "monthly" },
-      { "path": "/movies", "priority": "0.7", "changefreq": "monthly" },
-      { "path": "/pt/movies", "priority": "0.7", "changefreq": "monthly" },
+      { "path": "/cinema", "priority": "0.7", "changefreq": "monthly" },
+      { "path": "/pt/cinema", "priority": "0.7", "changefreq": "monthly" },
       { "path": "/links", "priority": "0.6", "changefreq": "monthly" },
       { "path": "/pt/links", "priority": "0.6", "changefreq": "monthly" }
     ],

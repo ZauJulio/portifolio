@@ -1,12 +1,12 @@
 import { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
-import { useT } from "@/i18n/v2Translations";
-import type { Locale } from "@/lib/cmsAdapter";
+import { ZauLogo } from "@/components/icons/Logo";
+import type { Locale } from "@/i18n";
 
-import { ZauLogo } from "./Logo";
 import { PreferencesControls } from "./PreferencesControls";
 
 export type RouteId =
@@ -17,7 +17,7 @@ export type RouteId =
   | "music"
   | "books"
   | "games"
-  | "movies"
+  | "cinema"
   | "reviews"
   | "links"
   | "about";
@@ -41,24 +41,24 @@ export function Header({
   theme,
   onToggleTheme,
 }: HeaderProps) {
-  const t = useT(locale);
+  const { t } = useTranslation();
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const isCinemaOrGames = currentRoute === "movies" || currentRoute === "games";
+  const isCinemaOrGames = currentRoute === "cinema" || currentRoute === "games";
   const useLightLogo = theme === "dark" || isCinemaOrGames;
-  const isArchiveActive = ["music", "books", "games", "movies", "reviews", "about"].includes(
+  const isArchiveActive = ["music", "books", "games", "cinema", "reviews", "about"].includes(
     currentRoute,
   );
 
   const archiveSpaces: { route: RouteId; label: string; desc: string }[] = [
-    { route: "music", label: t.nav.music, desc: t.nav.musicDesc },
-    { route: "books", label: t.nav.books, desc: t.nav.booksDesc },
-    { route: "games", label: t.nav.games, desc: t.nav.gamesDesc },
-    { route: "movies", label: t.nav.movies, desc: t.nav.moviesDesc },
-    { route: "reviews", label: t.nav.reviews, desc: t.nav.reviewsDesc },
-    { route: "about", label: t.nav.about, desc: t.nav.aboutDesc },
+    { route: "music", label: t(($) => $.nav.music), desc: t(($) => $.nav.musicDesc) },
+    { route: "books", label: t(($) => $.nav.books), desc: t(($) => $.nav.booksDesc) },
+    { route: "games", label: t(($) => $.nav.games), desc: t(($) => $.nav.gamesDesc) },
+    { route: "cinema", label: t(($) => $.nav.movies), desc: t(($) => $.nav.moviesDesc) },
+    { route: "reviews", label: t(($) => $.nav.reviews), desc: t(($) => $.nav.reviewsDesc) },
+    { route: "about", label: t(($) => $.nav.about), desc: t(($) => $.nav.aboutDesc) },
   ];
 
   useEffect(() => {
@@ -119,12 +119,11 @@ export function Header({
         }`}
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-8">
-          {/* Zone 1: Preserved Zau Logo + refined single-line wordmark */}
           <button
             type="button"
             onClick={() => go("home")}
             className="flex items-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer group"
-            aria-label={t.nav.goHome}
+            aria-label={t(($) => $.nav.goHome)}
           >
             <ZauLogo
               variant={useLightLogo ? "light" : "dark"}
@@ -133,35 +132,37 @@ export function Header({
             <span className="font-serif text-[16px] font-medium tracking-tight">Zaú Júlio</span>
           </button>
 
-          {/* Zone 2: 5 clean single-line typographic nav links */}
-          <nav aria-label={t.nav.primaryNav} className="hidden md:flex items-center gap-7">
+          <nav
+            aria-label={t(($) => $.nav.primaryNav)}
+            className="hidden md:flex items-center gap-7"
+          >
             <button
               type="button"
               onClick={() => go("home")}
               className={navLinkClass(currentRoute === "home")}
             >
-              {t.nav.home}
+              {t(($) => $.nav.home)}
             </button>
             <button
               type="button"
               onClick={() => go("articles")}
               className={navLinkClass(currentRoute === "articles")}
             >
-              {t.nav.articles}
+              {t(($) => $.nav.articles)}
             </button>
             <button
               type="button"
               onClick={() => go("photography")}
               className={navLinkClass(currentRoute === "photography")}
             >
-              {t.nav.photography}
+              {t(($) => $.nav.photography)}
             </button>
             <button
               type="button"
               onClick={() => go("cooking")}
               className={navLinkClass(currentRoute === "cooking")}
             >
-              {t.nav.cooking}
+              {t(($) => $.nav.cooking)}
             </button>
 
             <div className="relative" ref={dropdownRef}>
@@ -172,7 +173,7 @@ export function Header({
                 aria-haspopup="menu"
                 className={`inline-flex items-center gap-1 ${navLinkClass(isArchiveActive)}`}
               >
-                <span>{t.nav.archive}</span>
+                <span>{t(($) => $.nav.archive)}</span>
                 <ChevronDown
                   className={`w-3 h-3 opacity-65 transition-transform duration-150 ${
                     archiveOpen ? "rotate-180" : ""
@@ -225,7 +226,6 @@ export function Header({
             </div>
           </nav>
 
-          {/* Zone 3: Unboxed minimalist utilities + quiet typographic contact action */}
           <div className="flex items-center gap-2 shrink-0">
             <div className="hidden md:flex items-center gap-1">
               <PreferencesControls
@@ -257,14 +257,14 @@ export function Header({
                     : "text-[#141414] dark:text-stone-200 hover:text-[#A30000] dark:hover:text-[#F87171]"
               }`}
             >
-              <span>{t.nav.contact}</span>
+              <span>{t(($) => $.nav.contact)}</span>
               <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
             </button>
 
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              aria-label={t.nav.openMenu}
+              aria-label={t(($) => $.nav.openMenu)}
               aria-expanded={mobileOpen}
               className={`md:hidden inline-flex items-center justify-center w-10 h-10 -mr-2 rounded-lg transition-colors cursor-pointer ${
                 isCinemaOrGames
@@ -278,11 +278,9 @@ export function Header({
         </div>
       </header>
 
-      {/* Ultra-Minimalist Hairline Mobile Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <div className="fixed inset-0 z-50 md:hidden">
-            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -293,18 +291,16 @@ export function Header({
               aria-hidden="true"
             />
 
-            {/* Slide-Over Sheet */}
-            <motion.aside
-              role="dialog"
+            <motion.dialog
+              open
               aria-modal="true"
-              aria-label={t.nav.primaryNav}
+              aria-label={t(($) => $.nav.primaryNav)}
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed top-0 right-0 bottom-0 w-[82vw] max-w-xs bg-[#F9F8F6] dark:bg-[#0E0E10] text-[#141414] dark:text-stone-100 border-l border-stone-200/80 dark:border-stone-800/90 shadow-2xl flex flex-col justify-between overflow-hidden"
+              className="fixed top-0 right-0 bottom-0 left-auto m-0 p-0 max-w-xs max-h-none h-full w-[82vw] bg-[#F9F8F6] dark:bg-[#0E0E10] text-[#141414] dark:text-stone-100 border-0 border-l border-stone-200/80 dark:border-stone-800/90 shadow-2xl flex flex-col justify-between overflow-hidden"
             >
-              {/* Drawer Header */}
               <div className="px-6 h-14 border-b border-stone-200/70 dark:border-stone-800/80 flex items-center justify-between shrink-0">
                 <button
                   type="button"
@@ -317,24 +313,23 @@ export function Header({
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
-                  aria-label={t.nav.closeMenu}
+                  aria-label={t(($) => $.nav.closeMenu)}
                   className="w-10 h-10 -mr-2 rounded-lg flex items-center justify-center text-stone-500 dark:text-stone-400 hover:text-[#141414] dark:hover:text-white cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Scrollable Clean Typographic Index */}
               <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
                 <div>
                   <p className="text-[10px] font-mono tracking-wider text-stone-400 dark:text-stone-500 mb-2">
-                    {t.nav.mainGroup}
+                    {t(($) => $.nav.mainGroup)}
                   </p>
                   <div className="divide-y divide-stone-200/60 dark:divide-stone-800/70">
                     {[
-                      { route: "home" as RouteId, label: t.nav.home },
-                      { route: "articles" as RouteId, label: t.nav.articles },
-                      { route: "reviews" as RouteId, label: t.nav.reviews },
+                      { route: "home" as RouteId, label: t(($) => $.nav.home) },
+                      { route: "articles" as RouteId, label: t(($) => $.nav.articles) },
+                      { route: "reviews" as RouteId, label: t(($) => $.nav.reviews) },
                     ].map((item) => {
                       const active = currentRoute === item.route;
                       return (
@@ -358,24 +353,40 @@ export function Header({
 
                 <div>
                   <p className="text-[10px] font-mono tracking-wider text-stone-400 dark:text-stone-500 mb-2">
-                    {t.nav.gardenGroup}
+                    {t(($) => $.nav.gardenGroup)}
                   </p>
                   <div className="divide-y divide-stone-200/60 dark:divide-stone-800/70">
                     {[
                       {
                         route: "photography" as RouteId,
-                        label: t.nav.photography,
-                        desc: t.nav.photographyDesc,
+                        label: t(($) => $.nav.photography),
+                        desc: t(($) => $.nav.photographyDesc),
                       },
                       {
                         route: "cooking" as RouteId,
-                        label: t.nav.cooking,
-                        desc: t.nav.cookingDesc,
+                        label: t(($) => $.nav.cooking),
+                        desc: t(($) => $.nav.cookingDesc),
                       },
-                      { route: "music" as RouteId, label: t.nav.music, desc: t.nav.musicDesc },
-                      { route: "books" as RouteId, label: t.nav.books, desc: t.nav.booksDesc },
-                      { route: "games" as RouteId, label: t.nav.games, desc: t.nav.gamesDesc },
-                      { route: "movies" as RouteId, label: t.nav.movies, desc: t.nav.moviesDesc },
+                      {
+                        route: "music" as RouteId,
+                        label: t(($) => $.nav.music),
+                        desc: t(($) => $.nav.musicDesc),
+                      },
+                      {
+                        route: "books" as RouteId,
+                        label: t(($) => $.nav.books),
+                        desc: t(($) => $.nav.booksDesc),
+                      },
+                      {
+                        route: "games" as RouteId,
+                        label: t(($) => $.nav.games),
+                        desc: t(($) => $.nav.gamesDesc),
+                      },
+                      {
+                        route: "cinema" as RouteId,
+                        label: t(($) => $.nav.movies),
+                        desc: t(($) => $.nav.moviesDesc),
+                      },
                     ].map((space) => {
                       const active = currentRoute === space.route;
                       return (
@@ -409,7 +420,7 @@ export function Header({
                         : "text-[#141414] dark:text-stone-200"
                     }`}
                   >
-                    <span>{t.nav.contact}</span>
+                    <span>{t(($) => $.nav.contact)}</span>
                     <ArrowUpRight className="w-3.5 h-3.5 opacity-55" />
                   </button>
                   <button
@@ -421,12 +432,11 @@ export function Header({
                         : "text-stone-500 dark:text-stone-400"
                     }`}
                   >
-                    {t.nav.about}
+                    {t(($) => $.nav.about)}
                   </button>
                 </div>
               </div>
 
-              {/* Drawer Bottom Preferences Bar */}
               <div className="px-6 py-3.5 border-t border-stone-200/70 dark:border-stone-800/80 flex items-center justify-between gap-2 shrink-0">
                 <span className="text-[11px] font-mono text-stone-400 dark:text-stone-500">
                   zaujulio.com
@@ -440,7 +450,7 @@ export function Header({
                   minimal
                 />
               </div>
-            </motion.aside>
+            </motion.dialog>
           </div>
         )}
       </AnimatePresence>

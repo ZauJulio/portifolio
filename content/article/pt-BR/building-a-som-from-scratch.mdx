@@ -16,7 +16,8 @@ tags:
     "AI",
     "Math",
   ]
-author: "Zau Julio"
+author: "Zaú Júlio"
+desks: ["ciencia", "guias"]
 readingTime: "50 min de leitura"
 canonical: ""
 cover: "/covers/som-cover.png"
@@ -29,9 +30,9 @@ Conheci Mapas Auto-Organizáveis durante um projeto de iniciação científica n
 
 <br />
 
-Pra quem quiser acompanhar pelo código, o repositório é o [**ZauJulio/ZSOM**](https://github.com/ZauJulio/ZSOM) — tudo que discuto aqui tem correspondência direta no source.
+Para quem quiser acompanhar pelo código, o repositório é o [**ZauJulio/ZSOM**](https://github.com/ZauJulio/ZSOM) — tudo o que discuto aqui tem correspondência direta no código-fonte.
 
-ZSOM é minha implementação do algoritmo de Kohonen do zero. NumPy puro no núcleo, Numba JIT opcional no caminho crítico e uma camada de visualização que produz figuras 4-painéis em nível de publicação e animações de treinamento. Este artigo cobre o algoritmo passo a passo, a matemática por trás de cada decisão de design, os datasets de malhas 3D e as partes que vão além do que bibliotecas SOM típicas oferecem.
+ZSOM é minha implementação do algoritmo de Kohonen do zero. NumPy puro no núcleo, Numba JIT opcional no caminho crítico e uma camada de visualização que produz figuras em 4 painéis em nível de publicação e animações de treinamento. Este artigo cobre o algoritmo passo a passo, a matemática por trás de cada decisão de design, os datasets de malhas 3D e as partes que vão além do que bibliotecas SOM típicas oferecem.
 
 <nav className="article-toc" aria-label="Sumário">
 
@@ -78,7 +79,7 @@ ZSOM é minha implementação do algoritmo de Kohonen do zero. NumPy puro no nú
 
 Um SOM pega `n` pontos em um espaço `d`-dimensional e os mapeia para uma grade 2D de `w × h` vetores protótipo chamados **pesos**. Pense nisso como esticar uma rede de malha sobre a variedade dos dados: a rede aprende a cobrir os dados, regiões de alta densidade atraem mais nós, e nós que são vizinhos na grade acabam representando entradas semelhantes.
 
-Essa última propriedade — preservação de topologia — é o que separa SOMs de qualquer outro algoritmo de clusterização. O k-means produz k centróides desconectados sem relação espacial entre si. Um SOM produz um _mapa_ onde proximidade na grade reflete proximidade no espaço dos dados.
+Essa última propriedade — preservação de topologia — é o que separa SOMs de qualquer outro algoritmo de clusterização. O k-means produz k centroides desconectados sem relação espacial entre si. Um SOM produz um _mapa_ onde proximidade na grade reflete proximidade no espaço dos dados.
 
 ```mermaid
 flowchart LR
@@ -175,7 +176,7 @@ h(i,j,t) = exp\!\left( -\frac{d_{\text{grid}}(bmu,\,(i,j))^2}{2\,\sigma(t)^2} \r
 
 onde `d_grid` é a distância Euclidiana na própria grade (não no espaço dos dados), e `σ(t)` é o raio de vizinhança na época `t`.
 
-> **Nota de notação:** σ é explicitamente dependente do tempo — ela decai a cada época, o que é essencial para o comportamento em duas fases descrito na seção de Decaimento.
+> **Nota de notação:** σ é explicitamente dependente do tempo — ele decai a cada época, o que é essencial para o comportamento em duas fases descrito na seção de Decaimento.
 
 Isso é uma Gaussiana centrada no BMU. Nós próximos ao BMU na grade se movem bastante; nós distantes quase não se movem:
 
@@ -247,7 +248,7 @@ Uma regra prática:
 | MQE oscila no fim do treinamento                 | Exponencial                 |
 | MQE estabiliza cedo demais                       | Linear + `adaptive_lr=True` |
 
-Ambos os cronogramas estão disponíveis via o parâmetro `decay_schedule`:
+Ambos os cronogramas estão disponíveis via parâmetro `decay_schedule`:
 
 ```python
 # Canônico de Kohonen
@@ -541,7 +542,7 @@ Renderizada como mapa de calor (mais alto = crista mais escura):
 <p align="center">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/umatrix_heatmap.png"
-    alt="U-Matrix heatmap ridge"
+    alt="Mapa de calor de cristas da U-Matrix"
   />
 </p>
 
@@ -554,7 +555,7 @@ Para datasets 2D, o quarto painel renderiza a U-Matrix como mapa de altura:
 <p align="center">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/umatrix_surface.png"
-    alt="U-Matrix surface"
+    alt="Superfície 3D da U-Matrix"
   />
 </p>
 
@@ -578,7 +579,7 @@ Nós mortos são um sinal de diagnóstico:
 <p align="center">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/activation_heatmap.png"
-    alt="Activation heatmap"
+    alt="Mapa de ativação"
   />
 </p>
 
@@ -617,7 +618,7 @@ Os quatro painéis leem o mesmo mapa treinado por quatro lentes complementares:
 - Datasets 3D: nuvem de pontos (subamostrada em no máximo 2000 pontos) com a malha do SOM sobreposta, nós coloridos pela U-Matrix.
 - Datasets 2D: U-Matrix como mapa de altura 3D — a topologia fica literalmente visível como colinas e vales.
 
-Um detalhe de implementação que vale notar: as colorbars são criadas uma vez e atualizadas via `update_normal()` nos frames seguintes. A abordagem ingênua — remover e re-adicionar eixos de colorbar a cada frame — causa encolhimento progressivo do layout, pois o matplotlib recomputa a geometria da figura a cada remoção.
+Um detalhe de implementação que vale notar: as colorbars são criadas uma vez e atualizadas via `update_normal()` nos frames seguintes. A abordagem ingênua — remover e readicionar eixos de colorbar a cada frame — causa encolhimento progressivo do layout, pois o matplotlib recomputa a geometria da figura a cada remoção.
 
 ## Aceleração com Numba
 
@@ -637,7 +638,7 @@ som = SOM(..., use_numba=False)  # force NumPy path for profiling
 | Matriz de dist. | Broadcast + `linalg.norm` | `@njit(parallel=True)`  | ~2–4×   |
 | Update em lote  | Acúmulo vetorizado        | Kernel paralelo fundido | ~2–5×   |
 
-O caminho JIT ativa apenas para topologia quadrada + métrica Euclidiana. Todas as outras combinações fazem fallback de forma transparente.
+O caminho JIT é ativado apenas para topologia quadrada + métrica Euclidiana. Todas as outras combinações fazem fallback de forma transparente.
 
 ```bash
 pip install -e ".[numba]"
@@ -666,7 +667,7 @@ from examples.datasets import make_obj
 pts, labels = make_obj(1000, rng, mesh_path="horse.obj")
 ```
 
-Os pontos são amostrados uniformemente via amostragem de triângulos ponderada por área — regiões mais densas da malha não produzem mais pontos do que regiões grossas.
+Os pontos são amostrados uniformemente via amostragem de triângulos ponderada por área — regiões mais densas da malha não produzem mais pontos do que regiões menos densas.
 Se você estiver usando o pacote PyPI, passe `mesh_path` explicitamente ou coloque os assets em `examples/data/` em um checkout do código-fonte.
 
 ## Visualizador de malha
@@ -683,7 +684,7 @@ Renderiza wireframe + nuvem de pontos para qualquer número de modelos. O wirefr
 
 **Detecção de anomalias** — treine com dados normais. Pontue novas amostras pela distância ao BMU mais próximo. O mapa de ativação mostra como o "normal" se parece; pontos que caem longe de qualquer nó bem ativado são anomalias.
 
-**Clusterização de documentos** — métrica de Cosseno com TF-IDF ou embeddings de frases. O SOM aprende um mapa semântico onde documentos topologicamente similares se agrupam.
+**Clusterização de documentos** — métrica de Cosseno com TF-IDF ou embeddings de frases. O SOM aprende um mapa semântico onde documentos tematicamente similares se agrupam.
 
 **Ajuste de superfícies 3D** — treine com uma nuvem de pontos amostrada de qualquer malha. A grade de pesos se molda à superfície, produzindo uma representação comprimida e regularizada da geometria. Topologia hexagonal recomendada.
 

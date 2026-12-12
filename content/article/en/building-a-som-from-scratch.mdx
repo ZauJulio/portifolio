@@ -16,7 +16,8 @@ tags:
     "AI",
     "Math",
   ]
-author: "Zau Julio"
+author: "Zaú Júlio"
+desks: ["ciencia", "guias"]
 readingTime: "50 min read"
 canonical: ""
 cover: "/covers/som-cover.png"
@@ -25,7 +26,7 @@ repo: "https://github.com/ZauJulio/ZSOM"
 
 # ZSOM: A Production-Ready Self-Organizing Map in Pure NumPy
 
-I first ran into Self-Organizing Maps during a scientific initiation project in college, and they stuck with me enough to become the basis of my undergraduate thesis. SOMs do something no other algorithm does quite as cleanly: they learn a **topology-preserving map** from high-dimensional space to a 2D grid — no backpropagation, no labels, no loss function to tune. Neighbors on the grid end up representing similar inputs, and that property alone makes them uniquely useful for visualization and exploration.
+I first ran into Self-Organizing Maps during an undergraduate research project in college, and they stuck with me enough to become the basis of my undergraduate thesis. SOMs do something no other algorithm does quite as cleanly: they learn a **topology-preserving map** from high-dimensional space to a 2D grid — no backpropagation, no labels, no loss function to tune. Neighbors on the grid end up representing similar inputs, and that property alone makes them uniquely useful for visualization and exploration.
 
 <br />
 
@@ -40,7 +41,7 @@ ZSOM is my from-scratch implementation of Kohonen's algorithm. Pure NumPy at the
   - [The Algorithm, Step by Step](#the-algorithm-step-by-step)
     - [1. Initialization](#1-initialization)
     - [2. BMU Selection](#2-bmu-selection)
-    - [3. Neighbourhood Function](#3-neighbourhood-function)
+    - [3. Neighborhood Function](#3-neighborhood-function)
     - [4. Weight Update](#4-weight-update)
     - [5. Decay](#5-decay)
     - [Linear vs. Exponential: Which to Choose](#linear-vs-exponential-which-to-choose)
@@ -99,7 +100,7 @@ flowchart LR
   end
 
   IN ==>|"learn a topology-preserving map"| GRID
-  GRID -.-> note["Neighbours on the grid ⇒ similar inputs<br/>proximity is preserved"]
+  GRID -.-> note["Neighbors on the grid ⇒ similar inputs<br/>proximity is preserved"]
 
   classDef data fill:#0f766e,stroke:#2dd4bf,color:#ccfbf1;
   classDef cell fill:#1e293b,stroke:#6366f1,stroke-width:1px,color:#e2e8f0;
@@ -109,7 +110,7 @@ flowchart LR
   class note note;
 ```
 
-Each input point in `ℝᵈ` is mapped to its closest prototype on the flat grid, and because neighbouring nodes are pulled together during training, the 2D layout ends up mirroring the structure of the data. First, let's walk through the algorithm step by step, then we'll dive into the math behind each design choice.
+Each input point in `ℝᵈ` is mapped to its closest prototype on the flat grid, and because neighboring nodes are pulled together during training, the 2D layout ends up mirroring the structure of the data. First, let's walk through the algorithm step by step, then we'll dive into the math behind each design choice.
 
 ## The Algorithm, Step by Step
 
@@ -125,9 +126,9 @@ flowchart TD
   subgraph epoch["One epoch · for every sample x"]
     direction TB
     BMU["2 · BMU selection — winner-takes-all<br/>bmu = argmin dist(W, x)"]
-    Nbr["3 · Neighbourhood<br/>h(i,j,t) = <br/>exp(−d_grid² / 2σ²)"]
+    Nbr["3 · Neighborhood<br/>h(i,j,t) = <br/>exp(−d_grid² / 2σ²)"]
     Upd["4 · Weight update<br/>W += η·h·(x − W)"]
-    BMU -->|"winner"| Nbr -->|"pull neighbours"| Upd
+    BMU -->|"winner"| Nbr -->|"pull neighbors"| Upd
   end
 
   Upd --> More{"More samples<br/>this epoch?"}
@@ -167,7 +168,7 @@ bmu = argmin_{i,j} dist(W_{i,j}, x)
 
 This is a winner-takes-all competition. Only the Best Matching Unit and its neighbors will be updated.
 
-### 3. Neighbourhood Function
+### 3. Neighborhood Function
 
 The neighborhood function determines _how much_ each node moves toward `x`, based on its grid distance from the BMU:
 
@@ -380,7 +381,7 @@ A continuous family that generalizes L1, L2, and L∞:
 
 **Effect on the SOM:** You control the trade-off between L1 robustness and L2 smoothness. `p=1.5` gives you slightly diamond-shaped territories with less outlier sensitivity than pure L2.
 
-**When to use:** When neither L1 nor L2 produce clean cluster boundaries. Treat `p` as a hyperparameter and tune it on your validation metric. `p=3` is a common practical starting point.
+**When to use:** When neither L1 nor L2 produces clean cluster boundaries. Treat `p` as a hyperparameter and tune it on your validation metric. `p=3` is a common practical starting point.
 
 ## PCA Initialization: Why It Converges Faster
 
@@ -472,7 +473,7 @@ flowchart TD
   class Next terminal;
 ```
 
-The intuition: when the MQE is dropping fast, you're in a productive region of weight space — preserve that momentum by decaying more slowly. When the MQE flat lines, the current learning rate isn't enough to escape a flat region — temporarily increase it.
+The intuition: when the MQE is dropping fast, you're in a productive region of weight space — preserve that momentum by decaying more slowly. When the MQE flatlines, the current learning rate isn't enough to escape a flat region — temporarily increase it.
 
 ### Reading the Convergence Curve
 
@@ -506,7 +507,7 @@ Each node has 6 equidistant neighbors. The tiling is more isotropic:
 
 This matters for 3D surface fitting. The hex grid drapes more naturally over curved manifolds because its neighborhood is more circular — no diagonal asymmetry. The SOM mesh on the bunny and duck datasets looks smoother with hex topology.
 
-The trade-off: hex neighbour calculations can't be expressed as a rectangular broadcast, so Numba acceleration doesn't apply.
+The trade-off: hex neighbor calculations can't be expressed as a rectangular broadcast, so Numba acceleration doesn't apply.
 
 ### When Each Topology Wins
 
@@ -718,4 +719,4 @@ The source is at [github.com/ZauJulio/ZSOM](https://github.com/ZauJulio/ZSOM).
 
 > SOMs are 35 years old and still produce the most legible unsupervised learning visualizations I know of. The U-Matrix alone — a 2D image where cluster boundaries show up as ridges — communicates more to a non-ML audience in five seconds than any t-SNE plot I've ever shown them.
 
-> This was the first neural network algorithm I worked with in college, during a scientific initiation project that eventually became my undergraduate thesis. Revisiting it years later and building a proper library around it felt like closing a loop. If you try ZSOM and do something interesting with it, I'd love to hear about it — reach out on Twitter or GitHub.
+> This was the first neural network algorithm I worked with in college, during an undergraduate research project that eventually became my undergraduate thesis. Revisiting it years later and building a proper library around it felt like closing a loop. If you try ZSOM and do something interesting with it, I'd love to hear about it — reach out on Twitter or GitHub.

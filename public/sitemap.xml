@@ -85,13 +85,13 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/movies</loc>
+    <loc>https://zaujulio.com/cinema</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/pt/movies</loc>
+    <loc>https://zaujulio.com/pt/cinema</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -109,98 +109,98 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/cooking/bechamel-sauce</loc>
-    <lastmod>2026-06-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://zaujulio.com/cooking/chicken-catupiry-pancakes</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://zaujulio.com/cooking/chocolate-flan-cake</loc>
-    <lastmod>2026-06-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://zaujulio.com/cooking/slow-fermentation-pizza</loc>
-    <lastmod>2026-05-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://zaujulio.com/pt/cooking/bechamel-sauce</loc>
-    <lastmod>2026-06-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://zaujulio.com/pt/cooking/chicken-catupiry-pancakes</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://zaujulio.com/pt/cooking/chocolate-flan-cake</loc>
-    <lastmod>2026-06-22</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://zaujulio.com/pt/cooking/slow-fermentation-pizza</loc>
-    <lastmod>2026-05-12</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/articles/building-a-som-from-scratch</loc>
-    <lastmod>2026-06-13</lastmod>
+    <loc>https://zaujulio.com/pt/cooking/chocolate-flan-cake</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://zaujulio.com/pt/cooking/chicken-catupiry-pancakes</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://zaujulio.com/cooking/slow-fermentation-pizza</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://zaujulio.com/cooking/chicken-catupiry-pancakes</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://zaujulio.com/cooking/bechamel-sauce</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://zaujulio.com/cooking/chocolate-flan-cake</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://zaujulio.com/articles/getting-started-with-indago</loc>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://zaujulio.com/articles/building-this-portfolio</loc>
-    <lastmod>2026-06-12</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://zaujulio.com/articles/building-zerowhats</loc>
-    <lastmod>2026-07-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/articles/getting-started-with-indago</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://zaujulio.com/pt/articles/building-a-som-from-scratch</loc>
-    <lastmod>2026-06-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://zaujulio.com/pt/articles/building-this-portfolio</loc>
-    <lastmod>2026-06-12</lastmod>
+    <loc>https://zaujulio.com/articles/building-a-som-from-scratch</loc>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://zaujulio.com/pt/articles/building-zerowhats</loc>
-    <lastmod>2026-07-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://zaujulio.com/pt/articles/building-a-som-from-scratch</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://zaujulio.com/pt/articles/building-this-portfolio</loc>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://zaujulio.com/pt/articles/getting-started-with-indago</loc>
-    <lastmod>2026-06-16</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -469,133 +469,133 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/movies/interstellar</loc>
+    <loc>https://zaujulio.com/cinema/interstellar</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/movies/the-matrix</loc>
+    <loc>https://zaujulio.com/cinema/the-matrix</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/movies/the-conjuring</loc>
+    <loc>https://zaujulio.com/cinema/the-conjuring</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/movies/three-body-problem</loc>
+    <loc>https://zaujulio.com/cinema/three-body-problem</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/movies/stranger-things</loc>
+    <loc>https://zaujulio.com/cinema/stranger-things</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/movies/them</loc>
+    <loc>https://zaujulio.com/cinema/them</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/movies/frieren</loc>
+    <loc>https://zaujulio.com/cinema/frieren</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/movies/go-for-it-nakamura</loc>
+    <loc>https://zaujulio.com/cinema/go-for-it-nakamura</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/movies/hunter-x-hunter</loc>
+    <loc>https://zaujulio.com/cinema/hunter-x-hunter</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/movies/my-hero-academia</loc>
+    <loc>https://zaujulio.com/cinema/my-hero-academia</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/movies/dr-stone</loc>
+    <loc>https://zaujulio.com/cinema/dr-stone</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/pt/movies/interstellar</loc>
+    <loc>https://zaujulio.com/pt/cinema/interstellar</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/pt/movies/the-matrix</loc>
+    <loc>https://zaujulio.com/pt/cinema/the-matrix</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/pt/movies/the-conjuring</loc>
+    <loc>https://zaujulio.com/pt/cinema/the-conjuring</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/pt/movies/three-body-problem</loc>
+    <loc>https://zaujulio.com/pt/cinema/three-body-problem</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/pt/movies/stranger-things</loc>
+    <loc>https://zaujulio.com/pt/cinema/stranger-things</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/pt/movies/them</loc>
+    <loc>https://zaujulio.com/pt/cinema/them</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/pt/movies/frieren</loc>
+    <loc>https://zaujulio.com/pt/cinema/frieren</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/pt/movies/go-for-it-nakamura</loc>
+    <loc>https://zaujulio.com/pt/cinema/go-for-it-nakamura</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/pt/movies/hunter-x-hunter</loc>
+    <loc>https://zaujulio.com/pt/cinema/hunter-x-hunter</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/pt/movies/my-hero-academia</loc>
+    <loc>https://zaujulio.com/pt/cinema/my-hero-academia</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://zaujulio.com/pt/movies/dr-stone</loc>
+    <loc>https://zaujulio.com/pt/cinema/dr-stone</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

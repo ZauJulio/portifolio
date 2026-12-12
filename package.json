@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vike dev",
+    "thumbs": "bun scripts/generate-thumbnails.ts",
     "build": "bun --bun scripts/build.ts",
     "preview": "bun --bun vike preview",
     "start": "NODE_ENV=production bun dist/server/index.mjs",
@@ -33,6 +34,7 @@
     "@vikejs/hono": "^0.2.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "colorthief": "^3.5.0",
     "highlight.js": "^11.11.1",
     "hono": "^4.12.23",
     "i18next": "^25.6.0",
@@ -80,6 +82,7 @@
     "oxfmt": "^0.51.0",
     "oxlint": "^1.66.0",
     "rollup-plugin-visualizer": "^7.0.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.0",
     "typescript": "^6.0.3",
     "vite": "^8.0.14",

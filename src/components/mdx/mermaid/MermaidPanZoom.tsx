@@ -25,11 +25,11 @@ export function MermaidPanZoom({
   const contentRef = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinchDist = useRef(0);
-  const fitScale = useRef(1);
   const interacted = useRef(false);
   const panning = useRef(false);
   const downPoint = useRef<{ x: number; y: number } | null>(null);
 
+  const [fitScale, setFitScale] = useState(1);
   const [view, setView] = useState<View>({ scale: 1, x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
@@ -57,7 +57,7 @@ export function MermaidPanZoom({
     const { w: sw, h: sh } = natural;
 
     const scale = clampScale(Math.min((cw - PAD * 2) / sw, (ch - PAD * 2) / sh, FIT_MAX));
-    fitScale.current = scale;
+    setFitScale(scale);
     setView({
       scale,
       x: (cw - sw * scale) / 2,
@@ -185,7 +185,7 @@ export function MermaidPanZoom({
   };
 
   const touchAction: CSSProperties["touchAction"] =
-    fullscreen || view.scale > fitScale.current + 0.01 ? "none" : "pan-y";
+    fullscreen || view.scale > fitScale + 0.01 ? "none" : "pan-y";
 
   const btn =
     "rounded-md border border-gray-800 bg-gray-900/80 p-1.5 text-gray-300 backdrop-blur transition-colors hover:bg-gray-800 hover:text-white";

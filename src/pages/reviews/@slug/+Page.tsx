@@ -5,13 +5,13 @@ import { MdxRender } from "@indago/hyper-down";
 import { ArrowLeftIcon, CalendarIcon, StarIcon } from "lucide-react";
 import { useData } from "vike-react/useData";
 
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { CoverImage } from "@/components/CoverImage";
-import { Link } from "@/components/Link";
+import { CoverImage } from "@/components/content/CoverImage";
+import { RelatedContent } from "@/components/content/RelatedContent";
+import { ShareButton } from "@/components/content/ShareButton";
 import { mdxComponents } from "@/components/mdx/mdx-components";
-import { PageHeader } from "@/components/PageHeader";
-import { RelatedContent } from "@/components/RelatedContent";
-import { ShareButton } from "@/components/ShareButton";
+import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
+import { Link } from "@/components/navigation/Link";
+import { PageHeader } from "@/components/navigation/PageHeader";
 import { useReadingState } from "@/hooks/use-reading-state";
 import { useLocale } from "@/i18n";
 

@@ -19,29 +19,18 @@ interface TypewriterHeadingProps {
 }
 
 export function TypewriterHeading({ text, className = "" }: TypewriterHeadingProps) {
-  const [visibleCount, setVisibleCount] = useState<number>(() => {
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return text.length;
-    }
-    return 0;
-  });
+  const prefersReduced =
+    typeof window !== "undefined" &&
+    Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+
+  const [typingState, setTypingState] = useState<{ text: string; count: number }>(() => ({
+    text,
+    count: prefersReduced ? text.length : 0,
+  }));
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
 
-    if (prefersReduced) {
-      setVisibleCount(text.length);
-      return;
-    }
-
-    setVisibleCount(0);
     let cancelled = false;
     let timerId: number | undefined;
     let index = 0;
@@ -49,7 +38,7 @@ export function TypewriterHeading({ text, className = "" }: TypewriterHeadingPro
     const tick = () => {
       if (cancelled) return;
       index += 1;
-      setVisibleCount(index);
+      setTypingState({ text, count: index });
       if (index < text.length) {
         const delay = getTypewriterDelay(text[index - 1] || "");
         timerId = window.setTimeout(tick, delay);
@@ -63,8 +52,13 @@ export function TypewriterHeading({ text, className = "" }: TypewriterHeadingPro
       cancelled = true;
       if (timerId !== undefined) window.clearTimeout(timerId);
     };
-  }, [text]);
+  }, [text, prefersReduced]);
 
+  const visibleCount = prefersReduced
+    ? text.length
+    : typingState.text === text
+      ? typingState.count
+      : 0;
   const isTyping = visibleCount < text.length;
   const typedText = text.slice(0, visibleCount);
 

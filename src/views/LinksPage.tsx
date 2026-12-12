@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import {
   ArrowUpRight,
@@ -13,26 +14,25 @@ import {
 } from "lucide-react";
 
 import type { ThemeMode } from "@/components/design/Header";
-import { InteractiveLinksBackdrop } from "@/components/design/InteractiveLinksBackdrop";
-import { ZauLogo } from "@/components/design/Logo";
-import { useT } from "@/i18n/v2Translations";
-import type { Locale } from "@/lib/cmsAdapter";
+import { ZauLogo } from "@/components/icons/Logo";
+import { InteractiveLinksBackdrop } from "@/components/ilustrations/InteractiveLinksBackdrop";
+import type { Locale } from "@/i18n";
 
 interface LinksPageProps {
   locale: Locale;
   theme: ThemeMode;
 }
 
-export function LinksPage({ locale, theme }: LinksPageProps) {
-  const t = useT(locale);
+export function LinksPage({ theme }: LinksPageProps) {
+  const { t } = useTranslation();
   const pageRef = useRef<HTMLDivElement>(null);
   const [hoveredCardY, setHoveredCardY] = useState<number | null>(null);
 
   const primaryLinks = [
     {
       id: "resume",
-      title: t.links.resume,
-      subtitle: t.links.resumeDesc,
+      title: t(($) => $.links.resume),
+      subtitle: t(($) => $.links.resumeDesc),
       url: "/resume.pdf",
       icon: FileText,
       featured: true,
@@ -61,7 +61,7 @@ export function LinksPage({ locale, theme }: LinksPageProps) {
     {
       id: "discord",
       title: "Discord",
-      subtitle: t.links.discordDesc,
+      subtitle: t(($) => $.links.discordDesc),
       url: "https://discordapp.com/users/439441026021851136",
       icon: MessageCircle,
     },
@@ -104,7 +104,9 @@ export function LinksPage({ locale, theme }: LinksPageProps) {
             <ZauLogo variant={theme === "dark" ? "light" : "dark"} className="w-14 h-14" />
           </div>
           <h1 className="mt-5 font-serif text-3xl font-medium tracking-tight">@ZauJulio</h1>
-          <p className="mt-1.5 text-sm text-stone-600 dark:text-stone-400">{t.links.bio}</p>
+          <p className="mt-1.5 text-sm text-stone-600 dark:text-stone-400">
+            {t(($) => $.links.bio)}
+          </p>
         </div>
 
         <div className="mt-10 space-y-3">

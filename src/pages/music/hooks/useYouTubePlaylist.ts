@@ -114,8 +114,6 @@ export function useYouTubePlaylist(playlistId?: string) {
       }
 
       fetchPlaylist();
-    } else {
-      setTracks([]);
     }
 
     return () => {
@@ -123,5 +121,5 @@ export function useYouTubePlaylist(playlistId?: string) {
     };
   }, [playlistId]);
 
-  return { tracks, loading, error };
+  return { tracks: playlistId ? tracks : [], loading: playlistId ? loading : false, error };
 }

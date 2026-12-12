@@ -51,7 +51,7 @@
         "file": "movies/movies.json",
         "itemsPath": "items",
         "idField": "id",
-        "basePath": "/movies",
+        "basePath": "/cinema",
         "priority": "0.6",
         "changefreq": "monthly"
       }

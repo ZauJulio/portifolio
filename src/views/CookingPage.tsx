@@ -1,28 +1,45 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Check, Clock, Flame, Sparkles, Utensils, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
-import { HandwrittenInk, HandwrittenReveal } from "@/components/design/HandwrittenInk";
-import { renderInlineMarkdown } from "@/components/design/MarkdownRenderer";
 import { SmartImage } from "@/components/design/SmartImage";
-import { useT } from "@/i18n/v2Translations";
-import { type Locale, type RecipeItem } from "@/lib/cmsAdapter";
+import { HandwrittenInk, HandwrittenReveal } from "@/components/ilustrations/HandwrittenInk";
+import { renderInlineMarkdown } from "@/components/mdx/InlineMarkdown";
+import type { Locale } from "@/i18n";
 import { formatVisitCount, trackPathVisit, usePathCount } from "@/utils/editorialAnalytics";
 import { preloadImages } from "@/utils/imagePreloader";
 import {
   formatComandaNumber,
+  getRecipeHandwritingCadence,
   nextComandaStatus,
   normalizeMealStation,
   parseRecipeMarkdown,
   scaleIngredientLine,
   type ComandaStatus,
   type MealStation,
-} from "@/utils/portfolioLogic";
+} from "@/utils/recipeKitchen";
+import { getThumbnailSrc } from "@/utils/thumbnailUrl";
+
+import type { RecipeMeta } from "@indago/hyper-down";
 
 interface CookingPageProps {
   locale: Locale;
-  recipes: RecipeItem[];
+  recipes: RecipeMeta[];
+  recipeBodies?: Record<string, string>;
+}
+
+const RECIPE_COVERS: Record<string, string> = {
+  "bechamel-sauce": "/recipes/bechamel-sauce.webp",
+  "chicken-catupiry-pancakes": "/recipes/chicken-catupiry-pancakes.webp",
+  "chocolate-flan-cake": "/recipes/chocolate-flan-cake.webp",
+  "slow-fermentation-pizza": "/recipes/slow-fermentation-pizza.webp",
+};
+
+function resolveRecipeCover(slug: string, rawCover?: string | null): string {
+  if (rawCover) return rawCover;
+  return RECIPE_COVERS[slug] ?? "/covers/recipe-fallback.svg";
 }
 
 const DETACHED_RECIPES_KEY = "zau-detached-recipes-v1";
@@ -110,8 +127,8 @@ function TornPaperEdge({
   );
 }
 
-export function CookingPage({ locale, recipes }: CookingPageProps) {
-  const t = useT(locale);
+export function CookingPage({ locale, recipes, recipeBodies = {} }: CookingPageProps) {
+  const { t } = useTranslation();
   const [stationFilter, setStationFilter] = useState<"all" | MealStation>("all");
 
   // Track kitchen pass status per comanda (persisted across reloads)
@@ -123,20 +140,20 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
   const [highlightedSlug, setHighlightedSlug] = useState<string>("chicken-catupiry-pancakes");
   const [detachedSlugs, setDetachedSlugs] = useState<Set<string>>(() => loadDetachedSlugs());
   const [tearingSlug, setTearingSlug] = useState<string | null>(null);
-  const [selectedRecipe, setSelectedRecipe] = useState<RecipeItem | null>(null);
+  const [selectedRecipe, setSelectedRecipe] = useState<RecipeMeta | null>(null);
   const [scaleFactor, setScaleFactor] = useState<number>(1);
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
   const tearTimeoutRef = useRef<number | null>(null);
 
   const filtered = useMemo(() => {
     if (stationFilter === "all") return recipes;
-    return recipes.filter((r) => normalizeMealStation(r.mealType) === stationFilter);
+    return recipes.filter((r) => normalizeMealStation(r.mealType || "salgado") === stationFilter);
   }, [recipes, stationFilter]);
 
-  // Eagerly preload all optimized recipe dish WebPs so tickets & drawer paint instantly
+  // Eagerly preload optimized recipe dish thumbnails so tickets paint instantly
   useEffect(() => {
     preloadImages(
-      recipes.map((r) => r.cover),
+      recipes.map((r) => getThumbnailSrc(resolveRecipeCover(r.slug, r.cover))),
       recipes.length,
     );
   }, [recipes]);
@@ -175,20 +192,20 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
   const statusMeta = (status: ComandaStatus) => {
     if (status === "aguardando") {
       return {
-        label: t.cooking.statusQueued,
+        label: t(($) => $.cooking.statusQueued),
         accent:
           "border-stone-300 dark:border-stone-700 text-stone-600 dark:text-stone-300 bg-stone-100 dark:bg-stone-800/80",
       };
     }
     if (status === "em-preparo") {
       return {
-        label: t.cooking.statusPreparing,
+        label: t(($) => $.cooking.statusPreparing),
         accent:
           "border-[#C60000]/40 text-[#A30000] dark:text-[#FCA5A5] bg-[#C60000]/10 dark:bg-[#C60000]/20",
       };
     }
     return {
-      label: t.cooking.statusPlated,
+      label: t(($) => $.cooking.statusPlated),
       accent:
         "border-emerald-700/35 text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50",
     };
@@ -210,7 +227,7 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
     setCheckedItems((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const openRecipeSheet = (recipe: RecipeItem) => {
+  const openRecipeSheet = (recipe: RecipeMeta) => {
     setHighlightedSlug(recipe.slug);
     setScaleFactor(1);
     trackPathVisit(`/cooking/${recipe.slug}`, {
@@ -254,8 +271,8 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
   };
 
   const activeParsed = useMemo(
-    () => (selectedRecipe ? parseRecipeMarkdown(selectedRecipe.body) : null),
-    [selectedRecipe],
+    () => (selectedRecipe ? parseRecipeMarkdown(recipeBodies[selectedRecipe.slug] ?? "") : null),
+    [selectedRecipe, recipeBodies],
   );
 
   return (
@@ -266,13 +283,13 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
               <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F] mb-2">
-                {t.cooking.kicker}
+                {t(($) => $.cooking.kicker)}
               </p>
               <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-[#141414] dark:text-white">
-                {t.cooking.title}
+                {t(($) => $.cooking.title)}
               </h1>
               <p className="mt-2.5 text-sm sm:text-base text-stone-600 dark:text-stone-400 max-w-xl">
-                {t.cooking.subtitle}
+                {t(($) => $.cooking.subtitle)}
               </p>
             </div>
 
@@ -280,25 +297,25 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
             <div className="flex flex-col sm:items-end gap-3">
               <div className="flex items-center gap-4 text-xs font-mono text-stone-600 dark:text-stone-400 tabular-nums">
                 <span>
-                  {t.cooking.queued}:{" "}
+                  {t(($) => $.cooking.queued)}:{" "}
                   <strong className="text-[#141414] dark:text-stone-100">{counts.queued}</strong>
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="text-[#A30000] dark:text-[#F87171]">
-                  {t.cooking.preparing}: <strong>{counts.preparing}</strong>
+                  {t(($) => $.cooking.preparing)}: <strong>{counts.preparing}</strong>
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="text-emerald-800 dark:text-emerald-400">
-                  {t.cooking.plated}: <strong>{counts.plated}</strong>
+                  {t(($) => $.cooking.plated)}: <strong>{counts.plated}</strong>
                 </span>
               </div>
 
               <div className="flex items-center gap-1 p-1 bg-stone-200/80 dark:bg-stone-900 border border-transparent dark:border-stone-800 rounded-lg w-fit">
                 {(
                   [
-                    { id: "all", label: t.cooking.filterAll },
-                    { id: "savory", label: t.cooking.filterSavory },
-                    { id: "sweet", label: t.cooking.filterSweet },
+                    { id: "all", label: t(($) => $.cooking.filterAll) },
+                    { id: "savory", label: t(($) => $.cooking.filterSavory) },
+                    { id: "sweet", label: t(($) => $.cooking.filterSweet) },
                   ] as const
                 ).map((tab) => (
                   <button
@@ -359,9 +376,11 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
               const isDetached = detachedSlugs.has(recipe.slug);
               const isTearing = tearingSlug === recipe.slug;
               const restingAngle = idx % 2 === 0 ? -1.15 : 1.05;
-              const parsed = parseRecipeMarkdown(recipe.body);
+              const parsed = parseRecipeMarkdown(recipeBodies[recipe.slug] ?? "");
               const firstIngredients = parsed.ingredientGroups.flatMap((g) => g.items).slice(0, 4);
-              const writeBaseDelay = idx * 0.08;
+              const cadence = getRecipeHandwritingCadence(recipe.slug, idx);
+              const recipeCover = resolveRecipeCover(recipe.slug, recipe.cover);
+              const recipeThumb = getThumbnailSrc(recipeCover);
 
               return (
                 <div
@@ -490,7 +509,7 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                               className="relative z-10 inline-flex items-center gap-1 text-[10px] font-mono tracking-wider uppercase text-white"
                             >
                               <Sparkles className="w-3 h-3" />
-                              {t.cooking.highlighted}
+                              {t(($) => $.cooking.highlighted)}
                             </motion.span>
                           )}
                         </AnimatePresence>
@@ -507,7 +526,7 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                       className="relative h-40 w-full overflow-hidden bg-stone-900 cursor-pointer text-left"
                     >
                       <SmartImage
-                        src={recipe.cover}
+                        src={recipeThumb}
                         alt={recipe.title}
                         fallbackTitle={recipe.title}
                         darkFallback
@@ -516,7 +535,8 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/72 via-black/15 to-transparent" />
                       <span className="absolute bottom-2.5 left-4 font-mono text-xs font-semibold text-white/95 tabular-nums">
-                        {formatComandaNumber(idx)} · {recipe.cuisine}
+                        {formatComandaNumber(idx)}
+                        {recipe.cuisine ? ` · ${recipe.cuisine}` : ""}
                       </span>
                     </button>
 
@@ -532,7 +552,7 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                               data-testid={`detached-mark-${recipe.slug}`}
                               className="font-hand text-[14px] text-[#A30000] dark:text-[#F87171] tracking-wide shrink-0"
                             >
-                              · {t.cooking.detached}
+                              · {t(($) => $.cooking.detached)}
                             </span>
                           )}
                         </div>
@@ -571,7 +591,10 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                       </div>
 
                       <h2 className="mt-2.5 font-hand text-[22px] leading-[1.18] tracking-[0.01em] text-[#1A202C] dark:text-[#F3EDE2]">
-                        <HandwrittenReveal delay={writeBaseDelay + 0.08} duration={0.62}>
+                        <HandwrittenReveal
+                          delay={cadence.baseDelay + 0.08}
+                          duration={cadence.titleDuration}
+                        >
                           <HandwrittenInk
                             type="underline"
                             color="#C60000"
@@ -591,38 +614,40 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                     <div className="px-5 py-2.5 border-b border-dashed border-stone-300 dark:border-stone-700/80 grid grid-cols-3 gap-2 bg-stone-50/75 dark:bg-stone-900/45">
                       <div>
                         <span className="block text-[10px] font-mono uppercase tracking-wider text-stone-400 dark:text-stone-500">
-                          {t.cooking.prep}
+                          {t(($) => $.cooking.prep)}
                         </span>
                         <HandwrittenReveal
-                          delay={writeBaseDelay + 0.28}
-                          duration={0.42}
+                          delay={cadence.baseDelay + 0.24}
+                          duration={cadence.metaDuration}
                           className="font-hand text-[17px] leading-tight text-[#1E2430] dark:text-[#EFE9DE]"
                         >
-                          {recipe.prepTime}
+                          {recipe.prepTime || "—"}
                         </HandwrittenReveal>
                       </div>
                       <div>
                         <span className="block text-[10px] font-mono uppercase tracking-wider text-stone-400 dark:text-stone-500">
-                          {t.cooking.cook}
+                          {t(($) => $.cooking.cook)}
                         </span>
                         <HandwrittenReveal
-                          delay={writeBaseDelay + 0.36}
-                          duration={0.42}
+                          delay={cadence.baseDelay + 0.34}
+                          duration={cadence.metaDuration}
                           className="font-hand text-[17px] leading-tight text-[#1E2430] dark:text-[#EFE9DE]"
                         >
-                          {recipe.cookTime}
+                          {recipe.cookTime || "—"}
                         </HandwrittenReveal>
                       </div>
                       <div>
                         <span className="block text-[10px] font-mono uppercase tracking-wider text-stone-400 dark:text-stone-500">
-                          {t.cooking.serves}
+                          {t(($) => $.cooking.serves)}
                         </span>
                         <HandwrittenReveal
-                          delay={writeBaseDelay + 0.44}
-                          duration={0.42}
+                          delay={cadence.baseDelay + 0.44}
+                          duration={cadence.metaDuration}
                           className="font-hand text-[17px] leading-tight text-[#1E2430] dark:text-[#EFE9DE]"
                         >
-                          {recipe.servings}
+                          {recipe.servings !== undefined && recipe.servings !== null
+                            ? String(recipe.servings)
+                            : "—"}
                         </HandwrittenReveal>
                       </div>
                     </div>
@@ -630,22 +655,27 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                     {/* Handwritten Mise en Place Notes on Ruled Comanda Paper */}
                     <div className="px-5 py-4 flex-1 comanda-ruled-paper">
                       <p className="text-[10px] font-mono uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-2">
-                        {t.cooking.miseEnPlace}
+                        {t(($) => $.cooking.miseEnPlace)}
                       </p>
-                      <ul className="space-y-1 font-hand text-[17.5px] leading-[28px] tracking-[0.01em] text-[#1E2534] dark:text-[#E7E1D5]">
-                        {firstIngredients.map((ing, i) => (
-                          <li key={i} className="flex items-start gap-2">
-                            <span className="text-[#C60000] select-none">–</span>
-                            <HandwrittenReveal
-                              delay={writeBaseDelay + 0.48 + i * 0.14}
-                              duration={0.56}
-                              className="line-clamp-2 pr-1.5"
+                      {firstIngredients.length > 0 && (
+                        <ul className="space-y-1 font-hand text-[17.5px] leading-[28px] tracking-[0.01em] text-[#1E2534] dark:text-[#E7E1D5]">
+                          {firstIngredients.map((ing, i) => (
+                            <li
+                              key={`${recipe.slug}-ing-${ing}`}
+                              className="flex items-start gap-2"
                             >
-                              {renderInlineMarkdown(ing)}
-                            </HandwrittenReveal>
-                          </li>
-                        ))}
-                      </ul>
+                              <span className="text-[#C60000] select-none">–</span>
+                              <HandwrittenReveal
+                                delay={cadence.baseDelay + 0.46 + i * cadence.itemStagger}
+                                duration={cadence.itemDuration}
+                                className="line-clamp-2 pr-1.5"
+                              >
+                                {renderInlineMarkdown(ing)}
+                              </HandwrittenReveal>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
 
                     {/* Ticket Footer Action */}
@@ -663,7 +693,7 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                             : "bg-[#141414] dark:bg-stone-100 text-white dark:text-[#141414] hover:bg-[#C60000] dark:hover:bg-[#C60000] dark:hover:text-white"
                         }`}
                       >
-                        {t.cooking.openSheet}
+                        {t(($) => $.cooking.openSheet)}
                       </button>
                     </div>
 
@@ -680,15 +710,15 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
       {/* Chef's Recipe Instructions Drawer */}
       <AnimatePresence>
         {selectedRecipe && activeParsed && (
-          <motion.div
-            role="dialog"
+          <motion.dialog
+            open
             aria-modal="true"
             aria-label={selectedRecipe.title}
             data-testid="recipe-sheet-drawer"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex justify-end"
+            className="fixed inset-0 z-50 m-0 p-0 max-w-none max-h-none w-full h-full border-0 bg-black/70 backdrop-blur-xs flex justify-end"
             onClick={() => setSelectedRecipe(null)}
           >
             <motion.div
@@ -702,11 +732,15 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
               <div className="flex items-start justify-between gap-4 pb-6 border-b border-stone-200 dark:border-stone-800">
                 <div>
                   <p className="text-xs font-mono text-[#A30000] dark:text-[#E04F4F]">
-                    {selectedRecipe.courseType} · {selectedRecipe.cuisine} ·{" "}
-                    {selectedRecipe.difficulty} ·{" "}
+                    {[selectedRecipe.courseType, selectedRecipe.cuisine, selectedRecipe.difficulty]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    {" · "}
                     <span className="text-stone-500 dark:text-stone-400 tabular-nums">
                       {formatVisitCount(activeRecipeViews, locale)}{" "}
-                      {activeRecipeViews === 1 ? t.analytics.viewSingle : t.analytics.views}
+                      {activeRecipeViews === 1
+                        ? t(($) => $.analytics.viewSingle)
+                        : t(($) => $.analytics.views)}
                     </span>
                   </p>
                   <h2 className="mt-1 font-serif text-3xl font-medium text-[#141414] dark:text-white">
@@ -727,7 +761,7 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                   <button
                     type="button"
                     onClick={() => setSelectedRecipe(null)}
-                    aria-label={t.cooking.closeSheet}
+                    aria-label={t(($) => $.cooking.closeSheet)}
                     className="w-9 h-9 rounded-lg border border-stone-300 dark:border-stone-700 flex items-center justify-center text-stone-600 dark:text-stone-300 hover:text-[#141414] dark:hover:text-white hover:border-[#141414] dark:hover:border-stone-500 cursor-pointer shrink-0"
                   >
                     <X className="w-4 h-4" />
@@ -738,7 +772,7 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
               {/* Plated Dish Hero Photograph */}
               <div className="mt-6 rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 aspect-[16/9] bg-stone-900">
                 <SmartImage
-                  src={selectedRecipe.cover}
+                  src={resolveRecipeCover(selectedRecipe.slug, selectedRecipe.cover)}
                   alt={selectedRecipe.title}
                   fallbackTitle={selectedRecipe.title}
                   darkFallback
@@ -748,7 +782,7 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
               </div>
 
               <p className="mt-5 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
-                {renderInlineMarkdown(activeParsed.intro || selectedRecipe.description)}
+                {renderInlineMarkdown(activeParsed.intro || selectedRecipe.description || "")}
               </p>
 
               {/* Timing & Live Portion Scaler */}
@@ -756,19 +790,21 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                 <div className="flex items-center gap-5 text-xs font-mono text-stone-600 dark:text-stone-300 tabular-nums">
                   <span className="inline-flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5 text-[#C60000]" />
-                    {selectedRecipe.prepTime}
+                    {selectedRecipe.prepTime || "—"}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <Flame className="w-3.5 h-3.5 text-[#C60000]" />
-                    {selectedRecipe.cookTime}
+                    {selectedRecipe.cookTime || "—"}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <Utensils className="w-3.5 h-3.5 text-[#C60000]" />
                     {Math.max(
                       1,
-                      Math.round((parseFloat(selectedRecipe.servings) || 2) * scaleFactor),
+                      Math.round(
+                        (parseFloat(String(selectedRecipe.servings ?? "")) || 2) * scaleFactor,
+                      ),
                     )}{" "}
-                    {t.cooking.servingsUnit}
+                    {t(($) => $.cooking.servingsUnit)}
                   </span>
                 </div>
 
@@ -791,121 +827,125 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
               </div>
 
               {/* Interactive Mise en Place Checklist */}
-              <div className="mt-8">
-                <h3 className="text-xs font-mono tracking-wider text-[#A30000] dark:text-[#E04F4F] mb-4">
-                  {t.cooking.ingredientsHeading}
-                </h3>
-                <div className="space-y-5">
-                  {activeParsed.ingredientGroups.map((group) => (
-                    <div key={group.title}>
-                      {activeParsed.ingredientGroups.length > 1 && (
-                        <h4 className="font-serif text-base font-medium text-[#141414] dark:text-stone-100 mb-2">
-                          {group.title}
-                        </h4>
-                      )}
-                      <ul className="space-y-2">
-                        {group.items.map((item, idx) => {
-                          const key = `ing-${selectedRecipe.slug}-${group.title}-${idx}`;
-                          const done = !!checkedItems[key];
-                          const scaled = scaleIngredientLine(item, scaleFactor);
-                          return (
-                            <li key={key}>
-                              <button
-                                type="button"
-                                onClick={() => toggleCheck(key)}
-                                className={`w-full text-left flex items-start gap-3 p-2.5 rounded-lg border transition-colors cursor-pointer ${
-                                  done
-                                    ? "bg-stone-100/70 dark:bg-stone-900/50 border-stone-200 dark:border-stone-800 text-stone-400 dark:text-stone-500"
-                                    : "bg-[#FFFFFF] dark:bg-[#1B1B1F] border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-200 hover:border-stone-400 dark:hover:border-stone-600"
-                                }`}
-                              >
-                                <span
-                                  className={`mt-1 w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
+              {activeParsed.ingredientGroups.length > 0 && (
+                <div className="mt-8">
+                  <h3 className="text-xs font-mono tracking-wider text-[#A30000] dark:text-[#E04F4F] mb-4">
+                    {t(($) => $.cooking.ingredientsHeading)}
+                  </h3>
+                  <div className="space-y-5">
+                    {activeParsed.ingredientGroups.map((group) => (
+                      <div key={group.title}>
+                        {activeParsed.ingredientGroups.length > 1 && (
+                          <h4 className="font-serif text-base font-medium text-[#141414] dark:text-stone-100 mb-2">
+                            {group.title}
+                          </h4>
+                        )}
+                        <ul className="space-y-2">
+                          {group.items.map((item, idx) => {
+                            const key = `ing-${selectedRecipe.slug}-${group.title}-${idx}`;
+                            const done = !!checkedItems[key];
+                            const scaled = scaleIngredientLine(item, scaleFactor);
+                            return (
+                              <li key={key}>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleCheck(key)}
+                                  className={`w-full text-left flex items-start gap-3 p-2.5 rounded-lg border transition-colors cursor-pointer ${
                                     done
-                                      ? "bg-[#C60000] border-[#C60000] text-white"
-                                      : "border-stone-400 dark:border-stone-600"
+                                      ? "bg-stone-100/70 dark:bg-stone-900/50 border-stone-200 dark:border-stone-800 text-stone-400 dark:text-stone-500"
+                                      : "bg-[#FFFFFF] dark:bg-[#1B1B1F] border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-200 hover:border-stone-400 dark:hover:border-stone-600"
                                   }`}
                                 >
-                                  {done && <Check className="w-3 h-3" />}
-                                </span>
-                                <HandwrittenReveal
-                                  delay={0.08 + idx * 0.045}
-                                  duration={0.46}
-                                  className="font-hand text-[19px] leading-snug tracking-[0.01em]"
-                                >
-                                  <HandwrittenInk
-                                    type="strike-through"
-                                    color="#C60000"
-                                    strokeWidth={2}
-                                    show={done}
+                                  <span
+                                    className={`mt-1 w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
+                                      done
+                                        ? "bg-[#C60000] border-[#C60000] text-white"
+                                        : "border-stone-400 dark:border-stone-600"
+                                    }`}
                                   >
-                                    {renderInlineMarkdown(scaled)}
-                                  </HandwrittenInk>
-                                </HandwrittenReveal>
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  ))}
+                                    {done && <Check className="w-3 h-3" />}
+                                  </span>
+                                  <HandwrittenReveal
+                                    delay={0.08 + idx * 0.045}
+                                    duration={0.46}
+                                    className="font-hand text-[19px] leading-snug tracking-[0.01em]"
+                                  >
+                                    <HandwrittenInk
+                                      type="strike-through"
+                                      color="#C60000"
+                                      strokeWidth={2}
+                                      show={done}
+                                    >
+                                      {renderInlineMarkdown(scaled)}
+                                    </HandwrittenInk>
+                                  </HandwrittenReveal>
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
-              {/* Preparation Steps (Formatted MDX) */}
-              <div className="mt-9">
-                <h3 className="text-xs font-mono tracking-wider text-[#A30000] dark:text-[#E04F4F] mb-4">
-                  {t.cooking.stepsHeading}
-                </h3>
-                <div className="space-y-6">
-                  {activeParsed.steps.map((group) => (
-                    <div key={group.title}>
-                      {activeParsed.steps.length > 1 && (
-                        <h4 className="font-serif text-base font-medium text-[#141414] dark:text-stone-100 mb-2.5">
-                          {group.title}
-                        </h4>
-                      )}
-                      <ol className="space-y-3">
-                        {group.items.map((step, i) => {
-                          const key = `step-${selectedRecipe.slug}-${group.title}-${i}`;
-                          const done = !!checkedItems[key];
-                          return (
-                            <li key={key}>
-                              <button
-                                type="button"
-                                onClick={() => toggleCheck(key)}
-                                className={`w-full text-left flex items-start gap-3.5 p-3.5 rounded-xl border transition-colors cursor-pointer ${
-                                  done
-                                    ? "bg-stone-100 dark:bg-stone-900/50 border-stone-200 dark:border-stone-800 text-stone-400 dark:text-stone-600"
-                                    : "bg-[#FFFFFF] dark:bg-[#1B1B1F] border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:border-stone-400 dark:hover:border-stone-600"
-                                }`}
-                              >
-                                <span className="font-mono text-xs font-semibold tabular-nums text-[#C60000] pt-0.5 shrink-0">
-                                  {String(i + 1).padStart(2, "0")}
-                                </span>
-                                <span className="text-sm leading-relaxed">
-                                  {renderInlineMarkdown(step)}
-                                </span>
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </ol>
-                    </div>
-                  ))}
+              {/* Preparation Steps */}
+              {activeParsed.steps.length > 0 && (
+                <div className="mt-9">
+                  <h3 className="text-xs font-mono tracking-wider text-[#A30000] dark:text-[#E04F4F] mb-4">
+                    {t(($) => $.cooking.stepsHeading)}
+                  </h3>
+                  <div className="space-y-6">
+                    {activeParsed.steps.map((group) => (
+                      <div key={group.title}>
+                        {activeParsed.steps.length > 1 && (
+                          <h4 className="font-serif text-base font-medium text-[#141414] dark:text-stone-100 mb-2.5">
+                            {group.title}
+                          </h4>
+                        )}
+                        <ol className="space-y-3">
+                          {group.items.map((step, i) => {
+                            const key = `step-${selectedRecipe.slug}-${group.title}-${i}`;
+                            const done = !!checkedItems[key];
+                            return (
+                              <li key={key}>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleCheck(key)}
+                                  className={`w-full text-left flex items-start gap-3.5 p-3.5 rounded-xl border transition-colors cursor-pointer ${
+                                    done
+                                      ? "bg-stone-100 dark:bg-stone-900/50 border-stone-200 dark:border-stone-800 text-stone-400 dark:text-stone-600"
+                                      : "bg-[#FFFFFF] dark:bg-[#1B1B1F] border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:border-stone-400 dark:hover:border-stone-600"
+                                  }`}
+                                >
+                                  <span className="font-mono text-xs font-semibold tabular-nums text-[#C60000] pt-0.5 shrink-0">
+                                    {String(i + 1).padStart(2, "0")}
+                                  </span>
+                                  <span className="text-sm leading-relaxed">
+                                    {renderInlineMarkdown(step)}
+                                  </span>
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
-              {/* Chef Notes / Tips Section (Formatted MDX) */}
+              {/* Chef Notes / Tips Section (never renders empty items or empty section) */}
               {activeParsed.tips.length > 0 && (
                 <div className="mt-9 pt-6 border-t border-stone-200 dark:border-stone-800">
                   <h3 className="text-xs font-mono tracking-wider text-[#A30000] dark:text-[#E04F4F] mb-3.5">
-                    {t.cooking.tipsHeading}
+                    {t(($) => $.cooking.tipsHeading)}
                   </h3>
                   <ul className="space-y-2.5 text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
-                    {activeParsed.tips.map((tip, idx) => (
+                    {activeParsed.tips.map((tip) => (
                       <li
-                        key={idx}
+                        key={tip}
                         className="p-3.5 rounded-xl bg-[#FFFFFF] dark:bg-[#1B1B1F] border border-stone-200 dark:border-stone-800 flex items-start gap-2.5"
                       >
                         <span className="text-[#C60000] font-mono select-none">•</span>
@@ -916,7 +956,7 @@ export function CookingPage({ locale, recipes }: CookingPageProps) {
                 </div>
               )}
             </motion.div>
-          </motion.div>
+          </motion.dialog>
         )}
       </AnimatePresence>
     </div>

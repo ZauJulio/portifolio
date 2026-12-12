@@ -72,8 +72,9 @@ export function interleaveMixedAspectRatios<T extends { aspectRatio: number }>(i
     let picked = false;
     for (let offset = 0; offset < 3; offset++) {
       const qIdx = pattern[(step + offset) % pattern.length];
-      if (queues[qIdx].length > 0) {
-        result.push(queues[qIdx].shift()!);
+      const nextItem = queues[qIdx].shift();
+      if (nextItem !== undefined) {
+        result.push(nextItem);
         picked = true;
         break;
       }
