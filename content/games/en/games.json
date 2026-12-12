@@ -1,0 +1,239 @@
+{
+  "$schema": "../schema.json",
+  "items": [
+    {
+      "id": "tomb-raider",
+      "title": "Tomb Raider",
+      "cover": "/covers/tomb-raider.jpg",
+      "status": "completed",
+      "platform": "Xbox",
+      "genre": "Action-Adventure",
+      "rating": 4.5,
+      "description": "My favorite of the trilogy. The reboot completely nailed Lara's reinvention — the gameplay alone puts it miles ahead of the classics.",
+      "links": [
+        {
+          "platform": "steam",
+          "url": "https://store.steampowered.com/app/203160/Tomb_Raider/"
+        },
+        {
+          "platform": "epic-games",
+          "url": "https://store.epicgames.com/en-US/p/tomb-raider"
+        },
+        {
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=M4SG6DfVvLs",
+          "label": "Trailer"
+        }
+      ]
+    },
+    {
+      "id": "rise-of-the-tomb-raider",
+      "title": "Rise of the Tomb Raider",
+      "cover": "/covers/rise-of-the-tomb-raider.jpg",
+      "status": "completed",
+      "platform": "Xbox",
+      "genre": "Action-Adventure",
+      "rating": 4.5,
+      "description": "Played it on PS, Xbox, and PC — that should tell you how good it is. Stunning visuals, tighter gameplay, and a well-crafted open world.",
+      "links": [
+        {
+          "platform": "steam",
+          "url": "https://store.steampowered.com/app/391220/Rise_of_the_Tomb_Raider/"
+        },
+        {
+          "platform": "epic-games",
+          "url": "https://store.epicgames.com/en-US/p/rise-of-the-tomb-raider"
+        },
+        {
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=qiYiddjc6cU",
+          "label": "Trailer"
+        }
+      ]
+    },
+    {
+      "id": "shadow-of-the-tomb-raider",
+      "title": "Shadow of the Tomb Raider",
+      "cover": "/covers/shadow-of-the-tomb-raider.jpg",
+      "status": "completed",
+      "platform": "Xbox",
+      "genre": "Action-Adventure",
+      "rating": 4,
+      "description": "Biggest open world and best graphics of the three, but the story and climax fell short. Still a solid close to the trilogy.",
+      "links": [
+        {
+          "platform": "steam",
+          "url": "https://store.steampowered.com/app/750920/Shadow_of_the_Tomb_Raider_Definitive_Edition/"
+        },
+        {
+          "platform": "epic-games",
+          "url": "https://store.epicgames.com/en-US/p/shadow-of-the-tomb-raider"
+        },
+        {
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=XYtyeqVQnRI",
+          "label": "Trailer"
+        }
+      ]
+    },
+    {
+      "id": "undertale",
+      "title": "Undertale",
+      "cover": "/covers/undertale.jpg",
+      "status": "completed",
+      "platform": "PC",
+      "genre": "RPG",
+      "rating": 5,
+      "accentColor": "#a10000",
+      "description": "Went pacifist first, then genocide — both routes hit completely different. Very few games manage this kind of emotional range.",
+      "links": [
+        {
+          "platform": "steam",
+          "url": "https://store.steampowered.com/app/391540/Undertale/"
+        },
+        {
+          "platform": "gog",
+          "url": "https://www.gog.com/game/undertale"
+        },
+        {
+          "platform": "nintendo",
+          "url": "https://www.nintendo.com/us/store/products/undertale-switch/"
+        },
+        {
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=1Hojv0m3TqA",
+          "label": "Trailer"
+        }
+      ]
+    },
+    {
+      "id": "resident-evil-2",
+      "title": "Resident Evil 2",
+      "cover": "/covers/resident-evil-2.jpg",
+      "status": "completed",
+      "platform": "PC",
+      "genre": "Survival Horror",
+      "rating": 5,
+      "description": "Started with Leon and didn't expect the story to unfold the way it did. Incredible pacing, terrifying atmosphere — one of the best remakes ever made.",
+      "links": [
+        {
+          "platform": "steam",
+          "url": "https://store.steampowered.com/app/883710/Resident_Evil_2/"
+        },
+        {
+          "platform": "gog",
+          "url": "https://www.gog.com/game/resident_evil_2"
+        },
+        {
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=u3wS-Q2KBpk",
+          "label": "Trailer"
+        }
+      ]
+    },
+    {
+      "id": "resident-evil-4",
+      "title": "Resident Evil 4",
+      "cover": "/covers/resident-evil-4.jpg",
+      "status": "completed",
+      "platform": "PS2",
+      "genre": "Survival Horror",
+      "rating": 5,
+      "description": "The definitive childhood game for anyone who grew up with this saga in the 2000s. Nothing else quite compares.",
+      "links": [
+        {
+          "platform": "steam",
+          "url": "https://store.steampowered.com/app/2050650/Resident_Evil_4/"
+        },
+        {
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=isN_Y9ULtXY",
+          "label": "Trailer"
+        }
+      ]
+    },
+    {
+      "id": "resident-evil-5",
+      "title": "Resident Evil 5",
+      "cover": "/covers/resident-evil-5.jpg",
+      "status": "completed",
+      "platform": "Xbox",
+      "genre": "Action Horror",
+      "rating": 4,
+      "description": "Honestly the weakest entry in the saga for me. Still better than most games out there though — and I'm counting on the remake to redeem it.",
+      "links": [
+        {
+          "platform": "steam",
+          "url": "https://store.steampowered.com/app/21690/Resident_Evil_5/"
+        },
+        {
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=8LW35X5xxRs",
+          "label": "Trailer"
+        }
+      ]
+    },
+    {
+      "id": "resident-evil-6",
+      "title": "Resident Evil 6",
+      "cover": "/covers/resident-evil-6.jpg",
+      "status": "completed",
+      "platform": "Xbox",
+      "genre": "Action Horror",
+      "rating": 3.5,
+      "description": "Best gameplay of the entire saga — great weapons, great maps. It trades the classic survival horror tension for straight-up action, but it's a fun ride.",
+      "links": [
+        {
+          "platform": "steam",
+          "url": "https://store.steampowered.com/app/221040/Resident_Evil_6/"
+        },
+        {
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=XCkc5HjC5FM",
+          "label": "Trailer"
+        }
+      ]
+    },
+    {
+      "id": "resident-evil-7",
+      "title": "Resident Evil 7: Biohazard",
+      "cover": "/covers/resident-evil-7.jpg",
+      "status": "completed",
+      "platform": "Xbox",
+      "genre": "Survival Horror",
+      "rating": 4.5,
+      "description": "Going first-person was the right call. The scares land harder up close, and the Baker estate is genuinely terrifying from start to finish.",
+      "links": [
+        {
+          "platform": "steam",
+          "url": "https://store.steampowered.com/app/418370/Resident_Evil_7_Biohazard/"
+        },
+        {
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=W1OUs3HwIuo",
+          "label": "Trailer"
+        }
+      ]
+    },
+    {
+      "id": "librarian-tidy-up",
+      "title": "Librarian: Tidy Up the Arcane Library",
+      "cover": "/covers/librarian-tidy-up.jpg",
+      "status": "playing",
+      "platform": "PC",
+      "genre": "Puzzle",
+      "description": "A friend recommended this and it's a perfect fit — I'm the kind of person who genuinely enjoys keeping everything neat and in its place.",
+      "links": [
+        {
+          "platform": "steam",
+          "url": "https://store.steampowered.com/app/4197610/Librarian_Tidy_Up_the_Arcane_Library/"
+        },
+        {
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=Fw61OdZYs0g",
+          "label": "Trailer"
+        }
+      ]
+    }
+  ]
+}

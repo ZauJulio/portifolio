@@ -1,0 +1,85 @@
+{
+  "$schema": "../schema.json",
+  "items": [
+    {
+      "id": "harry-potter",
+      "title": "Harry Potter (Saga)",
+      "author": "J. K. Rowling",
+      "cover": "/covers/harry-potter.jpg",
+      "kind": "book",
+      "status": "want-to-read",
+      "genre": "Fantasy",
+      "rating": 5,
+      "description": "The movies already mean so much to me — the full collection is bought and sitting on my shelf, waiting for the right moment to dive in."
+    },
+    {
+      "id": "divergent",
+      "title": "Divergent",
+      "author": "Veronica Roth",
+      "cover": "/covers/divergent.jpg",
+      "kind": "book",
+      "status": "finished",
+      "genre": "Dystopian",
+      "rating": 4,
+      "description": "Tris is what makes this saga work. The worldbuilding is interesting, but it's her arc that kept me turning pages all the way to a genuinely satisfying ending.",
+      "links": [
+        {
+          "platform": "amazon",
+          "url": "https://www.amazon.com/dp/0062387243"
+        },
+        {
+          "platform": "goodreads",
+          "url": "https://www.goodreads.com/book/show/13335037-divergent"
+        }
+      ]
+    },
+    {
+      "id": "the-hunger-games",
+      "title": "The Hunger Games",
+      "author": "Suzanne Collins",
+      "cover": "/covers/the-hunger-games.jpg",
+      "kind": "book",
+      "status": "finished",
+      "genre": "Dystopian",
+      "rating": 4.5,
+      "description": "A defining piece of my teenage years. The films pulled me in, the books kept me — both are incredible in their own right."
+    },
+    {
+      "id": "dracula",
+      "title": "Dracula",
+      "author": "Bram Stoker",
+      "cover": "/covers/dracula.jpg",
+      "kind": "book",
+      "status": "finished",
+      "genre": "Gothic Horror",
+      "rating": 4.5,
+      "description": "The kind of classic that earns its reputation. The gothic atmosphere grabs you from the first page and never lets go."
+    },
+    {
+      "id": "1984",
+      "title": "1984",
+      "author": "George Orwell",
+      "cover": "/covers/1984.jpg",
+      "kind": "book",
+      "status": "finished",
+      "genre": "Dystopian",
+      "rating": 5,
+      "accentColor": "#0a0f0f",
+      "description": "Essential reading for our generation. Every page reads like a mirror held up to the present, and it stays with you long after the last chapter.",
+      "links": [
+        {
+          "platform": "amazon",
+          "url": "https://www.amazon.com/dp/0451524934"
+        },
+        {
+          "platform": "kindle",
+          "url": "https://www.amazon.com/dp/B003JTHWKU"
+        },
+        {
+          "platform": "goodreads",
+          "url": "https://www.goodreads.com/book/show/40961427-1984"
+        }
+      ]
+    }
+  ]
+}
