@@ -93,8 +93,8 @@ export default function PlaylistPage() {
 
           <div className="mt-8 pt-6 border-t border-stone-200 dark:border-stone-800">
             {loading ? (
-              <div className="flex flex-col items-center justify-center py-16 text-stone-500 dark:text-stone-400">
-                <Loader2Icon className="size-8 animate-spin mb-3 text-[#C60000]" />
+              <div className="flex flex-col items-center justify-center py-16 text-stone-400/75 dark:text-stone-500/75 opacity-75">
+                <Loader2Icon className="size-7 animate-spin mb-3 text-stone-400/70 dark:text-stone-500/70" />
                 <p className="text-sm">{t(($) => $.common.loading)}</p>
               </div>
             ) : error ? (

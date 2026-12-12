@@ -1348,20 +1348,20 @@ export function Turntable3DStage({
         data-testid="turntable-loading"
         aria-hidden={sceneReady}
         className={`pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center transition-opacity duration-500 ease-out ${
-          sceneReady ? "opacity-0" : "opacity-100"
+          sceneReady ? "opacity-0" : "opacity-65"
         }`}
       >
-        <div className="relative w-52 h-52 sm:w-60 sm:h-60 rounded-2xl border border-stone-300/70 dark:border-stone-700/70 bg-[#F4F1EA]/85 dark:bg-[#191614]/85 backdrop-blur-md shadow-xl flex flex-col items-center justify-center gap-3 overflow-hidden">
-          <span className="liquid-glass-wave absolute inset-y-0 -left-1/2 w-[120%] opacity-40" />
-          <div className="relative w-28 h-28 rounded-full border border-stone-400/50 dark:border-stone-600/60 bg-stone-900/90 flex items-center justify-center shadow-inner animate-vinyl-spin">
-            <span className="absolute inset-2 rounded-full border border-white/10" />
-            <span className="absolute inset-4 rounded-full border border-white/10" />
-            <span className="absolute inset-6 rounded-full border border-white/10" />
-            <span className="w-9 h-9 rounded-full bg-[#C60000] border-2 border-stone-200/80 flex items-center justify-center">
-              <span className="w-2 h-2 rounded-full bg-stone-950" />
+        <div className="relative w-52 h-52 sm:w-60 sm:h-60 rounded-2xl border border-stone-300/35 dark:border-stone-700/35 bg-stone-200/30 dark:bg-stone-900/30 backdrop-blur-sm flex flex-col items-center justify-center gap-3 overflow-hidden saturate-50">
+          <span className="liquid-glass-wave absolute inset-y-0 -left-1/2 w-[120%] opacity-25" />
+          <div className="relative w-28 h-28 rounded-full border border-stone-400/30 dark:border-stone-600/35 bg-stone-800/45 dark:bg-stone-900/55 flex items-center justify-center animate-vinyl-spin">
+            <span className="absolute inset-2 rounded-full border border-white/8" />
+            <span className="absolute inset-4 rounded-full border border-white/8" />
+            <span className="absolute inset-6 rounded-full border border-white/8" />
+            <span className="w-9 h-9 rounded-full bg-stone-500/45 dark:bg-stone-600/45 border border-stone-300/35 flex items-center justify-center">
+              <span className="w-2 h-2 rounded-full bg-stone-900/60" />
             </span>
           </div>
-          <span className="relative z-10 text-[10px] font-mono uppercase tracking-[0.18em] text-stone-600 dark:text-stone-300">
+          <span className="relative z-10 text-[10px] font-mono uppercase tracking-[0.18em] text-stone-500/75 dark:text-stone-400/70">
             33⅓ RPM · Studio Deck
           </span>
         </div>

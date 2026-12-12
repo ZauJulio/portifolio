@@ -177,7 +177,9 @@ export default function ArticlePage() {
           hasSidebar ? "max-w-6xl lg:flex lg:items-start lg:gap-10" : "max-w-4xl"
         }`}
       >
-        {hasSidebar && <ArticleToc sections={sections} readProgress={readProgress} />}
+        {hasSidebar && (
+          <ArticleToc sections={sections} articleSlug={article.slug} readProgress={readProgress} />
+        )}
 
         <div className="min-w-0 flex-1">
           <article
@@ -188,10 +190,10 @@ export default function ArticlePage() {
               content={Content}
               components={[mdxComponents]}
               fallback={
-                <div className="animate-pulse space-y-4 my-6">
-                  <div className="h-4 bg-stone-200 dark:bg-stone-800 rounded w-3/4" />
-                  <div className="h-4 bg-stone-200 dark:bg-stone-800 rounded w-full" />
-                  <div className="h-4 bg-stone-200 dark:bg-stone-800 rounded w-5/6" />
+                <div className="animate-pulse space-y-4 my-6 opacity-45">
+                  <div className="h-4 bg-stone-300/45 dark:bg-stone-700/40 rounded w-3/4" />
+                  <div className="h-4 bg-stone-300/45 dark:bg-stone-700/40 rounded w-full" />
+                  <div className="h-4 bg-stone-300/45 dark:bg-stone-700/40 rounded w-5/6" />
                 </div>
               }
               empty={

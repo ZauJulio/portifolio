@@ -750,25 +750,24 @@ export function Book3DExhibitionStage({
         data-testid="book-3d-loading"
         aria-hidden={sceneReady}
         className={`pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center transition-opacity duration-500 ease-out ${
-          sceneReady ? "opacity-0" : "opacity-100"
+          sceneReady ? "opacity-0" : "opacity-60"
         }`}
       >
-        <div className="relative flex flex-col items-center">
-          <div className="relative w-36 h-52 sm:w-40 sm:h-56 rounded-r-md rounded-l-[3px] border border-stone-400/50 dark:border-stone-600/70 bg-gradient-to-br from-stone-200/90 via-stone-100/80 to-stone-300/80 dark:from-stone-800/90 dark:via-stone-900/90 dark:to-stone-950/95 shadow-2xl overflow-hidden flex flex-col justify-between p-4">
-            <span className="liquid-glass-wave absolute inset-y-0 -left-1/2 w-[120%] opacity-55" />
-            <span className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/25 to-transparent" />
+        <div className="relative flex flex-col items-center saturate-50">
+          <div className="relative w-36 h-52 sm:w-40 sm:h-56 rounded-r-md rounded-l-[3px] border border-stone-400/25 dark:border-stone-700/35 bg-stone-200/35 dark:bg-stone-900/35 overflow-hidden flex flex-col justify-between p-4">
+            <span className="liquid-glass-wave absolute inset-y-0 -left-1/2 w-[120%] opacity-25" />
+            <span className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/10 to-transparent" />
             <div className="relative z-10 space-y-2 pl-2 pt-2">
-              <div className="h-2.5 w-3/4 rounded bg-stone-400/50 dark:bg-stone-600/60" />
-              <div className="h-2 w-1/2 rounded bg-stone-400/35 dark:bg-stone-700/60" />
+              <div className="h-2.5 w-3/4 rounded bg-stone-400/25 dark:bg-stone-600/30" />
+              <div className="h-2 w-1/2 rounded bg-stone-400/20 dark:bg-stone-700/30" />
             </div>
             <div className="relative z-10 pl-2 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#C60000] animate-pulse" />
-              <span className="text-[9px] font-mono uppercase tracking-[0.16em] text-stone-600 dark:text-stone-400">
+              <span className="text-[9px] font-mono uppercase tracking-[0.16em] text-stone-500/70 dark:text-stone-400/65">
                 3D Edition
               </span>
             </div>
           </div>
-          <div className="mt-2.5 w-48 h-4 rounded-full bg-gradient-to-b from-stone-400/55 to-stone-500/20 dark:from-stone-600/60 dark:to-stone-900/40 border border-amber-700/35 shadow-lg" />
+          <div className="mt-2.5 w-48 h-4 rounded-full bg-stone-400/20 dark:bg-stone-700/25 border border-stone-400/15 dark:border-stone-700/25" />
         </div>
       </div>
 

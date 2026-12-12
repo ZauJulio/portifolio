@@ -6,6 +6,7 @@ import { ChevronRight, ListTree, X } from "lucide-react";
 
 import { flattenSectionIds, useActiveSection } from "@/hooks/use-active-section";
 
+import { ArticleSearchBar } from "./ArticleSearchBar";
 import {
   collectAncestors,
   collectBranchIds,
@@ -17,6 +18,7 @@ import type { SectionNode } from "@indago/hyper-down";
 
 interface ArticleTocProps {
   sections: SectionNode[];
+  articleSlug?: string;
   readProgress?: number;
 }
 
@@ -151,7 +153,7 @@ function TocBranch({
  * collapsible nested branches, reading progress readout, and a compact
  * slide-over sheet on mobile viewports.
  */
-export function ArticleToc({ sections, readProgress = 0 }: ArticleTocProps) {
+export function ArticleToc({ sections, articleSlug, readProgress = 0 }: ArticleTocProps) {
   const { t } = useTranslation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [compress, setCompress] = useState(false);
@@ -274,6 +276,12 @@ export function ArticleToc({ sections, readProgress = 0 }: ArticleTocProps) {
         aria-label={t(($) => $.articles.sectionsTitle)}
         className="hidden lg:flex lg:flex-col shrink-0 w-64 self-start sticky top-20 max-h-[calc(100vh-6.5rem)]"
       >
+        <ArticleSearchBar
+          articleSlug={articleSlug}
+          onJumpToSection={handleSelect}
+          testId="article-toc-search"
+        />
+
         <div className="border-t-2 border-[#141414] dark:border-stone-600 pt-3.5 pb-3">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-[0.14em] text-[#141414] dark:text-stone-200">
@@ -373,9 +381,18 @@ export function ArticleToc({ sections, readProgress = 0 }: ArticleTocProps) {
                 </button>
               </div>
 
+              <div className="px-5 pt-4 pb-0">
+                <ArticleSearchBar
+                  articleSlug={articleSlug}
+                  onJumpToSection={handleSelect}
+                  onNavigateDone={() => setMobileOpen(false)}
+                  testId="article-toc-mobile-search"
+                />
+              </div>
+
               <nav
                 aria-label={t(($) => $.articles.sectionsTitle)}
-                className="flex-1 overflow-y-auto px-5 py-4"
+                className="flex-1 overflow-y-auto px-5 pb-4"
               >
                 <TocBranch
                   nodes={normalizedSections}

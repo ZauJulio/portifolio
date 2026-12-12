@@ -13,7 +13,7 @@ import type { Data } from "./+data";
 export default function ArticlesIndexPage() {
   const { locale } = useLocale();
   const { theme } = useTheme();
-  const { results: articles, reviews = [] } = useData<Data>();
+  const { results: articles, reviews = [], searchQuery = "" } = useData<Data>();
 
   const handleNavigate = useCallback(
     (route: RouteId, slug?: string) => {
@@ -38,6 +38,7 @@ export default function ArticlesIndexPage() {
       theme={theme}
       articles={articles}
       reviews={reviews}
+      initialSearchQuery={searchQuery}
       onSelectArticle={handleSelectArticle}
       onNavigate={handleNavigate}
     />

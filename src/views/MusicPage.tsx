@@ -599,8 +599,8 @@ export function MusicPage({ locale, initialPlaylistTracks }: MusicPageProps) {
             </div>
 
             {loadingPlaylistTracks ? (
-              <div className="p-10 flex items-center justify-center gap-2.5 text-sm text-stone-500 dark:text-stone-400">
-                <Loader2 className="w-4 h-4 animate-spin text-[#C60000]" />
+              <div className="p-10 flex items-center justify-center gap-2.5 text-sm text-stone-500/75 dark:text-stone-400/70 opacity-75">
+                <Loader2 className="w-4 h-4 animate-spin text-stone-400/70 dark:text-stone-500/70" />
                 <span>{t(($) => $.common.loading)}</span>
               </div>
             ) : livePlaylistTracks.length > 0 ? (

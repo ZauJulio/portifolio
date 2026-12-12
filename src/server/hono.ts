@@ -1,4 +1,6 @@
 import { articleRepository } from "@hyper-down/content/article/builder";
+import { recipeRepository } from "@hyper-down/content/recipe/builder";
+import { reviewRepository } from "@hyper-down/content/review/builder";
 import vike from "@vikejs/hono";
 import { Hono } from "hono";
 
@@ -6,24 +8,47 @@ import { fetchYouTubePlaylistTracks, isValidPlaylistId } from "./youtubePlaylist
 
 // Hono host for the Vike app (https://vike.dev/hono). SSG covers most routes;
 // when this server runs, Vike re-runs each page's `+data` hook server-side on
-// navigation — that is the live SSR search powering the article/recipe listing
-// pages before redirecting to a (prerendered) detail page.
+// navigation — that is the live SSR search powering the article/recipe/review
+// listing pages before redirecting to a (prerendered) detail page.
 function getApp() {
   const app = new Hono();
 
-  // Instant page + section search for the in-article search box. Prerendered
-  // detail pages have no client DB, so the box fetches this JSON endpoint.
-  // Routes registered before `vike(app)` take precedence over the SSR catch-all
-  // (and, on Vercel, this still resolves through the single SSR function).
-  //   ?q=<query>            global: matching articles + section hits (all articles)
-  //   ?q=<query>&slug=<s>   "this page" (#) mode: section hits within one article
-  //   &locale=<en|pt-BR>    scope to a DB locale (omit for all)
+  // Unified HyperDown SQLite FTS5 search endpoint powering every search bar:
+  //   ?scope=articles (default)  matching articles (full meta) + section hits
+  //   ?scope=articles&slug=<s>   "this page" (#) mode: section hits within one article
+  //   ?scope=reviews             full-text search across reviews (optional &type=book|movie|game)
+  //   ?scope=recipes             full-text search across recipes (ingredients, steps, metadata)
+  //   &locale=<en|pt-BR>         scope returned rows to a DB locale
   app.get("/api/search", async (c) => {
+    const scope = (c.req.query("scope") ?? "articles").trim().toLowerCase();
     const q = (c.req.query("q") ?? "").trim();
     const slug = c.req.query("slug") || undefined;
     const locale = c.req.query("locale") || undefined;
+    const type = c.req.query("type") || undefined;
 
-    if (!q) return c.json({ pages: [], sections: [] });
+    if (scope === "reviews") {
+      if (!q) return c.json({ items: [], total: 0 });
+      const res = await reviewRepository.search({
+        searchQuery: q,
+        locale,
+        filters: type && type !== "all" ? { type } : {},
+        sort: { sortBy: "date", sortDir: "desc" },
+        pagination: { page: 1, pageSize: 30 },
+      });
+      return c.json({ items: res.results, total: res.results.length });
+    }
+
+    if (scope === "recipes") {
+      if (!q) return c.json({ items: [], total: 0 });
+      const res = await recipeRepository.search({
+        searchQuery: q,
+        locale,
+        pagination: { page: 1, pageSize: 30 },
+      });
+      return c.json({ items: res.results, total: res.results.length });
+    }
+
+    if (!q) return c.json({ pages: [], items: [], sections: [] });
 
     if (slug) {
       const sections = await articleRepository.searchSections({
@@ -32,16 +57,22 @@ function getApp() {
         slug,
         limit: 30,
       });
-      return c.json({ pages: [], sections });
+      return c.json({ pages: [], items: [], sections });
     }
 
     const [pages, sections] = await Promise.all([
-      articleRepository.search({ searchQuery: q, locale, pagination: { page: 1, pageSize: 6 } }),
+      articleRepository.search({
+        searchQuery: q,
+        locale,
+        sort: { sortBy: "date", sortDir: "desc" },
+        pagination: { page: 1, pageSize: 20 },
+      }),
       articleRepository.searchSections({ searchQuery: q, locale, limit: 12 }),
     ]);
 
     return c.json({
       pages: pages.results.map((p) => ({ slug: p.slug, title: p.title, locale: p.locale })),
+      items: pages.results,
       sections,
     });
   });

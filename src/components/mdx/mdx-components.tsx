@@ -192,6 +192,17 @@ export const mdxComponents = {
     );
   },
 
+  nav: ({ className = "", children, ...props }: ComponentPropsWithoutRef<"nav">) => {
+    if (className.split(/\s+/).includes("article-toc")) {
+      return null;
+    }
+    return (
+      <nav {...props} className={className}>
+        {children}
+      </nav>
+    );
+  },
+
   img: ({ className = "", alt = "", src = "", title }: ComponentPropsWithoutRef<"img">) => {
     if (!src) return null;
     return (

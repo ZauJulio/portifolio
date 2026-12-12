@@ -7,13 +7,12 @@
       "color": "#EE4540",
       "skills": [
         { "name": "MongoDB", "level": 90 },
-        { "name": "Mongoose", "level": 85 },
-        { "name": "Prisma", "level": 40 },
-        { "name": "PostgreSQL", "level": 60 },
-        { "name": "TypeORM", "level": 60 },
         { "name": "SQL", "level": 80 },
-        { "name": "MySQL", "level": 65 },
-        { "name": "Neo4j", "level": 50 }
+        { "name": "MySQL", "level": 70 },
+        { "name": "TypeORM", "level": 70 },
+        { "name": "PostgreSQL", "level": 60 },
+        { "name": "Neo4j", "level": 50 },
+        { "name": "Prisma", "level": 40 }
       ]
     },
     {
@@ -27,7 +26,9 @@
         { "name": "Socket.io", "level": 85 },
         { "name": "GraphQL", "level": 80 },
         { "name": "Redis", "level": 80 },
-        { "name": "RabbitMQ", "level": 75 }
+        { "name": "RabbitMQ", "level": 75 },
+        { "name": ".NET", "level": 65 },
+        { "name": "C#", "level": 60 }
       ]
     },
     {
@@ -41,7 +42,9 @@
         { "name": "Hono", "level": 80 },
         { "name": "Jest", "level": 80 },
         { "name": "Vite", "level": 80 },
-        { "name": "yup", "level": 80 }
+        { "name": "yup", "level": 80 },
+        { "name": "Bun", "level": 70 },
+        { "name": "Deno", "level": 55 }
       ]
     },
     {
@@ -83,12 +86,12 @@
       "skills": [
         { "name": "Linux", "level": 95 },
         { "name": "Git", "level": 90 },
-        { "name": "Bash", "level": 85 },
-        { "name": "Docker", "level": 85 },
         { "name": "Github", "level": 85 },
-        { "name": "GitLab", "level": 85 },
+        { "name": "Docker", "level": 80 },
         { "name": "CI/CD", "level": 80 },
-        { "name": "Testing", "level": 80 }
+        { "name": "Testing", "level": 75 },
+        { "name": "Bash", "level": 70 },
+        { "name": "GitLab", "level": 65 }
       ]
     },
     {

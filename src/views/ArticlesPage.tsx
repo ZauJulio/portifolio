@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { MdxRender, type ArticleMeta, type ReviewMeta } from "@indago/hyper-down";
-import { ArrowLeft, ArrowUpRight, Eye, Search, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Eye, Loader2, Search, X } from "lucide-react";
 
 import type { RouteId, ThemeMode } from "@/components/design/Header";
 import { SmartImage } from "@/components/design/SmartImage";
@@ -10,6 +10,7 @@ import { ZauLogo } from "@/components/icons/Logo";
 import { AnimatedHeroFallback } from "@/components/ilustrations/AnimatedHeroFallback";
 import { mdxComponents } from "@/components/mdx/mdx-components";
 import { ZoomableImage } from "@/components/mdx/ZoomableImage";
+import { useHyperdownSearch } from "@/hooks/use-hyperdown-search";
 import type { Locale } from "@/i18n";
 import { getArticleContent } from "@/pages/articles/data";
 import {
@@ -32,6 +33,7 @@ interface ArticlesPageProps {
   theme: ThemeMode;
   articles: ArticleMeta[];
   reviews?: ReviewMeta[];
+  initialSearchQuery?: string;
   activeSlug?: string;
   onSelectArticle: (slug?: string) => void;
   onNavigate: (route: RouteId, slug?: string) => void;
@@ -50,15 +52,23 @@ export function ArticlesPage({
   theme,
   articles,
   reviews = [],
+  initialSearchQuery = "",
   activeSlug,
   onSelectArticle,
   onNavigate,
 }: ArticlesPageProps) {
   const { t } = useTranslation();
   const canonical = locale === "pt" ? "pt-BR" : "en";
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialSearchQuery);
   const [selectedDesk, setSelectedDesk] = useState<EditorialDeskId | null>(null);
   const [readProgress, setReadProgress] = useState(0);
+
+  const { items: hyperdownArticles, loading: searchingArticles } = useHyperdownSearch<ArticleMeta>({
+    scope: "articles",
+    query,
+    locale,
+    initialItems: articles,
+  });
 
   const selectedArticle: ArticleMeta | undefined = activeSlug
     ? articles.find((a) => a.slug === activeSlug)
@@ -87,8 +97,8 @@ export function ArticlesPage({
   }, [selectedArticle]);
 
   const filtered = useMemo(
-    () => filterArticles(articles, query, selectedDesk),
-    [articles, query, selectedDesk],
+    () => filterArticles(hyperdownArticles, "", selectedDesk),
+    [hyperdownArticles, selectedDesk],
   );
 
   const deskLabel = (id: EditorialDeskId) => {
@@ -268,14 +278,19 @@ export function ArticlesPage({
               </h1>
             </div>
 
-            {/* Clean Newsroom Search */}
+            {/* Clean Newsroom Search (HyperDown FTS5) */}
             <div className="relative w-full md:w-80">
               <label htmlFor="article-search" className="sr-only">
                 {t(($) => $.articles.searchLabel)}
               </label>
-              <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              {searchingArticles ? (
+                <Loader2 className="w-4 h-4 text-stone-400 animate-spin absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              ) : (
+                <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              )}
               <input
                 id="article-search"
+                data-testid="articles-search-input"
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}

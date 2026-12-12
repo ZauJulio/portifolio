@@ -188,10 +188,10 @@ export default function RecipePage() {
             content={Content}
             components={[mdxComponents]}
             fallback={
-              <div className="animate-pulse space-y-4 my-8">
-                <div className="h-4 bg-stone-200 dark:bg-stone-800 rounded w-3/4" />
-                <div className="h-4 bg-stone-200 dark:bg-stone-800 rounded w-full" />
-                <div className="h-4 bg-stone-200 dark:bg-stone-800 rounded w-5/6" />
+              <div className="animate-pulse space-y-4 my-8 opacity-45">
+                <div className="h-4 bg-stone-300/45 dark:bg-stone-700/40 rounded w-3/4" />
+                <div className="h-4 bg-stone-300/45 dark:bg-stone-700/40 rounded w-full" />
+                <div className="h-4 bg-stone-300/45 dark:bg-stone-700/40 rounded w-5/6" />
               </div>
             }
             empty={
