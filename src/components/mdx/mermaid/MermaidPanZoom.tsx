@@ -7,6 +7,7 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Maximize2Icon, Minimize2Icon, RotateCcwIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
 
@@ -21,6 +22,7 @@ export function MermaidPanZoom({
   fullscreen?: boolean;
   onToggleFullscreen: () => void;
 }) {
+  const { t } = useTranslation();
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -188,12 +190,13 @@ export function MermaidPanZoom({
     fullscreen || view.scale > fitScale + 0.01 ? "none" : "pan-y";
 
   const btn =
-    "rounded-md border border-gray-800 bg-gray-900/80 p-1.5 text-gray-300 backdrop-blur transition-colors hover:bg-gray-800 hover:text-white";
+    "rounded-md border border-stone-300/90 dark:border-stone-800 bg-white/90 dark:bg-[#19191E]/90 p-1.5 text-stone-700 dark:text-stone-300 backdrop-blur-sm transition-colors hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-[#141414] dark:hover:text-white hover:border-stone-400 dark:hover:border-stone-700 cursor-pointer shadow-2xs";
 
   return (
     <div
       ref={viewportRef}
-      className={`relative overflow-hidden rounded-xl border border-gray-800 bg-gray-950/40 ${
+      data-testid="mermaid-diagram"
+      className={`mermaid-canvas relative overflow-hidden rounded-xl border border-stone-200 dark:border-stone-800 bg-[#F6F4EF] dark:bg-[#111114] transition-colors ${
         fullscreen ? "h-full w-full" : "h-[22rem] sm:h-[26rem]"
       }`}
       style={{ touchAction, cursor: dragging ? "grabbing" : "grab" }}
@@ -214,40 +217,56 @@ export function MermaidPanZoom({
         dangerouslySetInnerHTML={{ __html: svg }}
       />
 
-      <div className="absolute right-2 top-2 flex gap-1" onPointerDown={(e) => e.stopPropagation()}>
+      <div
+        className="absolute right-2.5 top-2.5 flex gap-1"
+        onPointerDown={(e) => e.stopPropagation()}
+      >
         <button
           type="button"
-          aria-label="Zoom in"
+          aria-label={t(($) => $.articles.mermaidZoomIn)}
           className={btn}
           onClick={() => centerZoom(ZOOM_STEP)}
         >
-          <ZoomInIcon className="size-4" />
+          <ZoomInIcon className="size-3.5" />
         </button>
 
         <button
           type="button"
-          aria-label="Zoom out"
+          aria-label={t(($) => $.articles.mermaidZoomOut)}
           className={btn}
           onClick={() => centerZoom(1 / ZOOM_STEP)}
         >
-          <ZoomOutIcon className="size-4" />
-        </button>
-
-        <button type="button" aria-label="Reset view" className={btn} onClick={resetView}>
-          <RotateCcwIcon className="size-4" />
+          <ZoomOutIcon className="size-3.5" />
         </button>
 
         <button
           type="button"
-          aria-label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
+          aria-label={t(($) => $.articles.mermaidReset)}
+          className={btn}
+          onClick={resetView}
+        >
+          <RotateCcwIcon className="size-3.5" />
+        </button>
+
+        <button
+          type="button"
+          aria-label={
+            fullscreen
+              ? t(($) => $.articles.mermaidExitFullscreen)
+              : t(($) => $.articles.mermaidFullscreen)
+          }
           className={btn}
           onClick={onToggleFullscreen}
         >
-          {fullscreen ? <Minimize2Icon className="size-4" /> : <Maximize2Icon className="size-4" />}
+          {fullscreen ? (
+            <Minimize2Icon className="size-3.5" />
+          ) : (
+            <Maximize2Icon className="size-3.5" />
+          )}
         </button>
       </div>
 
-      <div className="pointer-events-none absolute bottom-2 left-2 rounded bg-gray-950/70 px-2 py-1 text-[10px] text-gray-500">
+      <div className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-md border border-stone-200/80 dark:border-stone-800/80 bg-white/80 dark:bg-[#141418]/80 backdrop-blur-xs px-2 py-0.5 text-[10px] font-mono text-stone-500 dark:text-stone-400">
         {fullscreen ? "scroll: zoom · drag: move · Esc" : "⌘/Ctrl+scroll: zoom · drag: move"}
       </div>
     </div>

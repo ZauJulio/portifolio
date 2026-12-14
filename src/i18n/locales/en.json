@@ -138,7 +138,15 @@
     "upNext": "Up next",
     "inThisArticle": "In this article",
     "empty": "No articles matched your filter.",
-    "resetFilters": "Reset filters"
+    "resetFilters": "Reset filters",
+    "copyCode": "Copy",
+    "copiedCode": "Copied",
+    "mermaidRendering": "Rendering diagram…",
+    "mermaidZoomIn": "Zoom in",
+    "mermaidZoomOut": "Zoom out",
+    "mermaidReset": "Reset view",
+    "mermaidFullscreen": "Fullscreen",
+    "mermaidExitFullscreen": "Exit fullscreen"
   },
   "hobbies": {
     "title": "Hobbies & Interests",

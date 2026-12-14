@@ -6,10 +6,14 @@
 import { usePageContext } from "vike-react/usePageContext";
 
 import { I18N, stripLocale, type Locale } from "@/i18n";
-import { absoluteUrl, SITE_URL } from "@/lib/seo";
-
-const SITE_DESCRIPTION =
-  "Software Engineer specializing in full-stack development, machine learning, and creative side projects. Explore my work, articles, and hobbies.";
+import {
+  absoluteUrl,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_TYPE,
+  OG_IMAGE_WIDTH,
+  resolveSectionOgMeta,
+  SITE_URL,
+} from "@/lib/seo";
 
 const LOCALES = Object.keys(I18N.locales) as Locale[];
 
@@ -34,6 +38,13 @@ export default function HeadDefault() {
   // marked `noindex` here (and skip the canonical/hreflang block below).
   const isNoIndex = isNotFound || logicalPath === "/reviews" || logicalPath.startsWith("/reviews/");
 
+  // Resolve section-level OG hero card & localized copy. On detail routes that
+  // render their own `+Head.tsx` (specific articles, recipes, playlists, etc.)
+  // skip emitting section OG/Twitter card tags here so the HTML never carries
+  // duplicate `og:image` / `twitter:image` tags.
+  const ogMeta = resolveSectionOgMeta(logicalPath, locale);
+  const emitSectionOgTags = !ogMeta.hasDedicatedDetailHead || isNotFound;
+
   return (
     <>
       <meta name="author" content="Zau Julio" />
@@ -41,14 +52,25 @@ export default function HeadDefault() {
       <meta name="darkreader-lock" />
       <meta name="color-scheme" content="light dark" />
       <meta name="theme-color" content="#0D0D0F" />
-      <meta property="og:type" content="website" />
       <meta property="og:url" content={canonical} />
-      <meta property="og:description" content={SITE_DESCRIPTION} />
-      <meta property="og:site_name" content="Zau Julio" />
       <meta property="og:locale" content={locale === "pt" ? "pt_BR" : "en_US"} />
-      <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:description" content={SITE_DESCRIPTION} />
-      <meta name="twitter:creator" content="@zaujulio" />
+      {emitSectionOgTags && (
+        <>
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content="Zau Julio" />
+          <meta property="og:image" content={ogMeta.image} />
+          <meta property="og:image:width" content={String(OG_IMAGE_WIDTH)} />
+          <meta property="og:image:height" content={String(OG_IMAGE_HEIGHT)} />
+          <meta property="og:image:type" content={OG_IMAGE_TYPE} />
+          <meta property="og:image:alt" content={ogMeta.alt} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:creator" content="@zaujulio" />
+          <meta name="twitter:title" content={ogMeta.title} />
+          <meta name="twitter:description" content={ogMeta.description} />
+          <meta name="twitter:image" content={ogMeta.image} />
+          <meta name="twitter:image:alt" content={ogMeta.alt} />
+        </>
+      )}
       <meta name="google-site-verification" content="5C13FbkQmK0v7ZlaO_Q0UBHyFpFAGR_3V4Stn_7yVF0" />
       <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
       <link rel="preconnect" href="https://fonts.googleapis.com" />

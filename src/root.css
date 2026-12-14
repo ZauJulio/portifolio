@@ -596,6 +596,38 @@
   display: none !important;
 }
 
+/* Editorial article body: justified paragraphs with classic first-line indentation */
+.article-prose > p {
+  text-align: justify;
+  text-justify: inter-word;
+  text-indent: 1.75em;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+@media (min-width: 640px) {
+  .article-prose > p {
+    text-indent: 2em;
+  }
+}
+
+/* Never indent or justify paragraphs that wrap figures, images, or display equations */
+.article-prose > p:has(> figure, > img, > .katex-display, > span.katex-display, > button) {
+  text-indent: 0;
+  text-align: left;
+  hyphens: none;
+  -webkit-hyphens: none;
+}
+
+/* Editorial Mermaid diagram blueprint dot canvas (light + dark) */
+.mermaid-canvas {
+  background-image: radial-gradient(circle, rgba(20, 20, 20, 0.085) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.dark .mermaid-canvas {
+  background-image: radial-gradient(circle, rgba(245, 245, 244, 0.08) 1px, transparent 1px);
+}
+
 .hd-code .hljs {
   background: transparent;
   padding: 0;

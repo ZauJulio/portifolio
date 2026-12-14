@@ -186,22 +186,24 @@ export default function ArticlePage() {
             ref={articleRef}
             className="rounded-2xl border border-stone-200/90 dark:border-stone-800 bg-[#FFFFFF] dark:bg-[#141416] px-6 sm:px-10 md:px-12 py-8 sm:py-12 shadow-xs dark:shadow-none"
           >
-            <MdxRender
-              content={Content}
-              components={[mdxComponents]}
-              fallback={
-                <div className="animate-pulse space-y-4 my-6 opacity-45">
-                  <div className="h-4 bg-stone-300/45 dark:bg-stone-700/40 rounded w-3/4" />
-                  <div className="h-4 bg-stone-300/45 dark:bg-stone-700/40 rounded w-full" />
-                  <div className="h-4 bg-stone-300/45 dark:bg-stone-700/40 rounded w-5/6" />
-                </div>
-              }
-              empty={
-                <div className="text-stone-500 dark:text-stone-400">
-                  {t(($) => $.articles.contentNotFound) || "Content not available"}
-                </div>
-              }
-            />
+            <div className="article-prose" lang={article.locale.startsWith("pt") ? "pt-BR" : "en"}>
+              <MdxRender
+                content={Content}
+                components={[mdxComponents]}
+                fallback={
+                  <div className="animate-pulse space-y-4 my-6 opacity-45">
+                    <div className="h-4 bg-stone-300/45 dark:bg-stone-700/40 rounded w-3/4" />
+                    <div className="h-4 bg-stone-300/45 dark:bg-stone-700/40 rounded w-full" />
+                    <div className="h-4 bg-stone-300/45 dark:bg-stone-700/40 rounded w-5/6" />
+                  </div>
+                }
+                empty={
+                  <div className="text-stone-500 dark:text-stone-400">
+                    {t(($) => $.articles.contentNotFound) || "Content not available"}
+                  </div>
+                }
+              />
+            </div>
 
             {article.tags && article.tags.length > 0 && (
               <div className="mt-12 pt-6 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center gap-2">

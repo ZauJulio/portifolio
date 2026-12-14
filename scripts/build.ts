@@ -1,6 +1,7 @@
 import { cpSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
+import { generateAllOgImages } from "./generate-og-images";
 import { generateAllThumbnails } from "./generate-thumbnails";
 import { updateSitemapLastmod } from "./update-sitemap-lastmod";
 
@@ -15,6 +16,12 @@ const { build } = await import("vike/api");
 const thumbSummary = await generateAllThumbnails();
 process.stdout.write(
   `[thumbs] generated=${thumbSummary.generated} skipped=${thumbSummary.skipped} failed=${thumbSummary.failed}\n`,
+);
+
+// Generate 1200x630 OpenGraph hero images from the Digital Garden SVG artwork before Vite copies `public/`.
+const ogSummary = await generateAllOgImages();
+process.stdout.write(
+  `[og] generated=${ogSummary.generated} skipped=${ogSummary.skipped} failed=${ogSummary.failed}\n`,
 );
 
 // `vike build` (CLI) force-exits right after prerendering (forceExit is true for

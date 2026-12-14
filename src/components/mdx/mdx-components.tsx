@@ -1,7 +1,13 @@
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import {
+  isValidElement,
+  type ComponentPropsWithoutRef,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 import { defaultMdxComponents } from "@indago/hyper-down";
 
+import { CodeBlock } from "./CodeBlock";
 import { ImageCarousel } from "./ImageCarousel";
 import { ScaffoldBox } from "./ScaffoldBox";
 import { Update, UpdateLog } from "./UpdateLog";
@@ -162,12 +168,27 @@ export const mdxComponents = {
     />
   ),
 
-  pre: ({ className = "", ...props }: ComponentPropsWithoutRef<"pre">) => (
-    <pre
-      {...props}
-      className={`hd-code hd-code-scroll my-6 overflow-x-auto rounded-xl border border-stone-300/80 dark:border-stone-800 bg-[#141417] text-stone-100 p-4 sm:p-5 text-[13px] leading-relaxed font-mono shadow-xs ${className}`}
-    />
-  ),
+  pre: ({ className = "", children, ...props }: ComponentPropsWithoutRef<"pre">) => {
+    const child = isValidElement(children) ? (children as ReactElement<CodeProps>) : null;
+    const codeClassName = child?.props?.className;
+    const codeChildren = child?.props?.children ?? children;
+
+    if (isMermaid(codeClassName)) {
+      return (
+        <div className="my-6">
+          <ZoomableMermaid code={extractText(codeChildren).trim()} />
+        </div>
+      );
+    }
+
+    const rawCode = extractText(codeChildren).replace(/\n$/, "");
+
+    return (
+      <CodeBlock {...props} className={className} codeClassName={codeClassName} rawCode={rawCode}>
+        {children}
+      </CodeBlock>
+    );
+  },
 
   code({ className, children, ...rest }: CodeProps) {
     if (isMermaid(className)) {

@@ -395,7 +395,7 @@ export function ArticlesPage({
             </figcaption>
           </figure>
 
-          <div className="max-w-[68ch] prose dark:prose-invert">
+          <div className="max-w-[68ch] prose dark:prose-invert article-prose" lang={canonical}>
             <MdxRender
               content={getArticleContent(selectedArticle.slug, canonical)}
               components={[mdxComponents]}

@@ -138,7 +138,15 @@
     "upNext": "Próxima leitura",
     "inThisArticle": "Neste artigo",
     "empty": "Nenhum artigo encontrado para este filtro.",
-    "resetFilters": "Limpar filtros"
+    "resetFilters": "Limpar filtros",
+    "copyCode": "Copiar",
+    "copiedCode": "Copiado",
+    "mermaidRendering": "Renderizando diagrama…",
+    "mermaidZoomIn": "Aumentar zoom",
+    "mermaidZoomOut": "Reduzir zoom",
+    "mermaidReset": "Redefinir visualização",
+    "mermaidFullscreen": "Tela cheia",
+    "mermaidExitFullscreen": "Sair da tela cheia"
   },
   "hobbies": {
     "title": "Hobbies e Interesses",

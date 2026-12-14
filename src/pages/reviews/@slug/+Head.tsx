@@ -1,7 +1,7 @@
 import { usePageContext } from "vike-react/usePageContext";
 
 import { I18N, type Locale, stripLocale } from "@/i18n";
-import { absoluteAsset, absoluteUrl, SITE_URL } from "@/lib/seo";
+import { absoluteAsset, absoluteUrl, COVER_FALLBACK, SITE_URL } from "@/lib/seo";
 
 import type { Data } from "./+data";
 
@@ -22,7 +22,7 @@ export default function Head() {
 
   const locale = (pageContext.locale ?? I18N.defaultLocale) as Locale;
   const pageUrl = absoluteUrl(locale, stripLocale(pageContext.urlPathname));
-  const image = absoluteAsset(review.cover);
+  const image = absoluteAsset(review.cover, COVER_FALLBACK.review);
 
   const itemReviewed =
     review.subject && review.type
