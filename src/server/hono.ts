@@ -4,6 +4,8 @@ import { reviewRepository } from "@hyper-down/content/review/builder";
 import vike from "@vikejs/hono";
 import { Hono } from "hono";
 
+import { rankArticlesForQuery } from "@/utils/hyperdownSearch";
+
 import { fetchYouTubePlaylistTracks, isValidPlaylistId } from "./youtubePlaylist";
 
 // Hono host for the Vike app (https://vike.dev/hono). SSG covers most routes;
@@ -70,9 +72,11 @@ function getApp() {
       articleRepository.searchSections({ searchQuery: q, locale, limit: 12 }),
     ]);
 
+    const ranked = rankArticlesForQuery(pages.results, q);
+
     return c.json({
-      pages: pages.results.map((p) => ({ slug: p.slug, title: p.title, locale: p.locale })),
-      items: pages.results,
+      pages: ranked.map((p) => ({ slug: p.slug, title: p.title, locale: p.locale })),
+      items: ranked,
       sections,
     });
   });

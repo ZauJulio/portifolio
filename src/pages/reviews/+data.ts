@@ -22,7 +22,7 @@ export async function data({ canonical: locale, urlParsed: { search } }: PageCon
   const sortBy = sort && SORTABLE_COLUMNS.has(sort) ? sort : "date";
   const sortDir = search.sortDir === "asc" ? "asc" : "desc";
 
-  const [page_, tags] = await Promise.all([
+  const [page_, allPage_, tags] = await Promise.all([
     reviewRepository.search({
       locale,
       searchQuery,
@@ -30,6 +30,13 @@ export async function data({ canonical: locale, urlParsed: { search } }: PageCon
       sort: { sortBy, sortDir },
       pagination: { page, pageSize: REVIEWS_PAGE_SIZE },
     }),
+    searchQuery
+      ? reviewRepository.search({
+          locale,
+          sort: { sortBy: "date", sortDir: "desc" },
+          pagination: { page: 1, pageSize: REVIEWS_PAGE_SIZE },
+        })
+      : Promise.resolve(null),
     reviewRepository.distinctValues(
       {
         isJson: true,
@@ -40,5 +47,13 @@ export async function data({ canonical: locale, urlParsed: { search } }: PageCon
     ),
   ]);
 
-  return { ...page_, tags, searchQuery, activeTag, sortBy, sortDir };
+  return {
+    ...page_,
+    allReviews: allPage_ ? allPage_.results : page_.results,
+    tags,
+    searchQuery,
+    activeTag,
+    sortBy,
+    sortDir,
+  };
 }

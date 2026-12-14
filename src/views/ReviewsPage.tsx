@@ -16,6 +16,7 @@ import { formatVisitCount, getPathVisitCount, usePathCount } from "@/utils/edito
 interface ReviewsPageProps {
   locale: Locale;
   reviews: ReviewMeta[];
+  initialFilteredReviews?: ReviewMeta[];
   activeSlug?: string;
   initialSearchQuery?: string;
   onSelectReview: (slug?: string) => void;
@@ -25,6 +26,7 @@ interface ReviewsPageProps {
 export function ReviewsPage({
   locale,
   reviews,
+  initialFilteredReviews,
   activeSlug,
   initialSearchQuery = "",
   onSelectReview,
@@ -40,6 +42,8 @@ export function ReviewsPage({
     query,
     locale,
     initialItems: reviews,
+    initialSearchQuery,
+    initialSearchResults: initialFilteredReviews,
     type: filter,
   });
 

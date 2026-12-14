@@ -13,7 +13,14 @@ import type { Data } from "./+data";
 export default function ArticlesIndexPage() {
   const { locale } = useLocale();
   const { theme } = useTheme();
-  const { results: articles, reviews = [], searchQuery = "" } = useData<Data>();
+  const {
+    results,
+    allArticles,
+    matchedSections = [],
+    reviews = [],
+    searchQuery = "",
+    viewMode = "frontpage",
+  } = useData<Data>();
 
   const handleNavigate = useCallback(
     (route: RouteId, slug?: string) => {
@@ -25,8 +32,9 @@ export default function ArticlesIndexPage() {
   );
 
   const handleSelectArticle = useCallback(
-    (slug?: string) => {
-      const logical = slug ? `/articles/${encodeURIComponent(slug)}` : "/articles";
+    (slug?: string, headingId?: string) => {
+      const base = slug ? `/articles/${encodeURIComponent(slug)}` : "/articles";
+      const logical = slug && headingId ? `${base}#${encodeURIComponent(headingId)}` : base;
       void navigate(withLocale(locale, logical));
     },
     [locale],
@@ -36,9 +44,12 @@ export default function ArticlesIndexPage() {
     <ArticlesPage
       locale={locale}
       theme={theme}
-      articles={articles}
+      articles={allArticles ?? results}
+      initialFilteredArticles={results}
+      initialMatchedSections={matchedSections}
       reviews={reviews}
       initialSearchQuery={searchQuery}
+      initialViewMode={viewMode}
       onSelectArticle={handleSelectArticle}
       onNavigate={handleNavigate}
     />

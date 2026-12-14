@@ -7,12 +7,13 @@ import type { Data } from "./+data";
 
 export default function CookingIndexPage() {
   const { locale } = useLocale();
-  const { results: recipes, recipeBodies, searchQuery } = useData<Data>();
+  const { results: recipes, allRecipes, recipeBodies, searchQuery } = useData<Data>();
 
   return (
     <CookingPage
       locale={locale}
-      recipes={recipes}
+      recipes={allRecipes ?? recipes}
+      initialFilteredRecipes={recipes}
       recipeBodies={recipeBodies}
       initialSearchQuery={searchQuery}
     />

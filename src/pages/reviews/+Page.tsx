@@ -11,7 +11,7 @@ import type { Data } from "./+data";
 
 export default function ReviewsIndexPage() {
   const { locale } = useLocale();
-  const { results: reviews, searchQuery } = useData<Data>();
+  const { results: reviews, allReviews, searchQuery } = useData<Data>();
 
   const handleNavigate = useCallback(
     (route: RouteId) => {
@@ -32,7 +32,8 @@ export default function ReviewsIndexPage() {
   return (
     <ReviewsPage
       locale={locale}
-      reviews={reviews}
+      reviews={allReviews ?? reviews}
+      initialFilteredReviews={reviews}
       initialSearchQuery={searchQuery}
       onSelectReview={handleSelectReview}
       onNavigate={handleNavigate}

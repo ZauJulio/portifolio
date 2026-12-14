@@ -1,12 +1,15 @@
 import { articleRepository } from "@hyper-down/content/article/builder";
 import { reviewRepository } from "@hyper-down/content/review/builder";
 
+import { rankArticlesForQuery } from "@/utils/hyperdownSearch";
+
 import type { PageContextServer } from "vike/types";
 
 const ARTICLES_PAGE_SIZE = 20;
 const SORTABLE_COLUMNS = new Set(["date", "title"] as const);
 
 export type SortKey = typeof SORTABLE_COLUMNS extends Set<infer U> ? U : never;
+export type ArticlesViewMode = "frontpage" | "list";
 export type Data = Awaited<ReturnType<typeof data>>;
 
 /**
@@ -17,6 +20,8 @@ export type Data = Awaited<ReturnType<typeof data>>;
 export async function data({ canonical: locale, urlParsed: { search } }: PageContextServer) {
   const searchQuery = (search.q ?? "").trim();
   const activeTag = search.tag ?? null;
+  const viewMode: ArticlesViewMode =
+    search.view === "all" || Boolean(searchQuery) ? "list" : "frontpage";
 
   const page = Math.max(1, Number(search.page) || 1);
 
@@ -24,7 +29,7 @@ export async function data({ canonical: locale, urlParsed: { search } }: PageCon
   const sortBy = sort && SORTABLE_COLUMNS.has(sort) ? sort : "date";
   const sortDir = search.sortDir === "asc" ? "asc" : "desc";
 
-  const [page_, tags, reviewsPage] = await Promise.all([
+  const [page_, allPage_, matchedSections, tags, reviewsPage] = await Promise.all([
     articleRepository.search({
       // FTS matches across every locale; `locale` scopes the returned rows to
       // the active locale (one row per slug).
@@ -34,6 +39,16 @@ export async function data({ canonical: locale, urlParsed: { search } }: PageCon
       sort: { sortBy, sortDir },
       pagination: { page, pageSize: ARTICLES_PAGE_SIZE },
     }),
+    searchQuery || activeTag
+      ? articleRepository.search({
+          locale,
+          sort: { sortBy: "date", sortDir: "desc" },
+          pagination: { page: 1, pageSize: ARTICLES_PAGE_SIZE },
+        })
+      : Promise.resolve(null),
+    searchQuery
+      ? articleRepository.searchSections({ searchQuery, locale, limit: 20 })
+      : Promise.resolve([]),
     articleRepository.distinctValues(
       {
         isJson: true,
@@ -49,5 +64,22 @@ export async function data({ canonical: locale, urlParsed: { search } }: PageCon
     }),
   ]);
 
-  return { ...page_, reviews: reviewsPage.results, tags, searchQuery, activeTag, sortBy, sortDir };
+  const rankedResults = searchQuery
+    ? rankArticlesForQuery(page_.results, searchQuery)
+    : page_.results;
+  const allArticles = allPage_ ? allPage_.results : page_.results;
+
+  return {
+    ...page_,
+    results: rankedResults,
+    allArticles,
+    matchedSections,
+    reviews: reviewsPage.results,
+    tags,
+    searchQuery,
+    viewMode,
+    activeTag,
+    sortBy,
+    sortDir,
+  };
 }

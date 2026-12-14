@@ -10,3 +10,7 @@ interface ImportMeta {
   // For Bun compatibility
   readonly dir: string;
 }
+
+declare module "virtual:recipe-bodies" {
+  export const recipeBodiesByKey: Record<string, string>;
+}

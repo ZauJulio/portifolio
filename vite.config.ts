@@ -1,3 +1,5 @@
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -18,10 +20,62 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import { visualizer } from "rollup-plugin-visualizer";
 import vike from "vike/plugin";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import { vercel } from "vite-plugin-vercel/vite";
 
 const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+
+/**
+ * Bundles raw frontmatter-stripped recipe markdown into a static virtual module
+ * (`virtual:recipe-bodies`) BEFORE `hyperdownMdxPlugin` intercepts `.mdx` files.
+ * Guarantees recipe instructions load in dev, Docker, and Vercel serverless builds
+ * without depending on `?raw` MDX loaders or runtime filesystem access.
+ */
+function recipeRawBodiesPlugin(): Plugin {
+  const virtualId = "virtual:recipe-bodies";
+  const resolvedId = "\0virtual:recipe-bodies";
+  const recipeRoot = r("./content/recipe");
+
+  const buildModuleSource = () => {
+    const bodies: Record<string, string> = {};
+    if (existsSync(recipeRoot)) {
+      for (const localeDir of readdirSync(recipeRoot)) {
+        const dirPath = join(recipeRoot, localeDir);
+        if (!statSync(dirPath).isDirectory()) continue;
+        for (const file of readdirSync(dirPath)) {
+          if (!file.endsWith(".mdx") && !file.endsWith(".md")) continue;
+          const slug = file.replace(/\.(mdx|md)$/, "");
+          const raw = readFileSync(join(dirPath, file), "utf8");
+          bodies[`${localeDir}/${slug}`] = raw.replace(/^---[\s\S]*?---\s*/, "").trim();
+        }
+      }
+    }
+    return `export const recipeBodiesByKey = ${JSON.stringify(bodies)};\n`;
+  };
+
+  return {
+    name: "recipe-raw-bodies",
+    enforce: "pre",
+    resolveId(id) {
+      if (id === virtualId) return resolvedId;
+      return null;
+    },
+    load(id) {
+      if (id === resolvedId) return buildModuleSource();
+      return null;
+    },
+    handleHotUpdate({ file, server }) {
+      if (file.includes("/content/recipe/")) {
+        const mod = server.moduleGraph.getModuleById(resolvedId);
+        if (mod) {
+          server.moduleGraph.invalidateModule(mod);
+          return [mod];
+        }
+      }
+      return undefined;
+    },
+  };
+}
 
 // Enable Vercel output only when running in Vercel.
 const isVercel = Boolean(process.env.VERCEL);
@@ -59,6 +113,8 @@ export default defineConfig(({ mode }) => ({
     ],
   },
   plugins: [
+    // Must run before hyperdownMdxPlugin so virtual recipe markdown isn't MDX-compiled.
+    recipeRawBodiesPlugin(),
     // Must run before Vike/React.
     hyperdownMdxPlugin({
       // remarkHeadingBadges strips badge markers before anchors are slugged.

@@ -28,6 +28,7 @@ import type { RecipeMeta } from "@indago/hyper-down";
 interface CookingPageProps {
   locale: Locale;
   recipes: RecipeMeta[];
+  initialFilteredRecipes?: RecipeMeta[];
   recipeBodies?: Record<string, string>;
   initialSearchQuery?: string;
 }
@@ -132,6 +133,7 @@ function TornPaperEdge({
 export function CookingPage({
   locale,
   recipes,
+  initialFilteredRecipes,
   recipeBodies = {},
   initialSearchQuery = "",
 }: CookingPageProps) {
@@ -144,6 +146,8 @@ export function CookingPage({
     query,
     locale,
     initialItems: recipes,
+    initialSearchQuery,
+    initialSearchResults: initialFilteredRecipes,
   });
 
   // Track kitchen pass status per comanda (SSR-safe defaults, hydrated from localStorage after mount)
