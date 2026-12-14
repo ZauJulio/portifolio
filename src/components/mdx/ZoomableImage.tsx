@@ -373,6 +373,7 @@ export interface ZoomableImageProps {
   imgClassName?: string;
   fill?: boolean;
   showCaption?: boolean;
+  showAuthorSource?: boolean;
   loading?: "lazy" | "eager";
 }
 
@@ -388,13 +389,24 @@ export function ZoomableImage({
   imgClassName = "",
   fill = false,
   showCaption = false,
+  showAuthorSource = false,
   loading = "lazy",
 }: ZoomableImageProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
-  const label = alt || caption || t(($) => $.photography.zoomIn);
-  const lightboxImages: LightboxImageItem[] = [{ src, alt, caption }];
+  const authorSource = t(($) => $.articles.imageSourceAuthor);
+  const rawCaption = (caption || alt || "").trim();
+  const resolvedCaption = showAuthorSource
+    ? rawCaption
+      ? /\b(?:fonte|source)\s*:/i.test(rawCaption)
+        ? rawCaption
+        : `${rawCaption} — ${authorSource}`
+      : authorSource
+    : rawCaption;
+
+  const label = alt || resolvedCaption || t(($) => $.photography.zoomIn);
+  const lightboxImages: LightboxImageItem[] = [{ src, alt, caption: resolvedCaption || undefined }];
 
   const trigger = (
     <button
@@ -440,11 +452,11 @@ export function ZoomableImage({
       {fill ? (
         trigger
       ) : (
-        <figure className="my-7">
+        <figure className="my-7 mx-auto flex flex-col items-center">
           {trigger}
-          {showCaption && (caption || alt) && (
+          {(showCaption || showAuthorSource) && resolvedCaption && (
             <figcaption className="mt-2.5 text-center text-xs font-serif italic text-stone-500 dark:text-stone-400">
-              {caption || alt}
+              {resolvedCaption}
             </figcaption>
           )}
         </figure>

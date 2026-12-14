@@ -29,9 +29,9 @@ import {
 import { useYouTubePlaylist, type YouTubeTrack } from "@/pages/music/hooks/useYouTubePlaylist";
 import {
   formatVisitCount,
-  getPathVisitCount,
   trackPathVisit,
   usePathCount,
+  useVisitCounts,
 } from "@/utils/editorialAnalytics";
 import { getThumbnailSrc } from "@/utils/thumbnailUrl";
 
@@ -97,6 +97,7 @@ export function MusicPage({ locale, initialPlaylistTracks }: MusicPageProps) {
   }, [showEmbed]);
 
   const activeTrack: Favorite = customTrack || favorites[activeIndex] || favorites[0];
+  const getVisitCount = useVisitCounts();
   const activeTrackDiscoveries = usePathCount(`/music/track/${activeTrack.id}`, false);
   const expandedPlaylist = useMemo(
     () => playlists.find((pl) => pl.id === expandedPlaylistId) || null,
@@ -435,7 +436,7 @@ export function MusicPage({ locale, initialPlaylistTracks }: MusicPageProps) {
 
         <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {playlists.map((pl, idx) => {
-            const discoveries = getPathVisitCount(`/music/playlist/${pl.id}`);
+            const discoveries = getVisitCount(`/music/playlist/${pl.id}`);
             const isExpanded = expandedPlaylistId === pl.id;
             const resolvedTrackCount =
               (pl.youtubeId ? initialPlaylistTracks?.[pl.youtubeId]?.length : 0) || pl.trackCount;

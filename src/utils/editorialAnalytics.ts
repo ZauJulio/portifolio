@@ -1,13 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "zau-path-visits-v1";
-
-declare global {
-  interface Window {
-    gtag?: (...args: unknown[]) => void;
-    dataLayer?: unknown[];
-  }
-}
+const VIEWS_API_ENDPOINT = "/api/views";
+const REMOTE_REFRESH_INTERVAL_MS = 30_000;
 
 export type AnalyticsCategory =
   | "page"
@@ -20,60 +15,68 @@ export type AnalyticsCategory =
 
 export interface PathCountSnapshot {
   counts: Record<string, number>;
-  source: "google" | "local";
+  source: "umami" | "local";
 }
 
 const listeners = new Set<() => void>();
+let storeVersion = 1;
 let remoteCounts: Record<string, number> = {};
 let localCounts: Record<string, number> = {};
 let hydrated = false;
 let remoteFetchPromise: Promise<void> | null = null;
+let lastRemoteFetchedAt = 0;
 const sessionRecorded = new Set<string>();
 
 /**
- * Normalizes a tracking path to a clean lowercase canonical key (e.g. "/articles/building-zerowhats").
+ * Normalizes a tracking path to a clean canonical key without locale prefixes
+ * (e.g. "/pt/articles/building-zerowhats/" -> "/articles/building-zerowhats").
  */
 export function normalizeAnalyticsPath(rawPath: string): string {
   const trimmed = (rawPath || "/").trim();
   const withoutOrigin = trimmed.replace(/^https?:\/\/[^/]+/i, "");
-  const [pathname] = withoutOrigin.split("#");
+  const [withoutHash] = withoutOrigin.split("#");
+  const [pathname] = withoutHash.split("?");
   const cleaned = pathname.replace(/\/{2,}/g, "/").replace(/\/+$/, "");
-  return cleaned.startsWith("/") ? cleaned || "/" : `/${cleaned}`;
+  const withSlash = cleaned.startsWith("/") ? cleaned || "/" : `/${cleaned}`;
+
+  if (withSlash === "/pt") return "/";
+  if (withSlash.startsWith("/pt/")) {
+    return withSlash.slice(3) || "/";
+  }
+  return withSlash;
 }
 
 /**
- * Merges remote counts from Google Analytics/Sites API with local counts.
+ * Merges remote counts from the server API (Umami / local store) with client local counts.
  */
 export function mergeProviderCounts(
-  googlePaths: Record<string, number> | null,
+  remotePaths: Record<string, number> | null,
   localPaths: Record<string, number>,
 ): Record<string, number> {
   const merged: Record<string, number> = {};
-  const keys = new Set<string>([
-    ...Object.keys(googlePaths || {}),
-    ...Object.keys(localPaths || {}),
-  ]);
 
-  for (const key of keys) {
-    const norm = normalizeAnalyticsPath(key);
-    const g = Math.max(0, Number(googlePaths?.[key] ?? googlePaths?.[norm] ?? 0) || 0);
-    const l = Math.max(0, Number(localPaths?.[key] ?? localPaths?.[norm] ?? 0) || 0);
-    merged[norm] = Math.max(g, l);
+  for (const map of [remotePaths, localPaths]) {
+    if (!map) continue;
+    for (const [key, rawVal] of Object.entries(map)) {
+      const norm = normalizeAnalyticsPath(key);
+      const val = Math.max(0, Math.floor(Number(rawVal) || 0));
+      merged[norm] = Math.max(merged[norm] ?? 0, val);
+    }
   }
 
   return merged;
 }
 
 function loadLocalCounts(): Record<string, number> {
+  if (typeof window === "undefined") return {};
   if (hydrated) return localCounts;
   hydrated = true;
-  if (typeof window === "undefined") return localCounts;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Record<string, number>;
       if (parsed && typeof parsed === "object") {
-        localCounts = parsed;
+        localCounts = mergeProviderCounts(null, parsed);
       }
     }
   } catch {
@@ -92,86 +95,76 @@ function saveLocalCounts() {
 }
 
 function emitChange() {
+  storeVersion += 1;
   for (const fn of listeners) {
     fn();
   }
 }
 
-const DEFAULT_UMAMI_SRC = "https://cloud.umami.is/script.js";
-const DEFAULT_UMAMI_WEBSITE_ID = "70a4d918-b144-4d4f-96b3-abfa2248242e";
+function subscribeToStore(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
 
-/**
- * Dynamically initializes Google Site Tag (gtag.js) when VITE_GA_MEASUREMENT_ID is set,
- * and loads the zaujulio.com Umami analytics script in production builds.
- * Silently skips if blocked by browser privacy tools.
- */
-export function initGoogleTag(): void {
-  if (typeof window === "undefined" || typeof document === "undefined") return;
+function getClientStoreVersion(): number {
+  return storeVersion;
+}
 
-  const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID as string | undefined;
-  if (measurementId && !document.getElementById("zau-gtag-script")) {
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function gtag(...args: unknown[]) {
-      window.dataLayer?.push(args);
-    };
-    window.gtag("js", new Date());
-    window.gtag("config", measurementId, { send_page_view: false });
-
-    const script = document.createElement("script");
-    script.id = "zau-gtag-script";
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
-    script.onerror = () => {
-      // Ignore if Google scripts are blocked
-    };
-    document.head.appendChild(script);
-  }
-
-  // Real Umami website ID pulled from zauJulio/portifolio (production only, non-fatal)
-  if (import.meta.env.PROD) {
-    const umamiId =
-      (import.meta.env.VITE_UMAMI_WEBSITE_ID as string | undefined) || DEFAULT_UMAMI_WEBSITE_ID;
-    const umamiSrc = (import.meta.env.VITE_UMAMI_URL as string | undefined) || DEFAULT_UMAMI_SRC;
-    if (umamiId && !document.querySelector(`script[data-website-id="${umamiId}"]`)) {
-      const umami = document.createElement("script");
-      umami.defer = true;
-      umami.src = umamiSrc;
-      umami.dataset.websiteId = umamiId;
-      umami.addEventListener("error", () => umami.remove());
-      document.head.appendChild(umami);
-    }
-  }
+function getServerStoreVersion(): number {
+  return 0;
 }
 
 /**
- * Fetches aggregate per-path visit counters from the configured Google Sites / Analytics endpoint.
+ * Fetches aggregate per-path visit counters from `/api/views` (backed by Umami Cloud
+ * and the server store).
  */
-export function hydrateRemotePathCounts(): Promise<void> {
-  if (remoteFetchPromise) return remoteFetchPromise;
+export function hydrateRemotePathCounts(force = false): Promise<void> {
   if (typeof window === "undefined" || typeof fetch === "undefined") {
     return Promise.resolve();
   }
 
-  const googleEndpoint = import.meta.env.VITE_GOOGLE_SITES_COUNTER_API as string | undefined;
-  if (!googleEndpoint) {
+  const now = Date.now();
+  if (!force && remoteFetchPromise) return remoteFetchPromise;
+  if (!force && lastRemoteFetchedAt > 0 && now - lastRemoteFetchedAt < REMOTE_REFRESH_INTERVAL_MS) {
     return Promise.resolve();
   }
 
   remoteFetchPromise = (async () => {
-    let googlePaths: Record<string, number> | null = null;
+    let serverCounts: Record<string, number> | null = null;
 
     try {
-      const res = await fetch(googleEndpoint, { method: "GET", mode: "cors" });
-      const data = res.ok ? await res.json() : null;
-      if (data && typeof data === "object") {
-        googlePaths = (data.paths || data) as Record<string, number>;
+      const res = await fetch(VIEWS_API_ENDPOINT, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { counts?: Record<string, number> };
+        if (data?.counts && typeof data.counts === "object") {
+          serverCounts = data.counts;
+        }
       }
     } catch {
-      // Ignore if Google endpoint is blocked or unreachable
+      // Non-fatal if API is temporarily unreachable
     }
 
-    if (googlePaths) {
-      remoteCounts = mergeProviderCounts(googlePaths, {});
+    lastRemoteFetchedAt = Date.now();
+    remoteFetchPromise = null;
+
+    const combinedRemote = mergeProviderCounts(serverCounts, remoteCounts);
+
+    if (Object.keys(combinedRemote).length > 0) {
+      remoteCounts = combinedRemote;
+      const store = loadLocalCounts();
+      let updatedLocal = false;
+      for (const [k, v] of Object.entries(remoteCounts)) {
+        if (v > (store[k] ?? 0)) {
+          store[k] = v;
+          updatedLocal = true;
+        }
+      }
+      if (updatedLocal) saveLocalCounts();
       emitChange();
     }
   })();
@@ -179,9 +172,42 @@ export function hydrateRemotePathCounts(): Promise<void> {
   return remoteFetchPromise;
 }
 
+function sendVisitToServer(canonicalPath: string): void {
+  if (typeof window === "undefined" || typeof fetch === "undefined") return;
+
+  void fetch(VIEWS_API_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ path: canonicalPath }),
+    keepalive: true,
+  })
+    .then(async (res) => {
+      if (!res.ok) return;
+      const data = (await res.json()) as { path?: string; count?: number };
+      const returnedCount = Math.floor(Number(data?.count) || 0);
+      if (returnedCount <= 0) return;
+
+      const key = normalizeAnalyticsPath(data?.path || canonicalPath);
+      const prevRemote = remoteCounts[key] ?? 0;
+      const store = loadLocalCounts();
+      const prevLocal = store[key] ?? 0;
+      const next = Math.max(prevRemote, prevLocal, returnedCount);
+
+      if (next !== prevRemote || next !== prevLocal) {
+        remoteCounts[key] = next;
+        store[key] = next;
+        saveLocalCounts();
+        emitChange();
+      }
+    })
+    .catch(() => {
+      // Local optimistic increment still remains persisted in localStorage
+    });
+}
+
 /**
- * Dispatches a path visit to Google Analytics (gtag) and increments the persistent
- * per-path visit counter once per session per path.
+ * Dispatches a path visit to `/api/views` and increments
+ * the persistent per-path visit counter once per session per path.
  */
 export function trackPathVisit(
   rawPath: string,
@@ -197,25 +223,7 @@ export function trackPathVisit(
     store[path] = current + 1;
     saveLocalCounts();
     emitChange();
-  }
-
-  if (typeof window !== "undefined") {
-    try {
-      if (typeof window.gtag === "function") {
-        window.gtag("event", "page_view", {
-          page_path: path,
-          page_title: options?.title || document.title,
-        });
-        if (options?.category && options.category !== "page") {
-          window.gtag("event", options.category, {
-            page_path: path,
-            item_label: options.title || path,
-          });
-        }
-      }
-    } catch {
-      // Ignore if Google scripts are blocked
-    }
+    sendVisitToServer(path);
   }
 
   return getPathVisitCount(path);
@@ -229,7 +237,8 @@ export function getPathVisitCount(rawPath: string): number {
 
 /**
  * React hook returning the live visit count for a specific path,
- * syncing Google Analytics / Sites data with local interactions.
+ * SSR-safe (renders 0 on server and hydrates cleanly via useSyncExternalStore)
+ * and synced with `/api/views`.
  */
 export function usePathCount(
   rawPath: string,
@@ -237,26 +246,38 @@ export function usePathCount(
   category?: AnalyticsCategory,
 ): number {
   const path = normalizeAnalyticsPath(rawPath);
-  const [count, setCount] = useState<number>(() => getPathVisitCount(path));
+  const version = useSyncExternalStore(
+    subscribeToStore,
+    getClientStoreVersion,
+    getServerStoreVersion,
+  );
 
   useEffect(() => {
     void hydrateRemotePathCounts();
-
-    const sync = () => setCount(getPathVisitCount(path));
-    listeners.add(sync);
-
     if (trackOnMount) {
       trackPathVisit(path, { category });
-    } else {
-      sync();
     }
-
-    return () => {
-      listeners.delete(sync);
-    };
   }, [path, trackOnMount, category]);
 
-  return count;
+  return version > 0 ? getPathVisitCount(path) : 0;
+}
+
+/**
+ * Reactive reader hook for listing pages (Articles, Reviews, Music, etc.) so every
+ * card count updates immediately once localStorage and `/api/views` finish hydrating.
+ */
+export function useVisitCounts(): (rawPath: string) => number {
+  const version = useSyncExternalStore(
+    subscribeToStore,
+    getClientStoreVersion,
+    getServerStoreVersion,
+  );
+
+  useEffect(() => {
+    void hydrateRemotePathCounts();
+  }, []);
+
+  return (rawPath: string) => (version > 0 ? getPathVisitCount(rawPath) : 0);
 }
 
 export function formatVisitCount(count: number, locale: "pt" | "en"): string {

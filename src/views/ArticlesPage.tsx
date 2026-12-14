@@ -39,8 +39,8 @@ import { formatDateShort } from "@/utils/dateFormat";
 import {
   formatCompactReadingTime,
   formatVisitCount,
-  getPathVisitCount,
   usePathCount,
+  useVisitCounts,
 } from "@/utils/editorialAnalytics";
 import type { HyperdownSectionHit } from "@/utils/hyperdownSearch";
 import { getThumbnailSrc } from "@/utils/thumbnailUrl";
@@ -154,6 +154,7 @@ export function ArticlesPage({
     ? articles.find((a) => a.slug === activeSlug)
     : undefined;
 
+  const getVisitCount = useVisitCounts();
   const selectedArticleReads = usePathCount(
     selectedArticle ? `/articles/${selectedArticle.slug}` : "/articles",
     Boolean(selectedArticle),
@@ -390,8 +391,8 @@ export function ArticlesPage({
                 className="h-64 sm:h-80"
               />
             )}
-            <figcaption className="mt-2.5 text-xs font-serif italic text-stone-500 dark:text-stone-400">
-              {selectedArticle.title} — {selectedArticle.author || "Zau Julio"}
+            <figcaption className="mt-2.5 text-center text-xs font-serif italic text-stone-500 dark:text-stone-400">
+              {selectedArticle.title} — {t(($) => $.articles.imageSourceAuthor)}
             </figcaption>
           </figure>
 
@@ -739,10 +740,7 @@ export function ArticlesPage({
                           <span aria-hidden="true">·</span>
                           <span className="inline-flex items-center gap-1 tabular-nums">
                             <span>
-                              {formatVisitCount(
-                                getPathVisitCount(`/articles/${article.slug}`),
-                                locale,
-                              )}
+                              {formatVisitCount(getVisitCount(`/articles/${article.slug}`), locale)}
                             </span>
                             <Eye className="w-3.5 h-3.5" />
                           </span>
@@ -868,7 +866,7 @@ export function ArticlesPage({
                             <span className="inline-flex items-center gap-1 tabular-nums">
                               <span>
                                 {formatVisitCount(
-                                  getPathVisitCount(`/articles/${leadArticle.slug}`),
+                                  getVisitCount(`/articles/${leadArticle.slug}`),
                                   locale,
                                 )}
                               </span>
@@ -1014,10 +1012,7 @@ export function ArticlesPage({
                           <span aria-hidden="true">·</span>
                           <span className="inline-flex items-center gap-1">
                             <span>
-                              {formatVisitCount(
-                                getPathVisitCount(`/articles/${article.slug}`),
-                                locale,
-                              )}
+                              {formatVisitCount(getVisitCount(`/articles/${article.slug}`), locale)}
                             </span>
                             <Eye className="w-3.5 h-3.5" />
                           </span>

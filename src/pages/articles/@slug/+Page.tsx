@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { MdxRender } from "@indago/hyper-down";
-import { ArrowLeft, Calendar, Clock, FileText } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, Eye, FileText } from "lucide-react";
 import { useData } from "vike-react/useData";
 
 import { RelatedContent } from "@/components/content/RelatedContent";
@@ -16,6 +16,7 @@ import { SeriesNav } from "@/components/navigation/SeriesNav";
 import { useHashScroll } from "@/hooks/use-hash-scroll";
 import { useReadingState } from "@/hooks/use-reading-state";
 import { useLocale } from "@/i18n";
+import { formatVisitCount, usePathCount } from "@/utils/editorialAnalytics";
 
 import { getArticleContent } from "../data";
 
@@ -25,13 +26,18 @@ import "katex/dist/katex.min.css";
 import type { Data } from "./+data";
 
 export default function ArticlePage() {
-  const { displayLocale } = useLocale();
+  const { locale, displayLocale } = useLocale();
   const { t } = useTranslation();
   const articleRef = useRef<HTMLElement>(null);
   const [readProgress, setReadProgress] = useState(0);
 
   const article = useData<Data>();
   const { markRead } = useReadingState();
+  const articleViews = usePathCount(
+    article?.slug ? `/articles/${article.slug}` : "/articles",
+    Boolean(article?.slug),
+    "article",
+  );
 
   useHashScroll();
 
@@ -136,6 +142,14 @@ export default function ArticlePage() {
                 </span>
               </>
             )}
+            <span aria-hidden="true">·</span>
+            <span
+              data-testid="article-view-count"
+              className="inline-flex items-center gap-1.5 tabular-nums"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>{formatVisitCount(articleViews, locale)}</span>
+            </span>
           </div>
 
           <h1 className="mt-4 font-serif text-3xl sm:text-5xl font-medium tracking-tight text-[#141414] dark:text-white leading-[1.08]">
@@ -152,15 +166,23 @@ export default function ArticlePage() {
         {/* Cover Photograph (Zoomable) or Animated Editorial Fallback */}
         <div className="mt-8">
           {article.cover ? (
-            <div className="aspect-[16/9] max-h-[440px] w-full rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-stone-900 shadow-xs">
-              <ZoomableImage
-                src={article.cover}
-                alt={article.title}
-                caption={article.title}
-                fill
-                loading="eager"
-              />
-            </div>
+            <figure className="m-0">
+              <div className="aspect-[16/9] max-h-[440px] w-full rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-stone-900 shadow-xs">
+                <ZoomableImage
+                  src={article.cover}
+                  alt={article.title}
+                  caption={`${article.title} — ${t(($) => $.articles.imageSourceAuthor)}`}
+                  fill
+                  loading="eager"
+                />
+              </div>
+              <figcaption
+                data-testid="article-cover-caption"
+                className="mt-2.5 text-center text-xs font-serif italic text-stone-500 dark:text-stone-400"
+              >
+                {article.title} — {t(($) => $.articles.imageSourceAuthor)}
+              </figcaption>
+            </figure>
           ) : (
             <AnimatedHeroFallback
               variant="article"

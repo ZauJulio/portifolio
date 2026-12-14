@@ -1535,155 +1535,571 @@ export function GardenIllustration({ space }: GardenIllustrationProps) {
           className={baseClass}
         >
           <defs>
-            <clipPath id="film-sprockets-clip">
-              <rect x="36" y="14" width="568" height="292" />
+            <linearGradient
+              id="cinema-beam-grad"
+              x1="260"
+              y1="156"
+              x2="352"
+              y2="156"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#C60000" stopOpacity="0.22" />
+              <stop offset="32%" stopColor="currentColor" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="currentColor" stopOpacity="0.02" />
+            </linearGradient>
+            <linearGradient
+              id="cinema-screen-glow"
+              x1="346"
+              y1="156"
+              x2="586"
+              y2="156"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="currentColor" stopOpacity="0.09" />
+              <stop offset="60%" stopColor="currentColor" stopOpacity="0.045" />
+              <stop offset="100%" stopColor="currentColor" stopOpacity="0.02" />
+            </linearGradient>
+            <clipPath id="cinema-beam-clip">
+              <polygon points="260,142 346,84 346,228 260,170" />
+            </clipPath>
+            <clipPath id="cinema-screen-clip">
+              <rect x="358" y="94" width="216" height="124" rx="2" />
+            </clipPath>
+            <clipPath id="cinema-sprockets-clip">
+              <rect x="52" y="264" width="536" height="30" />
             </clipPath>
           </defs>
 
-          {/* 35mm Film Strip Top & Bottom Perforation Tracks */}
-          <line
-            x1="36"
-            y1="42"
-            x2="604"
-            y2="42"
-            stroke="currentColor"
-            strokeOpacity="0.22"
-            strokeWidth="1.2"
-          />
-          <line
-            x1="36"
-            y1="278"
-            x2="604"
-            y2="278"
-            stroke="currentColor"
-            strokeOpacity="0.22"
-            strokeWidth="1.2"
+          {/* ─── Left: Classic 35mm Twin-Reel Cinema Projector ─── */}
+          {/* Reel Mounting Arms */}
+          <g stroke="currentColor" strokeOpacity="0.34" strokeWidth="2.4" strokeLinecap="round">
+            <line x1="108" y1="72" x2="128" y2="122" />
+            <line x1="194" y1="80" x2="182" y2="122" />
+          </g>
+
+          {/* Animated 35mm Film Ribbon Threading Between Reels & Gate */}
+          <path
+            d="M132 102 C142 114, 146 118, 150 124 H168 C174 118, 178 114, 184 108"
+            stroke="#C60000"
+            strokeOpacity="0.72"
+            strokeWidth="1.5"
+            strokeDasharray="4 4"
+            className="garden-signal-flow"
           />
 
-          {/* Continuously Gliding 35mm Film Sprocket Holes */}
-          <g clipPath="url(#film-sprockets-clip)">
+          {/* Feed Reel (Left, Larger) */}
+          <g>
+            <circle
+              cx="108"
+              cy="72"
+              r="38"
+              fill="currentColor"
+              fillOpacity="0.05"
+              stroke="currentColor"
+              strokeOpacity="0.46"
+              strokeWidth="1.5"
+            />
+            <circle
+              cx="108"
+              cy="72"
+              r="31"
+              fill="currentColor"
+              fillOpacity="0.06"
+              stroke="currentColor"
+              strokeOpacity="0.22"
+              strokeWidth="1"
+            />
+            <g className="garden-reel-spin" style={{ transformOrigin: "108px 72px" }}>
+              {[0, 120, 240].map((angle) => (
+                <g key={angle} transform={`rotate(${angle} 108 72)`}>
+                  <circle
+                    cx="108"
+                    cy="51"
+                    r="7.5"
+                    fill="currentColor"
+                    fillOpacity="0.04"
+                    stroke="currentColor"
+                    strokeOpacity="0.38"
+                    strokeWidth="1.15"
+                  />
+                  <line
+                    x1="108"
+                    y1="62"
+                    x2="108"
+                    y2="82"
+                    stroke="currentColor"
+                    strokeOpacity="0.2"
+                    strokeWidth="1"
+                  />
+                </g>
+              ))}
+            </g>
+            <circle
+              cx="108"
+              cy="72"
+              r="9.5"
+              fill="currentColor"
+              fillOpacity="0.08"
+              stroke="currentColor"
+              strokeOpacity="0.48"
+              strokeWidth="1.25"
+            />
+            <circle cx="108" cy="72" r="3.5" fill="#C60000" />
+          </g>
+
+          {/* Take-Up Reel (Right, Slightly Smaller) */}
+          <g>
+            <circle
+              cx="194"
+              cy="80"
+              r="32"
+              fill="currentColor"
+              fillOpacity="0.05"
+              stroke="currentColor"
+              strokeOpacity="0.46"
+              strokeWidth="1.5"
+            />
+            <circle
+              cx="194"
+              cy="80"
+              r="25"
+              fill="currentColor"
+              fillOpacity="0.06"
+              stroke="currentColor"
+              strokeOpacity="0.22"
+              strokeWidth="1"
+            />
+            <g className="garden-reel-spin-fast" style={{ transformOrigin: "194px 80px" }}>
+              {[60, 180, 300].map((angle) => (
+                <g key={angle} transform={`rotate(${angle} 194 80)`}>
+                  <circle
+                    cx="194"
+                    cy="62"
+                    r="6"
+                    fill="currentColor"
+                    fillOpacity="0.04"
+                    stroke="currentColor"
+                    strokeOpacity="0.38"
+                    strokeWidth="1.15"
+                  />
+                  <line
+                    x1="194"
+                    y1="71"
+                    x2="194"
+                    y2="89"
+                    stroke="currentColor"
+                    strokeOpacity="0.2"
+                    strokeWidth="1"
+                  />
+                </g>
+              ))}
+            </g>
+            <circle
+              cx="194"
+              cy="80"
+              r="8"
+              fill="currentColor"
+              fillOpacity="0.08"
+              stroke="currentColor"
+              strokeOpacity="0.48"
+              strokeWidth="1.25"
+            />
+            <circle cx="194" cy="80" r="3" fill="#C60000" />
+          </g>
+
+          {/* Projector Lamp House & Chassis */}
+          <rect
+            x="92"
+            y="120"
+            width="124"
+            height="74"
+            rx="6"
+            fill="currentColor"
+            fillOpacity="0.065"
+            stroke="currentColor"
+            strokeOpacity="0.5"
+            strokeWidth="1.5"
+          />
+          {/* Top film gate rail cap */}
+          <rect
+            x="136"
+            y="114"
+            width="42"
+            height="6"
+            rx="2"
+            fill="currentColor"
+            fillOpacity="0.08"
+            stroke="currentColor"
+            strokeOpacity="0.38"
+            strokeWidth="1.1"
+          />
+          {/* Cooling Louvres */}
+          <g stroke="currentColor" strokeOpacity="0.28" strokeWidth="1.4" strokeLinecap="round">
+            <line x1="106" y1="138" x2="132" y2="138" />
+            <line x1="106" y1="147" x2="132" y2="147" />
+            <line x1="106" y1="156" x2="132" y2="156" />
+            <line x1="106" y1="165" x2="132" y2="165" />
+            <line x1="106" y1="174" x2="132" y2="174" />
+          </g>
+          {/* Rotary Framing / Focus Control Wheel */}
+          <circle
+            cx="166"
+            cy="158"
+            r="18"
+            fill="currentColor"
+            fillOpacity="0.04"
+            stroke="currentColor"
+            strokeOpacity="0.42"
+            strokeWidth="1.3"
+          />
+          <circle
+            cx="166"
+            cy="158"
+            r="10"
+            stroke="currentColor"
+            strokeOpacity="0.26"
+            strokeWidth="1.1"
+          />
+          <line
+            x1="166"
+            y1="142"
+            x2="166"
+            y2="148"
+            stroke="#C60000"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+          {/* Power / Lamp Ready LED */}
+          <circle cx="201" cy="136" r="3" fill="#C60000" className="garden-pulse-soft" />
+          <line
+            x1="194"
+            y1="178"
+            x2="206"
+            y2="178"
+            stroke="currentColor"
+            strokeOpacity="0.3"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+
+          {/* Anamorphic Projection Lens Barrel */}
+          <rect
+            x="216"
+            y="140"
+            width="16"
+            height="32"
+            rx="1.5"
+            fill="currentColor"
+            fillOpacity="0.07"
+            stroke="currentColor"
+            strokeOpacity="0.46"
+            strokeWidth="1.4"
+          />
+          <path
+            d="M232 138 L259 133 V179 L232 174 Z"
+            fill="currentColor"
+            fillOpacity="0.09"
+            stroke="currentColor"
+            strokeOpacity="0.52"
+            strokeWidth="1.45"
+            strokeLinejoin="round"
+          />
+          <line
+            x1="244"
+            y1="136"
+            x2="244"
+            y2="176"
+            stroke="currentColor"
+            strokeOpacity="0.25"
+            strokeWidth="1.1"
+          />
+          <line
+            x1="260"
+            y1="135"
+            x2="260"
+            y2="177"
+            stroke="#C60000"
+            strokeOpacity="0.82"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+
+          {/* Grounded Tripod Pedestal */}
+          <rect
+            x="136"
+            y="194"
+            width="36"
+            height="9"
+            rx="2"
+            fill="currentColor"
+            fillOpacity="0.07"
+            stroke="currentColor"
+            strokeOpacity="0.42"
+            strokeWidth="1.25"
+          />
+          <g stroke="currentColor" strokeOpacity="0.42" strokeWidth="1.8" strokeLinecap="round">
+            <line x1="144" y1="203" x2="114" y2="254" />
+            <line x1="154" y1="203" x2="154" y2="254" />
+            <line x1="164" y1="203" x2="194" y2="254" />
+          </g>
+          <line
+            x1="127"
+            y1="232"
+            x2="181"
+            y2="232"
+            stroke="currentColor"
+            strokeOpacity="0.26"
+            strokeWidth="1.25"
+          />
+
+          {/* ─── Center: Volumetric Projector Light Beam & Drifting Dust Motes ─── */}
+          <polygon
+            points="260,142 346,84 346,228 260,170"
+            fill="url(#cinema-beam-grad)"
+            className="garden-projector-flicker"
+          />
+          <g stroke="currentColor" strokeOpacity="0.14" strokeWidth="1" strokeDasharray="3 5">
+            <line x1="260" y1="142" x2="346" y2="84" />
+            <line x1="260" y1="170" x2="346" y2="228" />
+          </g>
+          <g clipPath="url(#cinema-beam-clip)">
+            <circle
+              cx="286"
+              cy="152"
+              r="1.4"
+              fill="currentColor"
+              fillOpacity="0.5"
+              className="garden-mote-drift"
+            />
+            <circle
+              cx="312"
+              cy="132"
+              r="1.1"
+              fill="#C60000"
+              fillOpacity="0.65"
+              className="garden-mote-drift-alt"
+            />
+            <circle
+              cx="326"
+              cy="176"
+              r="1.3"
+              fill="currentColor"
+              fillOpacity="0.45"
+              className="garden-mote-drift"
+            />
+            <circle
+              cx="298"
+              cy="168"
+              r="1"
+              fill="currentColor"
+              fillOpacity="0.4"
+              className="garden-mote-drift-alt"
+            />
+          </g>
+
+          {/* ─── Right: Framed 2.39:1 Cinemascope Silver Screen ─── */}
+          <rect
+            x="346"
+            y="76"
+            width="240"
+            height="160"
+            rx="6"
+            fill="url(#cinema-screen-glow)"
+            stroke="currentColor"
+            strokeOpacity="0.5"
+            strokeWidth="1.5"
+          />
+          {/* Top & Bottom Letterbox Masking Bars (2.39:1 Scope Aspect) */}
+          <path
+            d="M346 82 C346 78.7 348.7 76 352 76 H580 C583.3 76 586 78.7 586 82 V94 H346 Z"
+            fill="currentColor"
+            fillOpacity="0.08"
+          />
+          <path
+            d="M346 218 H586 V230 C586 233.3 583.3 236 580 236 H352 C348.7 236 346 233.3 346 230 Z"
+            fill="currentColor"
+            fillOpacity="0.08"
+          />
+          <line
+            x1="346"
+            y1="94"
+            x2="586"
+            y2="94"
+            stroke="currentColor"
+            strokeOpacity="0.22"
+            strokeWidth="1"
+          />
+          <line
+            x1="346"
+            y1="218"
+            x2="586"
+            y2="218"
+            stroke="currentColor"
+            strokeOpacity="0.22"
+            strokeWidth="1"
+          />
+
+          {/* Projected 2.39:1 Film Leader & Countdown Sweep */}
+          <g clipPath="url(#cinema-screen-clip)">
+            {/* Optical Crosshairs */}
+            <g stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" strokeDasharray="3 4">
+              <line x1="466" y1="98" x2="466" y2="214" />
+              <line x1="364" y1="156" x2="568" y2="156" />
+            </g>
+
+            {/* Subtle Anamorphic Crimson Lens Flare Streak */}
+            <line
+              x1="382"
+              y1="156"
+              x2="550"
+              y2="156"
+              stroke="#C60000"
+              strokeOpacity="0.34"
+              strokeWidth="1.2"
+              className="garden-pulse-soft"
+            />
+
+            {/* Concentric Film Leader Target Rings */}
+            <circle
+              cx="466"
+              cy="156"
+              r="42"
+              stroke="currentColor"
+              strokeOpacity="0.38"
+              strokeWidth="1.3"
+            />
+            <circle
+              cx="466"
+              cy="156"
+              r="30"
+              stroke="currentColor"
+              strokeOpacity="0.22"
+              strokeWidth="1"
+            />
+            <circle
+              cx="466"
+              cy="156"
+              r="48"
+              stroke="#C60000"
+              strokeOpacity="0.26"
+              strokeWidth="1"
+              strokeDasharray="10 10"
+              className="garden-aperture-spin"
+              style={{ transformOrigin: "466px 156px" }}
+            />
+
+            {/* Rotating Film-Leader Countdown Radar Arm & Trailing Sector */}
+            <g className="garden-countdown-sweep" style={{ transformOrigin: "466px 156px" }}>
+              <path
+                d="M466 156 L466 114 A42 42 0 0 1 499 130 Z"
+                fill="#C60000"
+                fillOpacity="0.16"
+              />
+              <line
+                x1="466"
+                y1="156"
+                x2="466"
+                y2="114"
+                stroke="#C60000"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </g>
+
+            {/* Center Registration Dot */}
+            <circle cx="466" cy="156" r="3.5" fill="#C60000" />
+
+            {/* 2.39:1 Crimson Corner Framing Brackets */}
+            <g stroke="#C60000" strokeOpacity="0.72" strokeWidth="1.5" strokeLinecap="round">
+              <path d="M368 112 V102 H378" />
+              <path d="M554 102 H564 V112" />
+              <path d="M368 200 V210 H378" />
+              <path d="M554 210 H564 V200" />
+            </g>
+          </g>
+
+          {/* Screen Stage Support Pedestal */}
+          <line
+            x1="412"
+            y1="236"
+            x2="412"
+            y2="254"
+            stroke="currentColor"
+            strokeOpacity="0.34"
+            strokeWidth="1.6"
+          />
+          <line
+            x1="520"
+            y1="236"
+            x2="520"
+            y2="254"
+            stroke="currentColor"
+            strokeOpacity="0.34"
+            strokeWidth="1.6"
+          />
+          <rect
+            x="388"
+            y="246"
+            width="156"
+            height="8"
+            rx="2"
+            fill="currentColor"
+            fillOpacity="0.06"
+            stroke="currentColor"
+            strokeOpacity="0.28"
+            strokeWidth="1.1"
+          />
+
+          {/* Grounded Screening Room Stage Baseline */}
+          <line
+            x1="52"
+            y1="254"
+            x2="588"
+            y2="254"
+            stroke="currentColor"
+            strokeOpacity="0.42"
+            strokeWidth="1.8"
+          />
+
+          {/* Continuous 35mm Film Perforation Track Along Base */}
+          <line
+            x1="52"
+            y1="266"
+            x2="588"
+            y2="266"
+            stroke="currentColor"
+            strokeOpacity="0.18"
+            strokeWidth="1"
+          />
+          <line
+            x1="52"
+            y1="290"
+            x2="588"
+            y2="290"
+            stroke="currentColor"
+            strokeOpacity="0.18"
+            strokeWidth="1"
+          />
+          <g clipPath="url(#cinema-sprockets-clip)">
             <g
               className="garden-film-roll"
               stroke="currentColor"
               strokeOpacity="0.3"
               strokeWidth="1.1"
             >
-              {[4, 56, 108, 160, 212, 264, 316, 368, 420, 472, 524, 576, 628, 680].map((x) => (
-                <g key={x}>
-                  <rect
-                    x={x}
-                    y="20"
-                    width="14"
-                    height="12"
-                    rx="2"
-                    fill="currentColor"
-                    fillOpacity="0.04"
-                  />
-                  <rect
-                    x={x}
-                    y="288"
-                    width="14"
-                    height="12"
-                    rx="2"
-                    fill="currentColor"
-                    fillOpacity="0.04"
-                  />
-                </g>
+              {[27, 79, 131, 183, 235, 287, 339, 391, 443, 495, 547, 599, 651].map((x) => (
+                <rect
+                  key={x}
+                  x={x}
+                  y="272"
+                  width="14"
+                  height="12"
+                  rx="2"
+                  fill="currentColor"
+                  fillOpacity="0.05"
+                />
               ))}
             </g>
-          </g>
-
-          {/* Widescreen 2.39:1 Cinema Frame */}
-          <rect
-            x="92"
-            y="64"
-            width="456"
-            height="192"
-            rx="6"
-            fill="currentColor"
-            fillOpacity="0.05"
-            stroke="currentColor"
-            strokeOpacity="0.45"
-            strokeWidth="1.5"
-          />
-
-          <line
-            x1="92"
-            y1="86"
-            x2="548"
-            y2="86"
-            stroke="currentColor"
-            strokeOpacity="0.16"
-            strokeWidth="1"
-          />
-          <line
-            x1="92"
-            y1="234"
-            x2="548"
-            y2="234"
-            stroke="currentColor"
-            strokeOpacity="0.16"
-            strokeWidth="1"
-          />
-
-          {/* Breathing Projector Light Beam */}
-          <path
-            d="M128 160 L512 96 V224 Z"
-            fill="currentColor"
-            fillOpacity="0.045"
-            className="garden-beam-breathe"
-          />
-
-          {/* Cinema Lens & Play Control */}
-          <circle
-            cx="320"
-            cy="160"
-            r="34"
-            stroke="currentColor"
-            strokeOpacity="0.45"
-            strokeWidth="1.4"
-          />
-          <circle
-            cx="320"
-            cy="160"
-            r="42"
-            stroke="#C60000"
-            strokeOpacity="0.28"
-            strokeWidth="1"
-            strokeDasharray="16 12"
-            className="garden-aperture-spin"
-            style={{ transformOrigin: "320px 160px" }}
-          />
-          <path d="M312 146 L336 160 L312 174 Z" fill="#C60000" />
-
-          {/* Rule-of-thirds safe frame guides */}
-          <g stroke="currentColor" strokeOpacity="0.15" strokeWidth="1" strokeDasharray="4 4">
-            <line x1="244" y1="86" x2="244" y2="234" />
-            <line x1="396" y1="86" x2="396" y2="234" />
-          </g>
-
-          {/* Scrubbing Timeline & Smoothly Gliding Crimson Playhead */}
-          <line
-            x1="124"
-            y1="245"
-            x2="516"
-            y2="245"
-            stroke="currentColor"
-            strokeOpacity="0.22"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          <g className="garden-playhead-glide">
-            <line
-              x1="124"
-              y1="245"
-              x2="280"
-              y2="245"
-              stroke="#C60000"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-            />
-            <circle cx="280" cy="245" r="4.5" fill="#C60000" />
           </g>
         </svg>
       );

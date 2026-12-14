@@ -150,13 +150,14 @@ flowchart TD
 
 Every node `(i, j)` in the `w × h` grid holds a weight vector `W_{i,j} ∈ ℝᵈ`. At the start, these are either random or initialized via PCA (covered below).
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/som_grid.png"
     style={{ height: "30%" }}
     alt="SOM grid schematic"
   />
-</p>
+  <figcaption>SOM grid schematic — Source: Author</figcaption>
+</figure>
 
 ### 2. BMU Selection
 
@@ -182,12 +183,13 @@ where `d_grid` is the Euclidean distance on the grid itself (not in data space),
 
 This is a Gaussian centered on the BMU. Nodes close to the BMU on the grid move a lot; distant nodes barely move:
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/neighborhood_gaussian.png"
     alt="Neighborhood kernel profiles"
   />
-</p>
+  <figcaption>Neighborhood kernel profiles — Source: Author</figcaption>
+</figure>
 
 ### 4. Weight Update
 
@@ -203,12 +205,13 @@ W_{i,j} \leftarrow W_{i,j} + \Delta W_{i,j}
 
 The term `(x − W_{i,j})` is the **error vector** — it points from the current weight toward the input sample. The node shifts proportionally to this vector, scaled by `η(t) · h(i,j,t)`. When `η · h ∈ (0, 1)` — the usual case after the first few epochs — the movement is a partial step toward `x`. Values above 1 cause overshooting and typically indicate an initial learning rate that is too high.
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/bmu_update_vectors.png"
     alt="BMU and neighbor update vectors"
   />
-</p>
+  <figcaption>BMU and neighbor update vectors — Source: Author</figcaption>
+</figure>
 
 ### 5. Decay
 
@@ -231,12 +234,13 @@ Early training: large `σ` means many nodes move together — global topology is
 The two schedules produce meaningfully different training dynamics, visible
 in the decay curves:
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/decay_schedule.png"
     alt="Linear vs exponential decay"
   />
-</p>
+  <figcaption>Linear vs exponential decay — Source: Author</figcaption>
+</figure>
 
 **Linear** keeps the learning rate high for longer — roughly half the
 training run still operates above 50% of η₀. This gives the map more time
@@ -289,12 +293,13 @@ The straight-line distance. Treats all dimensions equally and all directions sym
 
 **When to use:** Default choice for continuous numeric data — sensor readings, coordinates, financial returns. Always normalize first.
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/metrics/euclidean_metric.png"
     alt="Euclidean metric geometry"
   />
-</p>
+  <figcaption>Euclidean metric geometry — Source: Author</figcaption>
+</figure>
 
 ### Manhattan (L1)
 
@@ -308,12 +313,13 @@ Sum of absolute differences along each axis independently. Voronoi cells are dia
 
 **When to use:** Sparse data (many zeros), high-dimensional tabular data, any domain where individual feature deviations matter more than combined magnitude. Gene expression profiles, count matrices, network traffic features.
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/metrics/manhattan_metric.png"
     alt="Manhattan metric geometry"
   />
-</p>
+  <figcaption>Manhattan metric geometry — Source: Author</figcaption>
+</figure>
 
 ### Chebyshev (L∞)
 
@@ -327,12 +333,13 @@ Only the single largest per-dimension difference counts. Voronoi cells are hyper
 
 **When to use:** Worst-case analysis. Manufacturing tolerances — a part is out of spec if _any_ measurement exceeds the limit. Board game distances (a king moves one square in any direction — that's Chebyshev distance).
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/metrics/chebyshev_metric.png"
     alt="Chebyshev metric geometry"
   />
-</p>
+  <figcaption>Chebyshev metric geometry — Source: Author</figcaption>
+</figure>
 
 ### Cosine
 
@@ -346,12 +353,13 @@ Angular distance. Two vectors pointing in the same direction have distance 0 reg
 
 **When to use:** Any normalized vector space. Word embeddings, sentence embeddings, TF-IDF vectors, audio spectrograms. When you have two documents — one long, one short — that are about the same topic, Euclidean distance sees them as far apart; Cosine distance sees them as identical.
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/metrics/cosine_metric.png"
     alt="Cosine metric geometry"
   />
-</p>
+  <figcaption>Cosine metric geometry — Source: Author</figcaption>
+</figure>
 
 ### Minkowski (Lp)
 
@@ -359,18 +367,21 @@ Angular distance. Two vectors pointing in the same direction have distance 0 reg
 dist(w, x) = \left( \sum_i |w_i - x_i|^p \right)^{1/p}
 ```
 
-<p align="center">
-  <img
-    src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/lp_unit_balls.png"
-    width="25%"
-    alt="Lp unit balls"
-  />
-  <img
-    src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/metrics/minkowski_metric.png"
-    width="28.5%"
-    alt="Minkowski metric geometry (p=3)"
-  />
-</p>
+<figure className="article-figure">
+  <div className="article-figure-row">
+    <img
+      src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/lp_unit_balls.png"
+      width="25%"
+      alt="Lp unit balls"
+    />
+    <img
+      src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/metrics/minkowski_metric.png"
+      width="28.5%"
+      alt="Minkowski metric geometry (p=3)"
+    />
+  </div>
+  <figcaption>Lp unit balls and Minkowski metric geometry (p=3) — Source: Author</figcaption>
+</figure>
 
 A continuous family that generalizes L1, L2, and L∞:
 
@@ -411,12 +422,13 @@ flowchart LR
 
 The resulting weight surface is a flat plane in `d`-dimensional space, aligned with the two directions of maximum variance:
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/pca_init_vs_random.png"
     alt="Random vs PCA initialization"
   />
-</p>
+  <figcaption>Random vs PCA initialization — Source: Author</figcaption>
+</figure>
 
 For the clusters dataset, PCA init already separates the three blob regions before training begins. For the bunny, it aligns the weight plane with the dominant body axis. The empirical result: **40–60% fewer epochs to convergence**.
 
@@ -477,12 +489,13 @@ The intuition: when the MQE is dropping fast, you're in a productive region of w
 
 ### Reading the Convergence Curve
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/mqe_curve.png"
     alt="MQE convergence curve"
   />
-</p>
+  <figcaption>MQE convergence curve — Source: Author</figcaption>
+</figure>
 
 ## Grid Topologies: Square vs. Hexagonal
 
@@ -498,12 +511,13 @@ The problem: diagonal neighbors are at distance √2, not 1. The grid is slightl
 
 Each node has 6 equidistant neighbors. The tiling is more isotropic:
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/hex_topology.png"
     alt="Hex topology"
   />
-</p>
+  <figcaption>Hexagonal grid topology — Source: Author</figcaption>
+</figure>
 
 This matters for 3D surface fitting. The hex grid drapes more naturally over curved manifolds because its neighborhood is more circular — no diagonal asymmetry. The SOM mesh on the bunny and duck datasets looks smoother with hex topology.
 
@@ -534,12 +548,13 @@ For each node `(i,j)`, compute the average Euclidean distance to its immediate n
 U(i,j) = \text{mean}\bigl\{\, \|W_{i,j} - W_{\text{n}}\| \;\big|\; n \in \mathcal{N}(i,j) \bigr\}
 ```
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/umatrix_example.png"
     alt="U-Matrix example grid"
   />
-</p>
+  <figcaption>U-Matrix example grid — Source: Author</figcaption>
+</figure>
 
 ### What the Values Mean
 
@@ -548,12 +563,13 @@ U(i,j) = \text{mean}\bigl\{\, \|W_{i,j} - W_{\text{n}}\| \;\big|\; n \in \mathca
 
 Rendered as a heatmap (higher = darker ridge):
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/umatrix_heatmap.png"
     alt="U-Matrix heatmap ridge"
   />
-</p>
+  <figcaption>U-Matrix heatmap ridge — Source: Author</figcaption>
+</figure>
 
 This is interpretable in a way that t-SNE plots are not: you can point to a ridge and say "this is where cluster A ends and cluster B begins," without having to choose a threshold or run a separate clustering algorithm.
 
@@ -561,12 +577,13 @@ This is interpretable in a way that t-SNE plots are not: you can point to a ridg
 
 For 2D datasets, the fourth panel renders the U-Matrix as a height map:
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/umatrix_surface.png"
     alt="U-Matrix surface"
   />
-</p>
+  <figcaption>U-Matrix 3D surface — Source: Author</figcaption>
+</figure>
 
 You can read the topology of the data directly from the surface: three valleys with two ridges between them means three clusters; a smooth surface means a continuous manifold with no sharp boundaries.
 
@@ -585,12 +602,13 @@ Zero activation: **dead node** — no training point ever chose this BMU.
 
 Dead nodes are a diagnostic signal:
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/activation_heatmap.png"
     alt="Activation heatmap"
   />
-</p>
+  <figcaption>Activation heatmap — Source: Author</figcaption>
+</figure>
 
 A healthy map has no fully dark regions. A few cold spots are normal near the edges; a large cold patch in the interior means the SOM didn't converge.
 
@@ -609,12 +627,16 @@ ani = plot_animated(snapshots, pts, labels, epochs=100, snapshot_every=5)
 
 The four panels read the same trained map through four complementary lenses:
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/four_panel.png"
     alt="The 4-panel figure: input data with BMU projections, the weight grid colored by U-Matrix, the activation heatmap, and the U-Matrix surface"
   />
-</p>
+  <figcaption>
+    The 4-panel figure: input data with BMU projections, the weight grid colored by U-Matrix, the
+    activation heatmap, and the U-Matrix surface — Source: Author
+  </figcaption>
+</figure>
 
 **Panel 1 — Input data + BMU projections:** Each point is connected to its BMU with a grey line. These lines are the error vectors made visible. As training progresses, they shorten. By the final epoch, each line is so short it barely registers — the weights have converged onto the data manifold.
 

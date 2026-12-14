@@ -424,13 +424,44 @@
     transform: translateX(-52px);
   }
 }
-@keyframes garden-playhead {
+@keyframes garden-projector-flicker {
   0%,
   100% {
-    transform: translateX(0px);
+    opacity: 0.72;
+  }
+  24% {
+    opacity: 0.96;
+  }
+  48% {
+    opacity: 0.8;
+  }
+  72% {
+    opacity: 1;
+  }
+  86% {
+    opacity: 0.84;
+  }
+}
+@keyframes garden-mote-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.25;
   }
   50% {
-    transform: translateX(96px);
+    transform: translate3d(10px, -6px, 0);
+    opacity: 0.85;
+  }
+}
+@keyframes garden-mote-drift-alt {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(-8px, 6px, 0);
+    opacity: 0.2;
   }
 }
 
@@ -485,8 +516,32 @@
 .garden-film-roll {
   animation: garden-film-roll 3.2s linear infinite;
 }
-.garden-playhead-glide {
-  animation: garden-playhead 7s ease-in-out infinite;
+.garden-reel-spin {
+  animation: garden-spin-slow 11s linear infinite;
+}
+.garden-reel-spin-fast {
+  animation: garden-spin-slow 8.5s linear infinite;
+}
+.group:hover .garden-reel-spin {
+  animation-duration: 4.5s;
+}
+.group:hover .garden-reel-spin-fast {
+  animation-duration: 3.4s;
+}
+.garden-countdown-sweep {
+  animation: garden-spin-slow 4.2s linear infinite;
+}
+.group:hover .garden-countdown-sweep {
+  animation-duration: 2.2s;
+}
+.garden-projector-flicker {
+  animation: garden-projector-flicker 5.4s ease-in-out infinite;
+}
+.garden-mote-drift {
+  animation: garden-mote-drift 6.2s ease-in-out infinite;
+}
+.garden-mote-drift-alt {
+  animation: garden-mote-drift-alt 5.1s ease-in-out -1.8s infinite;
 }
 
 /* Record Store & Turntable Tactile Analog Textures */
@@ -597,6 +652,11 @@
 }
 
 /* Editorial article body: justified paragraphs with classic first-line indentation */
+.article-prose > :first-child,
+.article-prose > span[aria-hidden="true"]:first-child + * {
+  margin-top: 0;
+}
+
 .article-prose > p {
   text-align: justify;
   text-justify: inter-word;
@@ -611,12 +671,89 @@
   }
 }
 
-/* Never indent or justify paragraphs that wrap figures, images, or display equations */
-.article-prose > p:has(> figure, > img, > .katex-display, > span.katex-display, > button) {
+/* Never indent paragraphs that wrap display equations or buttons */
+.article-prose > p:has(> .katex-display, > span.katex-display, > button) {
   text-indent: 0;
   text-align: left;
   hyphens: none;
   -webkit-hyphens: none;
+}
+
+/* Center all images, figures, and image groups inside article prose */
+.article-prose > p:has(> img, > figure, > picture, > a > img),
+.article-prose > p[align="center"] {
+  text-indent: 0;
+  text-align: center;
+  hyphens: none;
+  -webkit-hyphens: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-block: 1.75rem;
+}
+
+.article-prose > img,
+.article-prose > figure,
+.article-prose > picture {
+  display: block;
+  margin-inline: auto;
+}
+
+.article-prose figure img {
+  margin-inline: auto;
+}
+
+.article-prose figure.article-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-block: 1.75rem;
+  margin-inline: auto;
+}
+
+.article-prose figure.article-figure .article-figure-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+}
+
+.article-prose figure.article-figure img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+}
+
+.article-prose figure.article-figure .article-figure-row img {
+  margin-inline: 0;
+}
+
+.article-prose figure.article-figure figcaption {
+  margin-top: 0.625rem;
+  max-width: 42rem;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #78716c;
+}
+
+.dark .article-prose figure.article-figure figcaption {
+  color: #a8a29e;
+}
+
+.article-prose figure.article-figure figcaption p {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  text-align: inherit;
+  text-indent: 0;
 }
 
 /* Editorial Mermaid diagram blueprint dot canvas (light + dark) */
@@ -808,7 +945,12 @@
   .garden-ribbon-sway,
   .garden-crt-sweep,
   .garden-film-roll,
-  .garden-playhead-glide,
+  .garden-reel-spin,
+  .garden-reel-spin-fast,
+  .garden-countdown-sweep,
+  .garden-projector-flicker,
+  .garden-mote-drift,
+  .garden-mote-drift-alt,
   .music-ambilight-breathe,
   .music-liquid-float,
   .music-glass-sheen,

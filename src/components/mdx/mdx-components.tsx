@@ -43,14 +43,11 @@ function extractText(node: ReactNode): string {
 export const mdxComponents = {
   ...defaultMdxComponents,
 
-  h1: ({ className = "", children, ...props }: ComponentPropsWithoutRef<"h1">) => (
-    <h1
-      {...props}
-      className={`font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#141414] dark:text-white mt-10 mb-4 leading-tight scroll-mt-24 ${className}`}
-    >
-      {children}
-    </h1>
-  ),
+  // Page headers in articles, reviews, and recipes already render the sole `<h1>`
+  // above the cover visual. Suppress the duplicate Markdown `# Title` inside the
+  // MDX body while preserving its anchor ID target for deep links.
+  h1: ({ id }: ComponentPropsWithoutRef<"h1">) =>
+    id ? <span id={id} aria-hidden="true" className="block scroll-mt-24" /> : null,
 
   h2: ({ className = "", children, ...props }: ComponentPropsWithoutRef<"h2">) => (
     <h2
@@ -231,7 +228,8 @@ export const mdxComponents = {
         src={src}
         alt={alt}
         caption={title || alt}
-        showCaption={Boolean(title || alt)}
+        showCaption
+        showAuthorSource
         imgClassName={className}
       />
     );

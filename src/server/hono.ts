@@ -6,6 +6,7 @@ import { Hono } from "hono";
 
 import { rankArticlesForQuery } from "@/utils/hyperdownSearch";
 
+import { getAllViewCounts, recordPathView } from "./viewCounter";
 import { fetchYouTubePlaylistTracks, isValidPlaylistId } from "./youtubePlaylist";
 
 // Hono host for the Vike app (https://vike.dev/hono). SSG covers most routes;
@@ -91,6 +92,35 @@ function getApp() {
 
     const tracks = await fetchYouTubePlaylistTracks(list);
     return c.json({ tracks });
+  });
+
+  // Server-side page view counter — aggregates Umami Cloud / local counts
+  // and records visits cleanly without exposing server credentials to the browser.
+  app.get("/api/views", async (c) => {
+    c.header("Cache-Control", "no-store");
+    const data = await getAllViewCounts();
+    return c.json(data);
+  });
+
+  app.post("/api/views", async (c) => {
+    c.header("Cache-Control", "no-store");
+    let body: unknown;
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: "Invalid JSON body" }, 400);
+    }
+
+    const rawPath =
+      body && typeof body === "object" && "path" in body
+        ? (body as { path?: unknown }).path
+        : undefined;
+    const result = await recordPathView(rawPath);
+    if (!result) {
+      return c.json({ error: "Invalid path" }, 400);
+    }
+
+    return c.json(result);
   });
 
   vike(app);

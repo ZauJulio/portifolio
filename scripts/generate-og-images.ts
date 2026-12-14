@@ -121,7 +121,7 @@ const GARDEN_SPACE_SPECS: readonly SpaceCardSpec[] = [
   {
     slug: "cinema",
     index: "07 / 07",
-    plateCode: "FIG. 07 — 35MM FILM REEL",
+    plateCode: "FIG. 07 — 35MM PROJECTOR & SCOPE",
     title: "Cinema",
     subtitleLines: [
       "Films, series, visual storytelling,",

@@ -146,7 +146,8 @@
     "mermaidZoomOut": "Zoom out",
     "mermaidReset": "Reset view",
     "mermaidFullscreen": "Fullscreen",
-    "mermaidExitFullscreen": "Exit fullscreen"
+    "mermaidExitFullscreen": "Exit fullscreen",
+    "imageSourceAuthor": "Source: Author"
   },
   "hobbies": {
     "title": "Hobbies & Interests",

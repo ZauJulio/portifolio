@@ -149,12 +149,13 @@ flowchart TD
 
 Cada nó `(i, j)` da grade `w × h` mantém um vetor de pesos `W_{i,j} ∈ ℝᵈ`. No início, eles são aleatórios ou inicializados via PCA (coberto abaixo).
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/som_grid.png"
     alt="Esquema da grade SOM"
   />
-</p>
+  <figcaption>Esquema da grade SOM — Fonte: Próprio autor</figcaption>
+</figure>
 
 ### 2. Seleção do BMU
 
@@ -180,12 +181,13 @@ onde `d_grid` é a distância Euclidiana na própria grade (não no espaço dos 
 
 Isso é uma Gaussiana centrada no BMU. Nós próximos ao BMU na grade se movem bastante; nós distantes quase não se movem:
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/neighborhood_gaussian.png"
     alt="Perfis do kernel de vizinhança"
   />
-</p>
+  <figcaption>Perfis do kernel de vizinhança — Fonte: Próprio autor</figcaption>
+</figure>
 
 ### 4. Atualização de pesos
 
@@ -201,12 +203,13 @@ W_{i,j} \leftarrow W_{i,j} + \Delta W_{i,j}
 
 O termo `(x − W_{i,j})` é o **vetor de erro** — ele aponta do peso atual em direção à amostra de entrada. O nó se desloca proporcionalmente a esse vetor, escalado por `η(t) · h(i,j,t)`. Quando `η · h ∈ (0, 1)` — o caso usual após as primeiras épocas — o movimento é um passo parcial em direção a `x`. Valores acima de 1 causam overshooting e normalmente indicam uma taxa de aprendizado inicial alta demais.
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/bmu_update_vectors.png"
     alt="Vetores de atualização do BMU e vizinhos"
   />
-</p>
+  <figcaption>Vetores de atualização do BMU e vizinhos — Fonte: Próprio autor</figcaption>
+</figure>
 
 ### 5. Decaimento
 
@@ -228,12 +231,13 @@ Treino inicial: `σ` grande significa muitos nós se movendo juntos — a topolo
 
 Os dois cronogramas produzem dinâmicas de treinamento significativamente diferentes, visíveis nas curvas de decaimento:
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/decay_schedule.png"
     alt="Decaimento linear vs exponencial"
   />
-</p>
+  <figcaption>Decaimento linear vs exponencial — Fonte: Próprio autor</figcaption>
+</figure>
 
 **Linear** mantém a taxa de aprendizado alta por mais tempo — aproximadamente metade do treinamento ainda opera acima de 50% de η₀. Isso dá ao mapa mais tempo para se reorganizar globalmente antes do refinamento fino começar. O trade-off: a transição para a fase de refinamento é abrupta.
 
@@ -280,12 +284,13 @@ A distância em linha reta. Trata todas as dimensões de forma igual e todas as 
 
 **Quando usar:** Escolha padrão para dados numéricos contínuos — leituras de sensores, coordenadas, retornos financeiros. Sempre normalize antes.
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/metrics/euclidean_metric.png"
     alt="Geometria da métrica Euclidiana"
   />
-</p>
+  <figcaption>Geometria da métrica Euclidiana — Fonte: Próprio autor</figcaption>
+</figure>
 
 ### Manhattan (L1)
 
@@ -299,12 +304,13 @@ Soma das diferenças absolutas ao longo de cada eixo, de forma independente. As 
 
 **Quando usar:** Dados esparsos (muitos zeros), dados tabulares de alta dimensão, qualquer domínio em que desvios por feature importam mais do que a magnitude combinada. Perfis de expressão gênica, matrizes de contagem, métricas de tráfego de rede.
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/metrics/manhattan_metric.png"
     alt="Geometria da métrica Manhattan"
   />
-</p>
+  <figcaption>Geometria da métrica Manhattan — Fonte: Próprio autor</figcaption>
+</figure>
 
 ### Chebyshev (L∞)
 
@@ -318,12 +324,13 @@ Apenas a maior diferença por dimensão conta. As células de Voronoi são hiper
 
 **Quando usar:** Análise de pior caso. Tolerâncias de fabricação — uma peça está fora de especificação se _qualquer_ medida exceder o limite. Distâncias em jogos de tabuleiro (o rei move uma casa em qualquer direção — isso é distância de Chebyshev).
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/metrics/chebyshev_metric.png"
     alt="Geometria da métrica Chebyshev"
   />
-</p>
+  <figcaption>Geometria da métrica Chebyshev — Fonte: Próprio autor</figcaption>
+</figure>
 
 ### Cosseno
 
@@ -337,12 +344,13 @@ Distância angular. Dois vetores apontando na mesma direção têm distância 0 
 
 **Quando usar:** Qualquer espaço vetorial normalizado. Embeddings de palavras, embeddings de frases, vetores TF-IDF, espectrogramas de áudio. Quando você tem dois documentos — um longo, um curto — sobre o mesmo tópico, a distância Euclidiana os vê como distantes; a distância de Cosseno os vê como idênticos.
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/metrics/cosine_metric.png"
     alt="Geometria da métrica de Cosseno"
   />
-</p>
+  <figcaption>Geometria da métrica de Cosseno — Fonte: Próprio autor</figcaption>
+</figure>
 
 ### Minkowski (Lp)
 
@@ -350,18 +358,23 @@ Distância angular. Dois vetores apontando na mesma direção têm distância 0 
 dist(w, x) = \left( \sum_i |w_i - x_i|^p \right)^{1/p}
 ```
 
-<p align="center">
-  <img
-    src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/lp_unit_balls.png"
-    width="25%"
-    alt="Bolas unitárias Lp"
-  />
-  <img
-    src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/metrics/minkowski_metric.png"
-    width="28.5%"
-    alt="Geometria da métrica Minkowski (p=3)"
-  />
-</p>
+<figure className="article-figure">
+  <div className="article-figure-row">
+    <img
+      src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/lp_unit_balls.png"
+      width="25%"
+      alt="Bolas unitárias Lp"
+    />
+    <img
+      src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/metrics/minkowski_metric.png"
+      width="28.5%"
+      alt="Geometria da métrica Minkowski (p=3)"
+    />
+  </div>
+  <figcaption>
+    Bolas unitárias Lp e geometria da métrica Minkowski (p=3) — Fonte: Próprio autor
+  </figcaption>
+</figure>
 
 Uma família contínua que generaliza L1, L2 e L∞:
 
@@ -402,12 +415,13 @@ flowchart LR
 
 A superfície de pesos resultante é um plano no espaço `d`-dimensional, alinhado com as duas direções de maior variância:
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/pca_init_vs_random.png"
     alt="Inicialização aleatória vs PCA"
   />
-</p>
+  <figcaption>Inicialização aleatória vs PCA — Fonte: Próprio autor</figcaption>
+</figure>
 
 No dataset de clusters, a PCA já separa as três regiões antes do treinamento começar. No bunny, ela alinha o plano de pesos com o eixo dominante do corpo. O resultado empírico: **40–60% menos épocas até a convergência**.
 
@@ -468,12 +482,13 @@ A intuição: quando o MQE cai rápido, você está em uma região produtiva do 
 
 ### Como ler a curva de convergência
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/mqe_curve.png"
     alt="Curva de convergência do MQE"
   />
-</p>
+  <figcaption>Curva de convergência do MQE — Fonte: Próprio autor</figcaption>
+</figure>
 
 ## Topologias de grade: quadrada vs. hexagonal
 
@@ -489,12 +504,13 @@ O problema: vizinhos diagonais estão a distância √2, não 1. A grade é leve
 
 Cada nó tem 6 vizinhos equidistantes. O mosaico é mais isotrópico:
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/hex_topology.png"
     alt="Topologia hexagonal"
   />
-</p>
+  <figcaption>Topologia hexagonal — Fonte: Próprio autor</figcaption>
+</figure>
 
 Isso importa para ajuste de superfícies 3D. A grade hexagonal se adapta mais naturalmente a variedades curvas porque sua vizinhança é mais circular — sem assimetria diagonal. A malha do SOM nos datasets bunny e duck fica mais suave com topologia hexagonal.
 
@@ -525,12 +541,13 @@ Para cada nó `(i,j)`, compute a distância Euclidiana média até seus vizinhos
 U(i,j) = \text{mean}\bigl\{\, \|W_{i,j} - W_{\text{n}}\| \;\big|\; n \in \mathcal{N}(i,j) \bigr\}
 ```
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/umatrix_example.png"
     alt="Exemplo de grade U-Matrix"
   />
-</p>
+  <figcaption>Exemplo de grade U-Matrix — Fonte: Próprio autor</figcaption>
+</figure>
 
 ### O que os valores significam
 
@@ -539,12 +556,13 @@ U(i,j) = \text{mean}\bigl\{\, \|W_{i,j} - W_{\text{n}}\| \;\big|\; n \in \mathca
 
 Renderizada como mapa de calor (mais alto = crista mais escura):
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/umatrix_heatmap.png"
     alt="Mapa de calor de cristas da U-Matrix"
   />
-</p>
+  <figcaption>Mapa de calor de cristas da U-Matrix — Fonte: Próprio autor</figcaption>
+</figure>
 
 Isso é interpretável de uma forma que plots de t-SNE não são: você pode apontar para uma crista e dizer "aqui é onde o cluster A termina e o cluster B começa", sem precisar escolher um limiar ou rodar um algoritmo de clusterização separado.
 
@@ -552,12 +570,13 @@ Isso é interpretável de uma forma que plots de t-SNE não são: você pode apo
 
 Para datasets 2D, o quarto painel renderiza a U-Matrix como mapa de altura:
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/umatrix_surface.png"
     alt="Superfície 3D da U-Matrix"
   />
-</p>
+  <figcaption>Superfície 3D da U-Matrix — Fonte: Próprio autor</figcaption>
+</figure>
 
 Você pode ler a topologia dos dados diretamente da superfície: três vales com duas cristas entre eles significam três clusters; uma superfície suave indica uma variedade contínua sem limites nítidos.
 
@@ -576,12 +595,13 @@ Ativação zero: **nó morto** — nenhum ponto de treinamento escolheu este BMU
 
 Nós mortos são um sinal de diagnóstico:
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/activation_heatmap.png"
     alt="Mapa de ativação"
   />
-</p>
+  <figcaption>Mapa de ativação — Fonte: Próprio autor</figcaption>
+</figure>
 
 Um mapa saudável não tem regiões totalmente escuras. Alguns pontos frios perto das bordas são normais; uma grande mancha fria no interior indica que o SOM não convergiu.
 
@@ -600,12 +620,16 @@ ani = plot_animated(snapshots, pts, labels, epochs=100, snapshot_every=5)
 
 Os quatro painéis leem o mesmo mapa treinado por quatro lentes complementares:
 
-<p align="center">
+<figure className="article-figure">
   <img
     src="https://raw.githubusercontent.com/ZauJulio/ZSOM/v2.0.1/__docs__/article/four_panel.png"
     alt="A figura de 4 painéis: dados de entrada com projeções do BMU, a grade de pesos colorida pela U-Matrix, o mapa de ativação e a superfície da U-Matrix"
   />
-</p>
+  <figcaption>
+    A figura de 4 painéis: dados de entrada com projeções do BMU, a grade de pesos colorida pela
+    U-Matrix, o mapa de ativação e a superfície da U-Matrix — Fonte: Próprio autor
+  </figcaption>
+</figure>
 
 **Painel 1 — Dados de entrada + projeções do BMU:** Cada ponto é conectado ao seu BMU com uma linha cinza. Essas linhas são os vetores de erro tornados visíveis. À medida que o treinamento avança, elas encurtam. Na época final, cada linha fica tão curta que mal aparece — os pesos convergiram para a variedade dos dados.
 

@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { MdxRender } from "@indago/hyper-down";
-import { ArrowLeft, Calendar, MessageSquare, Star } from "lucide-react";
+import { ArrowLeft, Calendar, Eye, MessageSquare, Star } from "lucide-react";
 import { useData } from "vike-react/useData";
 
 import { RelatedContent } from "@/components/content/RelatedContent";
@@ -16,6 +16,7 @@ import { mdxComponents } from "@/components/mdx/mdx-components";
 import { Link } from "@/components/navigation/Link";
 import { useReadingState } from "@/hooks/use-reading-state";
 import { useLocale } from "@/i18n";
+import { formatVisitCount, usePathCount } from "@/utils/editorialAnalytics";
 
 import { getReviewContent } from "../data";
 import { SubjectCard } from "./components/SubjectCard";
@@ -34,11 +35,16 @@ function resolveHeroVariant(type?: string): HeroFallbackVariant {
 }
 
 export default function ReviewPage() {
-  const { displayLocale } = useLocale();
+  const { locale, displayLocale } = useLocale();
   const { t } = useTranslation();
 
   const review = useData<Data>();
   const { markRead } = useReadingState();
+  const reviewViews = usePathCount(
+    review?.slug ? `/reviews/${review.slug}` : "/reviews",
+    Boolean(review?.slug),
+    "review",
+  );
 
   useEffect(() => {
     if (review?.slug) markRead("review", review.slug);
@@ -128,6 +134,14 @@ export default function ReviewPage() {
                 </span>
               </>
             )}
+            <span aria-hidden="true">·</span>
+            <span
+              data-testid="review-view-count"
+              className="inline-flex items-center gap-1.5 tabular-nums"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>{formatVisitCount(reviewViews, locale)}</span>
+            </span>
           </div>
 
           <h1 className="mt-4 font-serif text-3xl sm:text-5xl font-medium tracking-tight text-[#141414] dark:text-white leading-[1.08]">

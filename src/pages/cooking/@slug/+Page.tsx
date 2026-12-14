@@ -2,7 +2,14 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { MdxRender } from "@indago/hyper-down";
-import { ArrowLeftIcon, CalendarIcon, ClockIcon, CookingPotIcon, UsersIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  CalendarIcon,
+  ClockIcon,
+  CookingPotIcon,
+  EyeIcon,
+  UsersIcon,
+} from "lucide-react";
 import { useData } from "vike-react/useData";
 
 import { RelatedContent } from "@/components/content/RelatedContent";
@@ -14,6 +21,7 @@ import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
 import { Link } from "@/components/navigation/Link";
 import { useReadingState } from "@/hooks/use-reading-state";
 import { useLocale } from "@/i18n";
+import { formatVisitCount, usePathCount } from "@/utils/editorialAnalytics";
 
 import { getRecipeContent } from "../data";
 
@@ -25,11 +33,16 @@ import "katex/dist/katex.min.css";
 import type { Data } from "./+data";
 
 export default function RecipePage() {
-  const { displayLocale } = useLocale();
+  const { locale, displayLocale } = useLocale();
   const { t } = useTranslation();
 
   const recipe = useData<Data>();
   const { markRead } = useReadingState();
+  const recipeViews = usePathCount(
+    recipe?.slug ? `/cooking/${recipe.slug}` : "/cooking",
+    Boolean(recipe?.slug),
+    "recipe",
+  );
 
   // Mark the recipe read once opened (dims its card in the listing).
   useEffect(() => {
@@ -179,6 +192,13 @@ export default function RecipePage() {
                 {recipe.servings} {t(($) => $.cooking.servings).toLowerCase()}
               </span>
             )}
+            <span
+              data-testid="recipe-view-count"
+              className="inline-flex items-center gap-1.5 tabular-nums"
+            >
+              <EyeIcon className="size-4" />
+              <span>{formatVisitCount(recipeViews, locale)}</span>
+            </span>
           </div>
         </div>
 

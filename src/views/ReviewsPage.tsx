@@ -11,7 +11,7 @@ import { useHyperdownSearch } from "@/hooks/use-hyperdown-search";
 import type { Locale } from "@/i18n";
 import { getReviewContent } from "@/pages/reviews/data";
 import { formatDateShort } from "@/utils/dateFormat";
-import { formatVisitCount, getPathVisitCount, usePathCount } from "@/utils/editorialAnalytics";
+import { formatVisitCount, usePathCount, useVisitCounts } from "@/utils/editorialAnalytics";
 
 interface ReviewsPageProps {
   locale: Locale;
@@ -51,6 +51,7 @@ export function ReviewsPage({
     ? reviews.find((r) => r.slug === activeSlug)
     : undefined;
 
+  const getVisitCount = useVisitCounts();
   const selectedReviewReads = usePathCount(
     selected ? `/reviews/${selected.slug}` : "/reviews",
     Boolean(selected),
@@ -253,7 +254,7 @@ export function ReviewsPage({
                     )}
                     <span aria-hidden="true">·</span>
                     <span className="tabular-nums">
-                      {formatVisitCount(getPathVisitCount(`/reviews/${rev.slug}`), locale)}{" "}
+                      {formatVisitCount(getVisitCount(`/reviews/${rev.slug}`), locale)}{" "}
                       {t(($) => $.analytics.reads)}
                     </span>
                   </div>

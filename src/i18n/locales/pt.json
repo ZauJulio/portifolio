@@ -146,7 +146,8 @@
     "mermaidZoomOut": "Reduzir zoom",
     "mermaidReset": "Redefinir visualização",
     "mermaidFullscreen": "Tela cheia",
-    "mermaidExitFullscreen": "Sair da tela cheia"
+    "mermaidExitFullscreen": "Sair da tela cheia",
+    "imageSourceAuthor": "Fonte: Próprio autor"
   },
   "hobbies": {
     "title": "Hobbies e Interesses",
