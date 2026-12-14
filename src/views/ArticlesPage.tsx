@@ -46,6 +46,7 @@ import type { HyperdownSectionHit } from "@/utils/hyperdownSearch";
 import { getThumbnailSrc } from "@/utils/thumbnailUrl";
 
 const HERO_ROTATION_MS = 7000;
+const HERO_MAX_ARTICLES = 3;
 
 interface ArticlesPageProps {
   locale: Locale;
@@ -227,8 +228,12 @@ export function ArticlesPage({
     };
   }, [selectedArticle, viewMode]);
 
-  // Auto-rotate the featured Hero Article on the Articles Front Page every HERO_ROTATION_MS
-  const heroCount = frontpageArticles.length;
+  // Auto-rotate the featured Hero Article across the 3 latest articles every HERO_ROTATION_MS
+  const heroArticles = useMemo(
+    () => frontpageArticles.slice(0, HERO_MAX_ARTICLES),
+    [frontpageArticles],
+  );
+  const heroCount = heroArticles.length;
   useEffect(() => {
     if (selectedArticle || viewMode !== "frontpage" || heroPaused || heroCount <= 1) return;
     if (
@@ -246,16 +251,11 @@ export function ArticlesPage({
   }, [selectedArticle, viewMode, heroPaused, heroCount]);
 
   const activeHeroIndex = heroCount > 0 ? heroIndex % heroCount : 0;
-  const leadArticle = frontpageArticles[activeHeroIndex];
+  const leadArticle = heroArticles[activeHeroIndex];
   const leadDesks = leadArticle ? resolveArticleDesks(leadArticle) : [];
   const leadCover = leadArticle ? resolveArticleCover(leadArticle.cover) : null;
-  const secondaryArticles = useMemo(
-    () =>
-      leadArticle
-        ? frontpageArticles.filter((a) => a.slug !== leadArticle.slug)
-        : frontpageArticles,
-    [frontpageArticles, leadArticle],
-  );
+  // Keep every article visible in the listing below without shifting as the hero rotates
+  const secondaryArticles = frontpageArticles;
 
   const openListView = (withQuery?: string) => {
     if (typeof withQuery === "string") {
@@ -850,39 +850,41 @@ export function ArticlesPage({
                             />
                           </div>
                         )}
-                        <div
-                          data-testid="lead-article-meta"
-                          className="flex flex-wrap items-center gap-2 text-xs font-mono text-stone-500 dark:text-stone-400 mb-3"
-                        >
-                          <span className="text-[#A30000] dark:text-[#E04F4F] font-semibold">
-                            {deskLabel(leadDesks[0] || "bastidores")}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span>{formatDateShort(leadArticle.date, locale)}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>
-                            {formatCompactReadingTime(leadArticle.readingTime || "5 min")}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span className="inline-flex items-center gap-1 tabular-nums">
-                            <span>
-                              {formatVisitCount(
-                                getPathVisitCount(`/articles/${leadArticle.slug}`),
-                                locale,
-                              )}
+                        <div className="h-[236px] sm:h-[244px] flex flex-col overflow-hidden">
+                          <div
+                            data-testid="lead-article-meta"
+                            className="flex flex-wrap items-center gap-2 text-xs font-mono text-stone-500 dark:text-stone-400 mb-3 shrink-0"
+                          >
+                            <span className="text-[#A30000] dark:text-[#E04F4F] font-semibold">
+                              {deskLabel(leadDesks[0] || "bastidores")}
                             </span>
-                            <Eye className="w-3.5 h-3.5" />
-                          </span>
+                            <span aria-hidden="true">·</span>
+                            <span>{formatDateShort(leadArticle.date, locale)}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>
+                              {formatCompactReadingTime(leadArticle.readingTime || "5 min")}
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <span className="inline-flex items-center gap-1 tabular-nums">
+                              <span>
+                                {formatVisitCount(
+                                  getPathVisitCount(`/articles/${leadArticle.slug}`),
+                                  locale,
+                                )}
+                              </span>
+                              <Eye className="w-3.5 h-3.5" />
+                            </span>
+                          </div>
+                          <h2 className="font-serif text-2xl sm:text-[2.25rem] font-medium tracking-tight leading-[1.15] text-[#141414] dark:text-stone-50 group-hover:text-[#A30000] dark:group-hover:text-[#F87171] transition-colors line-clamp-2 shrink-0">
+                            {leadArticle.title}
+                          </h2>
+                          <p className="mt-3 text-sm sm:text-base leading-relaxed text-stone-600 dark:text-stone-400 max-w-2xl line-clamp-3">
+                            {leadArticle.description}
+                          </p>
+                          <p className="mt-auto pt-3 text-xs text-stone-500 dark:text-stone-500 truncate shrink-0">
+                            {leadDesks.map(deskLabel).join(" · ")}
+                          </p>
                         </div>
-                        <h2 className="font-serif text-3xl sm:text-[2.25rem] font-medium tracking-tight leading-[1.15] text-[#141414] dark:text-stone-50 group-hover:text-[#A30000] dark:group-hover:text-[#F87171] transition-colors">
-                          {leadArticle.title}
-                        </h2>
-                        <p className="mt-3.5 text-base leading-relaxed text-stone-600 dark:text-stone-400 max-w-2xl">
-                          {leadArticle.description}
-                        </p>
-                        <p className="mt-4 text-xs text-stone-500 dark:text-stone-500">
-                          {leadDesks.map(deskLabel).join(" · ")}
-                        </p>
                       </button>
                     </motion.div>
                   </AnimatePresence>
@@ -891,7 +893,7 @@ export function ArticlesPage({
                   {heroCount > 1 && (
                     <div className="mt-6 pt-4 border-t border-stone-200/80 dark:border-stone-800/80 flex items-center justify-between gap-4">
                       <div className="flex items-center gap-1.5 flex-1 max-w-xs">
-                        {frontpageArticles.map((item, idx) => {
+                        {heroArticles.map((item, idx) => {
                           const active = idx === activeHeroIndex;
                           return (
                             <button
@@ -957,7 +959,10 @@ export function ArticlesPage({
               )}
 
               {secondaryArticles.length > 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                <div
+                  data-testid="articles-below-grid"
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-8"
+                >
                   {secondaryArticles.map((article) => {
                     const articleDesks = resolveArticleDesks(article);
                     const articleCover = resolveArticleCover(article.cover);
