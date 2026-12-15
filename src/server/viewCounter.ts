@@ -6,6 +6,8 @@ export type ViewCounterSource = "umami" | "local";
 
 export interface ViewCountsResponse {
   counts: Record<string, number>;
+  totalViews: number;
+  countryDensity: Record<string, number>;
   source: ViewCounterSource;
 }
 
@@ -23,6 +25,7 @@ const UMAMI_CACHE_TTL_MS = 30_000;
 const MAX_TRACKED_PATHS = 2_000;
 const VALID_PATH_RE = /^\/(?:[a-zA-Z0-9][a-zA-Z0-9._/-]{0,180})?$/;
 const SAFE_WEBSITE_ID_RE = /^[a-f0-9-]{8,64}$/i;
+const ISO_COUNTRY_RE = /^[A-Z]{2}$/;
 
 const CACHE_FILE_PATH = path.resolve(process.cwd(), ".cache", "view-counts.json");
 
@@ -145,6 +148,102 @@ export function parseUmamiPathMetrics(rows: unknown): Record<string, number> {
   return counts;
 }
 
+function extractNumericStat(field: unknown): number {
+  if (typeof field === "number" && Number.isFinite(field)) {
+    return Math.max(0, Math.floor(field));
+  }
+  if (field && typeof field === "object" && "value" in field) {
+    const val = Number((field as { value?: unknown }).value);
+    if (Number.isFinite(val)) return Math.max(0, Math.floor(val));
+  }
+  return 0;
+}
+
+/**
+ * Parses Umami `/stats` response across both v2 (`{ pageviews: { value } }`) and
+ * v3 (`{ pageviews: number }`) schemas.
+ */
+export function parseUmamiTotalViews(stats: unknown): number {
+  if (!stats || typeof stats !== "object") return 0;
+  const record = stats as { pageviews?: unknown; visitors?: unknown };
+  const pageviews = extractNumericStat(record.pageviews);
+  if (pageviews > 0) return pageviews;
+  return extractNumericStat(record.visitors);
+}
+
+/**
+ * Parses Umami country breakdown rows (`type=country`) into validated ISO-3166 alpha-2 counts.
+ */
+export function parseUmamiCountryMetrics(rows: unknown): Record<string, number> {
+  const counts: Record<string, number> = {};
+  if (!Array.isArray(rows)) return counts;
+
+  for (const row of rows as UmamiMetricRow[]) {
+    if (!row || typeof row !== "object") continue;
+    const rawCode = row.name !== undefined ? row.name : row.x;
+    if (typeof rawCode !== "string") continue;
+    const code = rawCode.trim().toUpperCase();
+    if (!ISO_COUNTRY_RE.test(code)) continue;
+
+    const rawCount =
+      row.pageviews !== undefined ? row.pageviews : row.y !== undefined ? row.y : row.visitors;
+    const value = Math.max(0, Math.floor(Number(rawCount) || 0));
+    if (value <= 0) continue;
+    counts[code] = (counts[code] ?? 0) + value;
+  }
+
+  return counts;
+}
+
+/**
+ * Normalizes raw country view counts into privacy-preserving relative density weights
+ * in `(0, 1]` using logarithmic scaling so smaller active regions remain visually
+ * legible alongside top traffic countries without ever exposing per-country counts.
+ */
+export function computeCountryDensity(
+  countryCounts: Record<string, number>,
+): Record<string, number> {
+  const entries: Array<[string, number]> = [];
+  let maxCount = 0;
+
+  for (const [rawCode, rawVal] of Object.entries(countryCounts)) {
+    const code = rawCode.trim().toUpperCase();
+    if (!ISO_COUNTRY_RE.test(code)) continue;
+    const val = Math.max(0, Math.floor(Number(rawVal) || 0));
+    if (val <= 0) continue;
+    entries.push([code, val]);
+    if (val > maxCount) maxCount = val;
+  }
+
+  if (maxCount <= 0 || entries.length === 0) return {};
+
+  const denom = Math.log1p(maxCount);
+  const density: Record<string, number> = {};
+  for (const [code, val] of entries) {
+    const rawRatio = denom > 0 ? Math.log1p(val) / denom : 1;
+    const clamped = Math.min(1, Math.max(0.05, rawRatio));
+    density[code] = Number(clamped.toFixed(3));
+  }
+
+  return density;
+}
+
+/**
+ * Computes overall site pageviews by taking the larger of the summed canonical path
+ * counts and the authoritative Umami aggregate stats total.
+ */
+export function computeTotalViews(
+  counts: Record<string, number>,
+  umamiTotal?: number | null,
+): number {
+  let sum = 0;
+  for (const rawVal of Object.values(counts)) {
+    sum += Math.max(0, Math.floor(Number(rawVal) || 0));
+  }
+  const aggregate = Math.max(0, Math.floor(Number(umamiTotal) || 0));
+  return Math.max(sum, aggregate);
+}
+
 /**
  * Merges multiple path->count maps taking the maximum known count per canonical path.
  */
@@ -166,57 +265,116 @@ export function mergeViewCountMaps(
   return merged;
 }
 
-let umamiCache: { counts: Record<string, number>; fetchedAt: number } | null = null;
-
-async function fetchUmamiMetricsEndpoint(url: string, apiKey: string): Promise<unknown | null> {
-  const res = await fetch(url, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      Accept: "application/json",
-    },
-    signal: AbortSignal.timeout(5_000),
-  });
-  if (!res.ok) return null;
-  return res.json();
+interface UmamiSnapshot {
+  counts: Record<string, number>;
+  totalViews: number;
+  countryDensity: Record<string, number>;
+  fetchedAt: number;
 }
 
-async function readUmamiCounts(): Promise<Record<string, number> | null> {
-  const apiKey = (process.env.UMAMI_API_KEY || "").trim();
+let umamiCache: UmamiSnapshot | null = null;
+
+const UMAMI_FETCH_TIMEOUT_MS = 10_000;
+
+export function sanitizeEnvSecret(rawValue?: string): string {
+  const trimmed = (rawValue || "").trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
+async function fetchUmamiEndpoint(url: string, apiKey: string): Promise<unknown | null> {
+  try {
+    const res = await fetch(url, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        Accept: "application/json",
+      },
+      signal: AbortSignal.timeout(UMAMI_FETCH_TIMEOUT_MS),
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+async function fetchUmamiMetricRows(
+  baseUrl: string,
+  websiteId: string,
+  type: "path" | "country",
+  now: number,
+  limit: number,
+  apiKey: string,
+): Promise<unknown | null> {
+  const query = `type=${type}&startAt=0&endAt=${now}&limit=${limit}`;
+  const encodedId = encodeURIComponent(websiteId);
+  const expanded = await fetchUmamiEndpoint(
+    `${baseUrl}/websites/${encodedId}/metrics/expanded?${query}`,
+    apiKey,
+  );
+  if (Array.isArray(expanded) && expanded.length > 0) return expanded;
+
+  const standard = await fetchUmamiEndpoint(
+    `${baseUrl}/websites/${encodedId}/metrics?${query}`,
+    apiKey,
+  );
+  if (standard !== null) return standard;
+  return expanded;
+}
+
+async function readUmamiSnapshot(): Promise<UmamiSnapshot | null> {
+  const apiKey = sanitizeEnvSecret(process.env.UMAMI_API_KEY);
   if (!apiKey) return null;
 
-  const baseUrl = resolveUmamiApiBaseUrl(process.env.UMAMI_API_URL, process.env.VITE_UMAMI_URL);
+  const baseUrl = resolveUmamiApiBaseUrl(
+    sanitizeEnvSecret(process.env.UMAMI_API_URL),
+    sanitizeEnvSecret(process.env.VITE_UMAMI_URL),
+  );
   if (!baseUrl) return null;
 
-  const rawWebsiteId = (
-    process.env.UMAMI_WEBSITE_ID ||
-    process.env.VITE_UMAMI_WEBSITE_ID ||
-    DEFAULT_UMAMI_WEBSITE_ID
-  ).trim();
+  const rawWebsiteId = sanitizeEnvSecret(
+    process.env.UMAMI_WEBSITE_ID || process.env.VITE_UMAMI_WEBSITE_ID || DEFAULT_UMAMI_WEBSITE_ID,
+  );
   if (!SAFE_WEBSITE_ID_RE.test(rawWebsiteId)) return null;
 
   const now = Date.now();
   if (umamiCache && now - umamiCache.fetchedAt < UMAMI_CACHE_TTL_MS) {
-    return umamiCache.counts;
+    return umamiCache;
   }
 
   try {
-    const query = `type=path&startAt=0&endAt=${now}&limit=500`;
-    const expandedUrl = `${baseUrl}/websites/${encodeURIComponent(rawWebsiteId)}/metrics/expanded?${query}`;
-    let rows = await fetchUmamiMetricsEndpoint(expandedUrl, apiKey);
+    const encodedId = encodeURIComponent(rawWebsiteId);
+    const [pathRows, statsPayload, countryRows] = await Promise.all([
+      fetchUmamiMetricRows(baseUrl, rawWebsiteId, "path", now, 500, apiKey),
+      fetchUmamiEndpoint(`${baseUrl}/websites/${encodedId}/stats?startAt=0&endAt=${now}`, apiKey),
+      fetchUmamiMetricRows(baseUrl, rawWebsiteId, "country", now, 250, apiKey),
+    ]);
 
-    if (rows === null) {
-      const fallbackUrl = `${baseUrl}/websites/${encodeURIComponent(rawWebsiteId)}/metrics?${query}`;
-      rows = await fetchUmamiMetricsEndpoint(fallbackUrl, apiKey);
+    if (pathRows === null && statsPayload === null && countryRows === null) {
+      return umamiCache;
     }
 
-    if (rows === null) return umamiCache?.counts ?? null;
+    const counts = pathRows !== null ? parseUmamiPathMetrics(pathRows) : (umamiCache?.counts ?? {});
+    const totalFromStats = statsPayload !== null ? parseUmamiTotalViews(statsPayload) : 0;
+    const totalViews = computeTotalViews(counts, totalFromStats || umamiCache?.totalViews || 0);
+    const countryDensity =
+      countryRows !== null
+        ? computeCountryDensity(parseUmamiCountryMetrics(countryRows))
+        : (umamiCache?.countryDensity ?? {});
 
-    const counts = parseUmamiPathMetrics(rows);
-    umamiCache = { counts, fetchedAt: now };
-    return counts;
+    const snapshot: UmamiSnapshot = { counts, totalViews, countryDensity, fetchedAt: now };
+    if (pathRows !== null && statsPayload !== null && countryRows !== null) {
+      umamiCache = snapshot;
+    }
+    return snapshot;
   } catch {
-    return umamiCache?.counts ?? null;
+    return umamiCache;
   }
 }
 
@@ -293,15 +451,17 @@ export class LocalViewCountStore {
 const defaultLocalStore = new LocalViewCountStore();
 
 export async function getAllViewCounts(): Promise<ViewCountsResponse> {
-  const [localCounts, umamiCounts] = await Promise.all([
+  const [localCounts, umamiSnapshot] = await Promise.all([
     defaultLocalStore.getAll(),
-    readUmamiCounts(),
+    readUmamiSnapshot(),
   ]);
 
-  const counts = mergeViewCountMaps(localCounts, umamiCounts);
-  const source: ViewCounterSource = umamiCounts ? "umami" : "local";
+  const counts = mergeViewCountMaps(localCounts, umamiSnapshot?.counts);
+  const totalViews = computeTotalViews(counts, umamiSnapshot?.totalViews ?? 0);
+  const countryDensity = umamiSnapshot?.countryDensity ?? {};
+  const source: ViewCounterSource = umamiSnapshot ? "umami" : "local";
 
-  return { counts, source };
+  return { counts, totalViews, countryDensity, source };
 }
 
 export async function recordPathView(

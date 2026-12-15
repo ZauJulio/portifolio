@@ -594,7 +594,21 @@
       "years": "Years in Full Stack Engineering",
       "projects": "Open-Source Projects",
       "photos": "Photographs on Infinite Board",
-      "spaces": "Curated Interactive Spaces"
+      "spaces": "Curated Interactive Spaces",
+      "totalViews": "Total views"
+    },
+    "worldMap": {
+      "kicker": "Global Readership",
+      "title": "Views Around the World",
+      "subtitle": "Regional density represented purely by shading intensity across countries — no individual numbers displayed.",
+      "ariaLabel": "World map displaying view density across countries via shading opacity",
+      "hoverHint": "Hover over a country to inspect its name",
+      "awaitingHint": "Country shading updates automatically as global views are recorded",
+      "legendAria": "Relative view density opacity scale from lower to higher",
+      "densityLow": "Lower",
+      "densityHigh": "Higher",
+      "openMapAria": "Open global views density map",
+      "closeMapAria": "Close global views density map"
     },
     "gardenKicker": "Digital Garden Index",
     "gardenTitle": "Seven spaces, each with its own atmosphere",

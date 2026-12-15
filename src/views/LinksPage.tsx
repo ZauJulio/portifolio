@@ -14,19 +14,26 @@ import {
 } from "lucide-react";
 
 import type { ThemeMode } from "@/components/design/Header";
+import { VisitorWorldMapModal, VisitorWorldMinimap } from "@/components/design/VisitorWorldMap";
 import { ZauLogo } from "@/components/icons/Logo";
 import { InteractiveLinksBackdrop } from "@/components/ilustrations/InteractiveLinksBackdrop";
 import type { Locale } from "@/i18n";
+import { useCountryDensity, usePathCount, useTotalSiteViews } from "@/utils/editorialAnalytics";
 
 interface LinksPageProps {
   locale: Locale;
   theme: ThemeMode;
 }
 
-export function LinksPage({ theme }: LinksPageProps) {
+export function LinksPage({ locale, theme }: LinksPageProps) {
   const { t } = useTranslation();
   const pageRef = useRef<HTMLDivElement>(null);
   const [hoveredCardY, setHoveredCardY] = useState<number | null>(null);
+  const [isWorldMapOpen, setIsWorldMapOpen] = useState(false);
+
+  usePathCount("/links", true, "page");
+  const totalSiteViews = useTotalSiteViews();
+  const countryDensity = useCountryDensity();
 
   const primaryLinks = [
     {
@@ -80,7 +87,7 @@ export function LinksPage({ theme }: LinksPageProps) {
     { label: "X / Twitter", url: "https://x.com/zaujulio_dev", icon: ArrowUpRight },
   ];
 
-  const handleCardEnter = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleCardEnter = (e: React.MouseEvent<HTMLElement>) => {
     const container = pageRef.current;
     if (!container) return;
     const containerRect = container.getBoundingClientRect();
@@ -159,6 +166,19 @@ export function LinksPage({ theme }: LinksPageProps) {
           })}
         </div>
 
+        {/* Global Views Density Minimap */}
+        <div className="mt-6">
+          <VisitorWorldMinimap
+            locale={locale}
+            theme={theme}
+            totalViews={totalSiteViews}
+            countryDensity={countryDensity}
+            onOpenModal={() => setIsWorldMapOpen(true)}
+            onMouseEnter={handleCardEnter}
+            onMouseLeave={() => setHoveredCardY(null)}
+          />
+        </div>
+
         <div className="mt-10 pt-8 border-t border-stone-200/80 dark:border-stone-800/80 flex items-center justify-center gap-6">
           {socials.map((s) => (
             <a
@@ -173,6 +193,16 @@ export function LinksPage({ theme }: LinksPageProps) {
           ))}
         </div>
       </div>
+
+      {/* Expandable Full Views Density Map Modal */}
+      <VisitorWorldMapModal
+        open={isWorldMapOpen}
+        onClose={() => setIsWorldMapOpen(false)}
+        locale={locale}
+        theme={theme}
+        totalViews={totalSiteViews}
+        countryDensity={countryDensity}
+      />
     </div>
   );
 }

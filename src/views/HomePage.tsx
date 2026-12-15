@@ -9,19 +9,32 @@ import enProfileJson from "@content/profile/en/profile.json";
 import ptBRProfileJson from "@content/profile/pt-BR/profile.json";
 import enProjectsJson from "@content/projects/en/projects.json";
 import skillsJson from "@content/skills/skills.json";
-import { ArrowRight, ArrowUpRight, Eye, FileText, Github, Linkedin, Mail } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Eye,
+  FileText,
+  Github,
+  Linkedin,
+  Mail,
+  Map as MapIcon,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 import type { RouteId, ThemeMode } from "@/components/design/Header";
 import { SmartImage } from "@/components/design/SmartImage";
 import { TypewriterHeading } from "@/components/design/TypewriterHeading";
+import { VisitorWorldMapModal } from "@/components/design/VisitorWorldMap";
 import { GardenIllustration } from "@/components/ilustrations/GardenIllustrations";
 import type { Locale } from "@/i18n";
 import { formatDateShort, getExperienceYears } from "@/utils/dateFormat";
 import {
   formatCompactReadingTime,
+  formatCompactVisitCount,
   formatVisitCount,
+  useCountryDensity,
   usePathCount,
+  useTotalSiteViews,
 } from "@/utils/editorialAnalytics";
 import { getThumbnailSrc } from "@/utils/thumbnailUrl";
 
@@ -110,6 +123,9 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
     false,
   );
   usePathCount("/", true, "page");
+  const totalSiteViews = useTotalSiteViews();
+  const countryDensity = useCountryDensity();
+  const [isWorldMapOpen, setIsWorldMapOpen] = useState(false);
 
   const [activeClusterId, setActiveClusterId] = useState(skills[1]?.id || skills[0]?.id || "");
   const activeCluster = skills.find((c) => c.id === activeClusterId) || skills[0];
@@ -350,7 +366,7 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
           </div>
 
           {/* Quantitative Metrics Strip */}
-          <div className="mt-12 pt-8 border-t border-stone-200 dark:border-stone-800 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+          <div className="mt-12 pt-8 border-t border-stone-200 dark:border-stone-800 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 sm:gap-8">
             {[
               { value: `${displayedYears}+`, label: t(($) => $.home.stats.years) },
               { value: String(projects.length), label: t(($) => $.home.stats.projects) },
@@ -366,6 +382,36 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
                 </p>
               </div>
             ))}
+
+            <button
+              type="button"
+              data-testid="home-total-views"
+              onClick={() => setIsWorldMapOpen(true)}
+              aria-label={t(($) => $.home.worldMap.openMapAria)}
+              title={totalSiteViews > 0 ? formatVisitCount(totalSiteViews, locale) : undefined}
+              className="group flex flex-col items-start text-left rounded-lg -m-2 p-2 hover:bg-stone-200/50 dark:hover:bg-stone-800/50 transition-colors cursor-pointer"
+            >
+              <span className="font-serif text-3xl sm:text-4xl font-medium tabular-nums text-[#141414] dark:text-stone-100 flex items-center gap-2">
+                <Eye
+                  className="w-5 h-5 text-[#A30000] dark:text-[#E04F4F] shrink-0"
+                  aria-hidden="true"
+                />
+                <span>
+                  {totalSiteViews > 0 ? formatCompactVisitCount(totalSiteViews, locale) : "—"}
+                </span>
+              </span>
+              <span className="mt-1 text-xs sm:text-sm text-stone-500 dark:text-stone-400 group-hover:text-[#A30000] dark:group-hover:text-[#F87171] transition-colors flex items-center gap-1.5">
+                <MapIcon
+                  className="w-3.5 h-3.5 shrink-0 text-[#A30000] dark:text-[#E04F4F] animate-pulse motion-reduce:animate-none"
+                  aria-hidden="true"
+                />
+                <span>{t(($) => $.home.stats.totalViews)}</span>
+                <ArrowUpRight
+                  className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </span>
+            </button>
           </div>
         </div>
       </section>
@@ -738,6 +784,16 @@ export function HomePage({ locale, theme, articles, onNavigate }: HomePageProps)
           </div>
         </div>
       </section>
+
+      {/* Global Views Density Map Modal */}
+      <VisitorWorldMapModal
+        open={isWorldMapOpen}
+        onClose={() => setIsWorldMapOpen(false)}
+        locale={locale}
+        theme={theme}
+        totalViews={totalSiteViews}
+        countryDensity={countryDensity}
+      />
     </div>
   );
 }

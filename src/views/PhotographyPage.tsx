@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
+  Eye,
   FolderOpen,
   Image as ImageIcon,
   Menu,
@@ -101,21 +102,21 @@ function syncPhotoQueryParam(photoId: string | null) {
 }
 
 function PhotoViewCounter({ photoId, locale }: { photoId: string; locale: Locale }) {
-  const { t } = useTranslation();
   const count = usePathCount(`/photography/${photoId}`, false, "photo");
+  const displayCount = Math.max(1, count);
   return (
-    <div className="py-3 flex justify-between gap-4">
-      <dt className="text-stone-500">{locale === "pt" ? "Visualizações" : "Views"}</dt>
-      <dd
-        data-testid="photo-view-count"
-        className="text-stone-200 font-mono tabular-nums text-right"
-      >
-        {formatVisitCount(Math.max(1, count), locale)}{" "}
-        {Math.max(1, count) === 1
-          ? t(($) => $.photography.viewSingle)
-          : t(($) => $.photography.viewsUnit)}
-      </dd>
-    </div>
+    <span
+      data-testid="photo-view-count"
+      aria-label={
+        locale === "pt"
+          ? `${formatVisitCount(displayCount, locale)} visualizações`
+          : `${formatVisitCount(displayCount, locale)} views`
+      }
+      className="inline-flex items-center gap-1.5 h-8 px-2 text-xs font-mono tabular-nums text-stone-300"
+    >
+      <Eye className="w-3.5 h-3.5 text-stone-400" aria-hidden="true" />
+      <span>{formatVisitCount(displayCount, locale)}</span>
+    </span>
   );
 }
 
@@ -651,6 +652,13 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
         // ignore if already released
       }
     }
+    // Reset movedDistance after the synchronous click event fires so a prior drag
+    // suppresses only its own release click and never blocks later keyboard clicks.
+    window.setTimeout(() => {
+      if (!dragStateRef.current.pressed) {
+        dragStateRef.current.movedDistance = 0;
+      }
+    }, 0);
   };
 
   const handlePointerLeave = () => {
@@ -773,7 +781,7 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
       >
         {/* Centered World Layer — matches getVisibleInfiniteInstances coordinate space */}
         <div
-          className="absolute inset-0 origin-top-left will-change-transform z-10"
+          className="pointer-events-none absolute inset-0 origin-top-left will-change-transform z-10"
           style={{
             transform: `translate3d(${viewport.width / 2}px, ${viewport.height / 2}px, 0) scale(${zoom}) translate3d(${-camera.x}px, ${-camera.y}px, 0)`,
           }}
@@ -799,7 +807,7 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                   contain: "layout style",
                   backfaceVisibility: "hidden",
                 }}
-                className="absolute inset-0 will-change-transform"
+                className="pointer-events-none absolute inset-0 will-change-transform"
               >
                 {colInstances.map((inst) => {
                   const photo = filteredPhotos[inst.itemIndex];
@@ -814,7 +822,7 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                       data-polaroid={isOpened ? "true" : "false"}
                       onClick={() => openPhotoIfNotDragged(photo)}
                       aria-label={`${photo.title} — ${photo.albumName}`}
-                      className={`group absolute rounded-none flex flex-col text-left focus-visible:z-30 transition-[background-color,padding,box-shadow] duration-200 ${
+                      className={`pointer-events-auto group absolute rounded-none flex flex-col text-left focus-visible:z-30 transition-[background-color,padding,box-shadow] duration-200 ${
                         isOpened
                           ? "bg-[#F9F8F5] dark:bg-[#F3F2EE] ring-1 ring-black/[0.08] dark:ring-white/10 shadow-[0_8px_22px_rgba(0,0,0,0.16)] dark:shadow-[0_14px_30px_rgba(0,0,0,0.68)] hover:shadow-[0_16px_34px_rgba(0,0,0,0.28)] dark:hover:shadow-[0_20px_42px_rgba(0,0,0,0.85)]"
                           : "bg-[#18181B] shadow-[0_6px_18px_rgba(0,0,0,0.14)] dark:shadow-[0_10px_26px_rgba(0,0,0,0.52)] hover:shadow-[0_14px_30px_rgba(0,0,0,0.28)] dark:hover:shadow-[0_18px_38px_rgba(0,0,0,0.78)]"
@@ -1301,6 +1309,7 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-xs font-mono text-[#E04F4F]">{activePhoto.albumName}</p>
                     <div className="flex items-center gap-1.5 shrink-0">
+                      <PhotoViewCounter photoId={activePhoto.id} locale={locale} />
                       <button
                         type="button"
                         data-testid="photo-share-btn"
@@ -1369,7 +1378,6 @@ export function PhotographyPage({ locale }: PhotographyPageProps) {
                         </dd>
                       </div>
                     )}
-                    <PhotoViewCounter photoId={activePhoto.id} locale={locale} />
                   </dl>
                 </div>
 

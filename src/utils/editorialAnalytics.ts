@@ -15,13 +15,21 @@ export type AnalyticsCategory =
 
 export interface PathCountSnapshot {
   counts: Record<string, number>;
+  totalViews: number;
+  countryDensity: Record<string, number>;
   source: "umami" | "local";
 }
+
+const EMPTY_COUNTRY_DENSITY: Record<string, number> = {};
+const ISO_COUNTRY_CODE_RE = /^[A-Z]{2}$/;
 
 const listeners = new Set<() => void>();
 let storeVersion = 1;
 let remoteCounts: Record<string, number> = {};
 let localCounts: Record<string, number> = {};
+let remoteTotalViews = 0;
+let remoteCountryDensity: Record<string, number> = EMPTY_COUNTRY_DENSITY;
+let localIncrementDelta = 0;
 let hydrated = false;
 let remoteFetchPromise: Promise<void> | null = null;
 let lastRemoteFetchedAt = 0;
@@ -65,6 +73,23 @@ export function mergeProviderCounts(
   }
 
   return merged;
+}
+
+function sanitizeDensityPayload(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== "object") return EMPTY_COUNTRY_DENSITY;
+  const next: Record<string, number> = {};
+  let hasEntries = false;
+
+  for (const [rawCode, rawVal] of Object.entries(raw as Record<string, unknown>)) {
+    const code = rawCode.trim().toUpperCase();
+    if (!ISO_COUNTRY_CODE_RE.test(code)) continue;
+    const val = Number(rawVal);
+    if (!Number.isFinite(val) || val <= 0) continue;
+    next[code] = Math.min(1, Math.max(0.05, val));
+    hasEntries = true;
+  }
+
+  return hasEntries ? next : EMPTY_COUNTRY_DENSITY;
 }
 
 function loadLocalCounts(): Record<string, number> {
@@ -117,8 +142,8 @@ function getServerStoreVersion(): number {
 }
 
 /**
- * Fetches aggregate per-path visit counters from `/api/views` (backed by Umami Cloud
- * and the server store).
+ * Fetches aggregate per-path visit counters, global site pageviews, and normalized
+ * country density weights from `/api/views` (backed by Umami and the server store).
  */
 export function hydrateRemotePathCounts(force = false): Promise<void> {
   if (typeof window === "undefined" || typeof fetch === "undefined") {
@@ -133,6 +158,8 @@ export function hydrateRemotePathCounts(force = false): Promise<void> {
 
   remoteFetchPromise = (async () => {
     let serverCounts: Record<string, number> | null = null;
+    let serverTotalViews = 0;
+    let serverCountryDensity: Record<string, number> | null = null;
 
     try {
       const res = await fetch(VIEWS_API_ENDPOINT, {
@@ -140,9 +167,20 @@ export function hydrateRemotePathCounts(force = false): Promise<void> {
         headers: { Accept: "application/json" },
       });
       if (res.ok) {
-        const data = (await res.json()) as { counts?: Record<string, number> };
+        const data = (await res.json()) as {
+          counts?: Record<string, number>;
+          totalViews?: unknown;
+          countryDensity?: unknown;
+        };
         if (data?.counts && typeof data.counts === "object") {
           serverCounts = data.counts;
+        }
+        const parsedTotal = Math.max(0, Math.floor(Number(data?.totalViews) || 0));
+        if (parsedTotal > 0) {
+          serverTotalViews = parsedTotal;
+        }
+        if (data?.countryDensity && typeof data.countryDensity === "object") {
+          serverCountryDensity = sanitizeDensityPayload(data.countryDensity);
         }
       }
     } catch {
@@ -152,6 +190,7 @@ export function hydrateRemotePathCounts(force = false): Promise<void> {
     lastRemoteFetchedAt = Date.now();
     remoteFetchPromise = null;
 
+    let changed = false;
     const combinedRemote = mergeProviderCounts(serverCounts, remoteCounts);
 
     if (Object.keys(combinedRemote).length > 0) {
@@ -165,6 +204,20 @@ export function hydrateRemotePathCounts(force = false): Promise<void> {
         }
       }
       if (updatedLocal) saveLocalCounts();
+      changed = true;
+    }
+
+    if (serverTotalViews > remoteTotalViews) {
+      remoteTotalViews = serverTotalViews;
+      changed = true;
+    }
+
+    if (serverCountryDensity !== null) {
+      remoteCountryDensity = serverCountryDensity;
+      changed = true;
+    }
+
+    if (changed) {
       emitChange();
     }
   })();
@@ -221,6 +274,7 @@ export function trackPathVisit(
     sessionRecorded.add(path);
     const current = Math.max(store[path] || 0, remoteCounts[path] || 0);
     store[path] = current + 1;
+    localIncrementDelta += 1;
     saveLocalCounts();
     emitChange();
     sendVisitToServer(path);
@@ -233,6 +287,15 @@ export function getPathVisitCount(rawPath: string): number {
   const path = normalizeAnalyticsPath(rawPath);
   const store = loadLocalCounts();
   return Math.max(store[path] || 0, remoteCounts[path] || 0);
+}
+
+export function getTotalSiteViews(): number {
+  const merged = mergeProviderCounts(remoteCounts, loadLocalCounts());
+  let sum = 0;
+  for (const value of Object.values(merged)) {
+    sum += value;
+  }
+  return Math.max(sum, remoteTotalViews + localIncrementDelta);
 }
 
 /**
@@ -263,6 +326,41 @@ export function usePathCount(
 }
 
 /**
+ * Reactive hook returning the aggregate site-wide access count synced with `/api/views`.
+ */
+export function useTotalSiteViews(): number {
+  const version = useSyncExternalStore(
+    subscribeToStore,
+    getClientStoreVersion,
+    getServerStoreVersion,
+  );
+
+  useEffect(() => {
+    void hydrateRemotePathCounts();
+  }, []);
+
+  return version > 0 ? getTotalSiteViews() : 0;
+}
+
+/**
+ * Reactive hook returning normalized per-country relative density weights (`0..1`)
+ * for visual opacity mapping — without exposing per-country visitor numbers.
+ */
+export function useCountryDensity(): Record<string, number> {
+  const version = useSyncExternalStore(
+    subscribeToStore,
+    getClientStoreVersion,
+    getServerStoreVersion,
+  );
+
+  useEffect(() => {
+    void hydrateRemotePathCounts();
+  }, []);
+
+  return version > 0 ? remoteCountryDensity : EMPTY_COUNTRY_DENSITY;
+}
+
+/**
  * Reactive reader hook for listing pages (Articles, Reviews, Music, etc.) so every
  * card count updates immediately once localStorage and `/api/views` finish hydrating.
  */
@@ -283,6 +381,58 @@ export function useVisitCounts(): (rawPath: string) => number {
 export function formatVisitCount(count: number, locale: "pt" | "en"): string {
   const safe = Math.max(0, count);
   return new Intl.NumberFormat(locale === "pt" ? "pt-BR" : "en-US").format(safe);
+}
+
+const COMPACT_TIERS_EN = [
+  { threshold: 1_000, suffix: "K" },
+  { threshold: 1_000_000, suffix: "M" },
+  { threshold: 1_000_000_000, suffix: "B" },
+  { threshold: 1_000_000_000_000, suffix: "T" },
+] as const;
+
+const COMPACT_TIERS_PT = [
+  { threshold: 1_000, suffix: "K" },
+  { threshold: 1_000_000, suffix: "Mi" },
+  { threshold: 1_000_000_000, suffix: "Bi" },
+  { threshold: 1_000_000_000_000, suffix: "Tri" },
+] as const;
+
+/**
+ * Formats visit counts into rounded compact notation (`1.4K` / `1,4K`, `1.2M` / `1,2Mi`,
+ * `2.5B` / `2,5Bi`, `1T` / `1Tri`) while keeping values under 1,000 exact.
+ */
+export function formatCompactVisitCount(count: number, locale: "pt" | "en"): string {
+  const safe = Math.max(0, Math.round(Number(count) || 0));
+  if (safe < 1_000) {
+    return formatVisitCount(safe, locale);
+  }
+
+  const tiers = locale === "pt" ? COMPACT_TIERS_PT : COMPACT_TIERS_EN;
+  let tierIndex = 0;
+  for (let i = tiers.length - 1; i >= 0; i -= 1) {
+    if (safe >= tiers[i].threshold) {
+      tierIndex = i;
+      break;
+    }
+  }
+
+  let scaled = safe / tiers[tierIndex].threshold;
+  let maxDecimals = scaled < 100 ? 1 : 0;
+  let rounded = Number(scaled.toFixed(maxDecimals));
+
+  if (rounded >= 1_000 && tierIndex < tiers.length - 1) {
+    tierIndex += 1;
+    scaled = safe / tiers[tierIndex].threshold;
+    maxDecimals = scaled < 100 ? 1 : 0;
+    rounded = Number(scaled.toFixed(maxDecimals));
+  }
+
+  const formattedNumber = new Intl.NumberFormat(locale === "pt" ? "pt-BR" : "en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: maxDecimals,
+  }).format(rounded);
+
+  return `${formattedNumber}${tiers[tierIndex].suffix}`;
 }
 
 /**

@@ -594,7 +594,21 @@
       "years": "Anos em Engenharia Full Stack",
       "projects": "Projetos Open-Source",
       "photos": "Fotografias no Painel Infinito",
-      "spaces": "Ambientes Curados no Site"
+      "spaces": "Ambientes Curados no Site",
+      "totalViews": "Total de visualizações"
+    },
+    "worldMap": {
+      "kicker": "Alcance Global",
+      "title": "Visualizações pelo Mundo",
+      "subtitle": "Densidade de visualizações representada apenas pela opacidade de cada país — sem exibir números individuais.",
+      "ariaLabel": "Mapa-múndi exibindo a densidade de visualizações por país através da opacidade",
+      "hoverHint": "Passe o cursor sobre um país para ver seu nome",
+      "awaitingHint": "A densidade por país é atualizada automaticamente conforme novas visualizações são registradas",
+      "legendAria": "Escala relativa de opacidade da densidade de visualizações de menor para maior",
+      "densityLow": "Menor",
+      "densityHigh": "Maior",
+      "openMapAria": "Abrir mapa de densidade de visualizações",
+      "closeMapAria": "Fechar mapa de densidade de visualizações"
     },
     "gardenKicker": "Mapa do Jardim Digital",
     "gardenTitle": "Sete espaços, cada um com sua própria atmosfera",
